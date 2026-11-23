@@ -1,0 +1,19 @@
+# KiCad working files
+*.lck
+*-backups/
+_autosave-*
+fp-info-cache
+.DS_Store
+.history/
+__pycache__/
+
+# Large regenerable outputs (run tools/make_outputs.sh)
+out/autoroute/
+out/*.wrl
+out/make_outputs.log
+case/esp32_relay_b_case.3dm
+
+# Freerouting binaries: download freerouting-2.5.0.jar from github.com/freerouting/freerouting into tools/freerouting/
+tools/freerouting/*.jar
+tools/freerouting/*.tar.gz
+tools/freerouting/cli/

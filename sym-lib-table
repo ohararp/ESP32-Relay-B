@@ -1,0 +1,4 @@
+(sym_lib_table
+  (version 7)
+  (lib (name "ESP32-Relay-B")(type "KiCad")(uri "${KIPRJMOD}/libs/ESP32-Relay-B.kicad_sym")(options "")(descr "LCSC imports: relay, terminal blocks, BL0937, optos, LDO, USB-C, RGB LED, side switch"))
+)

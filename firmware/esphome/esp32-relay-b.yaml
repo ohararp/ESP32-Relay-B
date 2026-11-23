@@ -1,0 +1,215 @@
+# ESPHome configuration for the ESP32-Relay-B board (ESP32-S3-WROOM-1 N16R8, isolated 20 A mains relay,
+# BL0937 power metering, zero-crossing detector, edge-mounted microSD + buttons, 2x Qwiic + JST-XH OLED port).
+#
+# Pin map (rev B):
+#   GPIO1   RELAY_DRV   active high -> Q1 -> relay K1 (10k pull-down keeps it off at boot)
+#   GPIO14  CF          BL0937 active-power pulses (opto, emitter follower, non-inverting)
+#   GPIO15  CF1         BL0937 current/voltage RMS pulses (non-inverting)
+#   GPIO16  SEL         BL0937 SEL via opto, common emitter -> INVERTED
+#   GPIO18  ZCD         zero-crossing detector (LTV-814 across L-N): low while |V| > ~45 V, high pulse (~1.5 ms) at each crossing
+#   GPIO41/42/40        buttons A/B/C (side-actuated, to GND)
+#   GPIO21  status LED (green, active high); GPIO48 SK6805 RGB LED
+#   GPIO8/9 I2C SDA/SCL: Qwiic J5/J6, OLED J7, AT24CS32 (0x50), DS3231MZ (0x68, not populated)
+#   GPIO11/12/13 SPI MOSI/SCK/MISO, GPIO10 SD_CS, GPIO38 SD card detect
+#   GPIO17  RTC INT (only if U4 is fitted); GPIO43/44 UART0 test pads; GPIO2/4/5/6/7/39/47 spare header J8
+#
+# Metering starting points: 1 mR shunt, 5 x 470k + 1k divider (2351:1). Calibrate against a known load.
+
+substitutions:
+  name: esp32-relay-b
+  friendly_name: ESP32 Relay B
+
+esphome:
+  name: ${name}
+  friendly_name: ${friendly_name}
+  platformio_options:
+    board_build.flash_mode: dio
+  on_boot:
+    priority: 600
+    then:
+      - switch.turn_off: relay
+
+esp32:
+  board: esp32-s3-devkitc-1
+  variant: esp32s3
+  flash_size: 16MB
+  framework:
+    type: esp-idf
+    sdkconfig_options:
+      CONFIG_ESP32S3_DEFAULT_CPU_FREQ_240: "y"
+
+psram:
+  mode: octal
+  speed: 80MHz
+
+logger:
+  hardware_uart: USB_SERIAL_JTAG   # native USB-C
+
+api:
+  encryption:
+    key: !secret api_key
+
+ota:
+  - platform: esphome
+    password: !secret ota_password
+
+wifi:
+  id: wifi_id
+  ssid: !secret wifi_ssid
+  password: !secret wifi_password
+  ap:
+    ssid: "${friendly_name} Setup"
+
+captive_portal:
+improv_serial:
+
+web_server:
+  port: 80
+  version: 3
+
+i2c:
+  sda: GPIO8
+  scl: GPIO9
+  frequency: 400kHz
+  scan: true
+
+time:
+  - platform: homeassistant
+    id: ha_time
+  # Optional RTC (U4 DS3231MZ, footprint only in rev B). Uncomment if fitted:
+  # - platform: ds1307
+  #   id: rtc_time
+  #   address: 0x68
+  #   update_interval: never
+  #   on_time_sync:
+  #     then:
+  #       - ds1307.write_time
+
+switch:
+  - platform: gpio
+    id: relay
+    name: Relay
+    pin: GPIO1
+    restore_mode: RESTORE_DEFAULT_OFF
+    icon: mdi:power-socket-us
+
+binary_sensor:
+  - platform: gpio
+    name: Button A
+    pin: { number: GPIO41, mode: INPUT_PULLUP, inverted: true }
+    filters: [delayed_on: 20ms]
+    on_press:
+      - switch.toggle: relay
+  - platform: gpio
+    name: Button B
+    pin: { number: GPIO42, mode: INPUT_PULLUP, inverted: true }
+    filters: [delayed_on: 20ms]
+    on_press:
+      - display.page.show_next: oled
+  - platform: gpio
+    name: Button C
+    pin: { number: GPIO40, mode: INPUT_PULLUP, inverted: true }
+    filters: [delayed_on: 20ms]
+  - platform: gpio
+    name: SD card present
+    pin: { number: GPIO38, mode: INPUT_PULLUP, inverted: true }
+    entity_category: diagnostic
+
+sensor:
+  - platform: hlw8012
+    model: BL0937
+    sel_pin:
+      number: GPIO16
+      inverted: true          # SEL opto is common-emitter (inverting)
+    cf_pin: GPIO14
+    cf1_pin: GPIO15
+    current_resistor: 0.001   # 1 mR shunt (RSH1)
+    voltage_divider: 2351     # (5 x 470k + 1k) / 1k
+    change_mode_every: 8
+    update_interval: 10s
+    current:
+      name: Current
+      id: current_a
+      filters: [calibrate_linear: [[0.0, 0.0], [1.0, 1.0]]]
+    voltage:
+      name: Voltage
+      id: voltage_v
+    power:
+      name: Power
+      id: power_w
+    energy:
+      name: Energy
+      filters: [multiply: 0.001]
+      unit_of_measurement: kWh
+      accuracy_decimals: 3
+  - platform: total_daily_energy
+    name: Energy Today
+    power_id: power_w
+    unit_of_measurement: kWh
+    filters: [multiply: 0.001]
+  # Zero-crossing detector sanity check: 120 Hz on a 60 Hz mains (2 crossings per cycle)
+  - platform: pulse_counter
+    name: Mains zero crossings
+    id: zcd_rate
+    pin:
+      number: GPIO18
+      mode: INPUT
+    count_mode:
+      rising_edge: INCREMENT
+      falling_edge: DISABLE
+    update_interval: 10s
+    unit_of_measurement: Hz
+    filters: [multiply: 0.0166667]   # pulses/min -> Hz
+    entity_category: diagnostic
+  - platform: wifi_signal
+    name: WiFi Signal
+    update_interval: 60s
+    entity_category: diagnostic
+
+# Zero-cross synchronised switching is NOT built into ESPHome's gpio switch.  See firmware/README.md: the relay
+# needs ~10 ms (HF105F operate/release) so the drive has to be issued a calibrated lead time before a predicted
+# crossing; a small custom component with a GPIO18 edge interrupt + esp_timer one-shot does it.
+
+output:
+  - platform: gpio
+    id: status_led_out
+    pin: GPIO21
+
+light:
+  - platform: binary
+    name: Status LED
+    output: status_led_out
+  - platform: esp32_rmt_led_strip
+    name: RGB LED
+    id: rgb
+    pin: GPIO48
+    num_leds: 1
+    chipset: WS2812            # SK6805-EC15 timing is WS2812 compatible
+    rgb_order: GRB
+
+font:
+  - file: "gfonts://Roboto"
+    id: f_small
+    size: 12
+  - file: "gfonts://Roboto"
+    id: f_big
+    size: 22
+
+display:
+  - platform: ssd1306_i2c
+    id: oled
+    model: "SSD1306 128x64"     # use "SH1106 128x64" for 1.3" modules
+    address: 0x3C
+    update_interval: 1s
+    pages:
+      - id: page_power
+        lambda: |-
+          it.printf(0, 0, id(f_small), "%s", id(relay).state ? "RELAY ON" : "relay off");
+          it.printf(0, 18, id(f_big), "%.0f W", id(power_w).state);
+          it.printf(0, 48, id(f_small), "%.1f V  %.2f A", id(voltage_v).state, id(current_a).state);
+      - id: page_net
+        lambda: |-
+          it.printf(0, 0, id(f_small), "%s", "${friendly_name}");
+          it.printf(0, 18, id(f_small), "ZCD %.0f Hz", id(zcd_rate).state);
+          it.printf(0, 36, id(f_small), "WiFi %s", id(wifi_id).is_connected() ? "ok" : "--");
+

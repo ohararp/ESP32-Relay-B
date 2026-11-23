@@ -1,0 +1,22 @@
+(version 1)
+# Mains (L/N and the mains-referenced metering island) vs the SELV side: reinforced-insulation spacing for 120 VAC.
+(rule HV_to_LV_clearance
+	(condition "(A.NetClass == 'MAINS' || A.NetClass == 'ISLAND' || A.NetClass == 'DIV') && (B.NetClass == 'Default' || B.NetClass == 'PWR' || B.NetClass == 'USB')")
+	(constraint clearance (min 6.4mm)))
+(rule HV_to_LV_creepage
+	(condition "(A.NetClass == 'MAINS' || A.NetClass == 'ISLAND' || A.NetClass == 'DIV') && (B.NetClass == 'Default' || B.NetClass == 'PWR' || B.NetClass == 'USB')")
+	(constraint creepage (min 6.4mm)))
+# Mains L conductors vs the neutral-referenced island: functional spacing (170 V peak) only
+(rule MAINS_to_ISLAND
+	(condition "A.NetClass == 'MAINS' && B.NetClass == 'ISLAND'")
+	(constraint clearance (min 1.5mm)))
+(rule MAINS_edge
+	(condition "A.NetClass == 'MAINS' || A.NetClass == 'ISLAND' || A.NetClass == 'DIV'")
+	(constraint edge_clearance (min 2.0mm)))
+(rule MAINS_min_track
+	(condition "A.Type == 'Track' && (A.NetName == '/L_IN' || A.NetName == '/L_SW' || A.NetName == '/E')")
+	(constraint track_width (min 1.0mm)))
+# the 5 x 470k divider: ~34 V between neighbours, so a relaxed clearance within the chain (still 6.4 mm to LV, 1.5 mm to the island)
+(rule DIV_to_ISLAND
+	(condition "A.NetClass == 'DIV' && B.NetClass == 'ISLAND'")
+	(constraint clearance (min 1.5mm)))

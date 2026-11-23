@@ -1,0 +1,215 @@
+(footprint "LED0603-RD_GREEN"
+	(version 20260206)
+	(generator "pcbnew")
+	(generator_version "10.0")
+	(layer "F.Cu")
+	(property "Reference" "REF**"
+		(at 0.02 -1.6 0)
+		(layer "F.SilkS")
+		(uuid "b835c287-d399-4bd6-b166-e072a21c985a")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property "Value" "LED0603-RD_GREEN"
+		(at 0 4 0)
+		(layer "F.Fab")
+		(uuid "3583b820-a8b6-40dc-803d-217dc276469f")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property "Datasheet" ""
+		(at 0 0 0)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "22bc0c52-af76-40c3-ace3-f2ea88fa1eec")
+		(effects
+			(font
+				(size 1.27 1.27)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property "Description" ""
+		(at 0 0 0)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "107a90e1-d45e-4289-94fe-3d4e89c8ccc0")
+		(effects
+			(font
+				(size 1.27 1.27)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property "LCSC Part" "C22371298"
+		(at 0 0 0)
+		(unlocked yes)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "18ff9a5a-032b-43b9-a710-27269a2be29d")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(sheetname "/")
+	(sheetfile "YD_ESP32_S3_BREAKOUT.kicad_sch")
+	(attr through_hole)
+	(duplicate_pad_numbers_are_jumpers no)
+	(fp_line
+		(start -1.49 -0.46)
+		(end -1.19 -0.76)
+		(stroke
+			(width 0.15)
+			(type solid)
+		)
+		(layer "F.SilkS")
+		(uuid "d1464899-fd76-4c01-9a5d-95e73b2f90b6")
+	)
+	(fp_line
+		(start -1.49 -0.36)
+		(end -1.49 -0.46)
+		(stroke
+			(width 0.15)
+			(type solid)
+		)
+		(layer "F.SilkS")
+		(uuid "fd3bd919-cd63-4196-8728-5cd10cdb0a57")
+	)
+	(fp_line
+		(start -1.49 -0.36)
+		(end -1.49 0.34)
+		(stroke
+			(width 0.15)
+			(type solid)
+		)
+		(layer "F.SilkS")
+		(uuid "2a8865f4-5e55-440c-be1b-88c8bb519071")
+	)
+	(fp_line
+		(start -1.49 0.34)
+		(end -1.49 0.44)
+		(stroke
+			(width 0.15)
+			(type solid)
+		)
+		(layer "F.SilkS")
+		(uuid "a13d4542-7bee-4e97-b322-9cbe41734250")
+	)
+	(fp_line
+		(start -1.49 0.44)
+		(end -1.19 0.74)
+		(stroke
+			(width 0.15)
+			(type solid)
+		)
+		(layer "F.SilkS")
+		(uuid "c4e08294-3ca8-48da-b3c0-890b143f3330")
+	)
+	(fp_line
+		(start -0.14 -0.76)
+		(end -1.19 -0.76)
+		(stroke
+			(width 0.15)
+			(type solid)
+		)
+		(layer "F.SilkS")
+		(uuid "e9365f58-79a5-4143-a2d8-7c333582b732")
+	)
+	(fp_line
+		(start -0.14 0.74)
+		(end -1.19 0.74)
+		(stroke
+			(width 0.15)
+			(type solid)
+		)
+		(layer "F.SilkS")
+		(uuid "ca94b35d-2d06-4099-86d5-b9d0b3b49483")
+	)
+	(fp_line
+		(start 0.24 -0.76)
+		(end 1.39 -0.76)
+		(stroke
+			(width 0.15)
+			(type solid)
+		)
+		(layer "F.SilkS")
+		(uuid "04cd7819-d8eb-4099-87e8-52be9ad72532")
+	)
+	(fp_line
+		(start 0.24 0.74)
+		(end 1.39 0.74)
+		(stroke
+			(width 0.15)
+			(type solid)
+		)
+		(layer "F.SilkS")
+		(uuid "5befa557-a0f3-4e4a-9a1c-460ec8e889ab")
+	)
+	(fp_line
+		(start 1.39 -0.76)
+		(end 1.39 0.72)
+		(stroke
+			(width 0.15)
+			(type solid)
+		)
+		(layer "F.SilkS")
+		(uuid "50f509f5-4a35-4d6c-944d-9089dc8e7628")
+	)
+	(fp_circle
+		(center -0.8 0.4)
+		(end -0.77 0.4)
+		(stroke
+			(width 0.06)
+			(type solid)
+		)
+		(fill no)
+		(layer "F.Fab")
+		(uuid "c5525d1b-6df5-47ae-9b4b-19ca6408c4ef")
+	)
+	(fp_text user "${REFERENCE}"
+		(at 0 0 0)
+		(layer "F.Fab")
+		(uuid "d0693acf-b4c3-4e3f-9b88-8b3d630fe862")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(pad "1" smd rect
+		(at -0.8 0 90)
+		(size 0.8 0.8)
+		(layers "F.Cu" "F.Mask" "F.Paste")
+		(uuid "fe8ea4ce-d51d-42ae-8b69-1db8e2f1eae5")
+	)
+	(pad "2" smd rect
+		(at 0.8 0 90)
+		(size 0.8 0.8)
+		(layers "F.Cu" "F.Mask" "F.Paste")
+		(uuid "2543534d-a44e-473f-8306-5e8f0c5154be")
+	)
+	(embedded_fonts no)
+	(model "${KIPRJMOD}/libs/ESP32-Relay-B.3dshapes/LED0603-RD_GREEN.wrl"
+		(offset
+			(xyz 0 -0 0)
+		)
+		(scale
+			(xyz 1 1 1)
+		)
+		(rotate
+			(xyz 0 0 0)
+		)
+	)
+)
