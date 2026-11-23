@@ -1,0 +1,46 @@
+Refs,Qty/board,LCSC,Part (as designed),Status,DigiKey option (MPN),DigiKey PN if confirmed,Notes
+"BA1,BB1,BC1,SW1,SW2",5,C2681480,SHOU HAN TS365CA side-actuated 6x3.5,LCSC ONLY,Panasonic EVQ-P7A01P (4.7x2.9) is the nearest side-actuated part,,Different footprint; keep LCSC or change the footprint
+"C1,C4,C6,C8,C12,C15,C19,CD3",8,C14663,100nF 0603 X7R 50V,same part,Yageo CC0603KRX7R9BB104,,generic
+C2,1,C19702,10uF 0603 10V,same part,Samsung CL10A106KP8NNNC,,
+"C9,C10,C11",3,C21117,33nF 0603,same part,Samsung CL10B333KB8NNNC,,
+"C13,C16,C17",3,C15850,10uF 0805 25V,same part,Samsung CL21A106KAYNNNE,,
+C14,1,C3342,220uF 16V SMD electrolytic 6.3x7.7,equivalent,Panasonic EEE-FK1C221P,,check 6.3 mm can footprint
+C18,1,C15849,1uF 0603,same part,Samsung CL10A105KB8NNNC,,
+Card1,1,C393941,TF-PUSH microSD push-push,LCSC ONLY,Hirose DM3AT-SF-PEJM5 (push-push) has a different footprint,,keep LCSC or change the footprint
+CD1,1,C22371566,MKP62 0.47uF 275V X2 P15,equivalent,Kemet R46KN347000M1M or TDK B32922C3474M,,15 mm pitch; check body width vs footprint
+CD2,1,C37308,100uF 16V SMD electrolytic 6.3x5.4,equivalent,Panasonic EEE-FK1C101P,,check can size
+D1,1,C2480,SS14,same part,SS14 (onsemi / SMC / Vishay),,SMA
+"D2,PWRLED1,SLED1",3,C22371298,0603 green LED,equivalent,Lite-On LTST-C190GKT,,
+"D3,D4",2,C727081,1N4007 SMD,equivalent,S1M (SMA) or M7,,verify the footprint used (SMA vs DO-214AC)
+"D5,D6",2,C8678,SS34,same part,SS34 (onsemi / SMC / Vishay),,SMA
+J1,1,C2927039,DEALON USB-TYPE-C-019 (HX 16-pin),LCSC ONLY,GCT USB4105-GF-A is the DigiKey 16-pin 2.0 receptacle,,shell-leg pattern differs; verify footprint before substituting
+"J3,J4",2,C430616,DB910-7.62-3P screw terminal,equivalent,Phoenix Contact 1704936 (3-pos 7.62 mm 300 V 30 A),277-5954-ND,7.62 pitch; verify pin size and body outline vs the footprint
+"J5,J6",2,C160404,JST SM04B-SRSS-TB (Qwiic),same part,JST SM04B-SRSS-TB(LF)(SN),,
+J7,1,C144395,JST B4B-XH-A,same part,JST B4B-XH-A(LF)(SN),,
+K1,1,C2976768,Hongfa HF105F-1/005D-1HST 30 A 5 V,substitute (DigiKey forum: drop-in),TE P&B T9AS1D12-5 or American Zettler AZ2250-1A-5DE,PB1014-ND (T9AS1D12-5),$8.29 vs $3.34 at LCSC; compare the PCB pattern to the HF105F footprint before ordering
+NP1,1,C2890035,SK6805-EC15 RGB 1.5 mm,same part (pack),Adafruit 4492 (10 pcs SK6805-EC15),1528-4492-ND,or Inolux IN-PI15TAT5R5G5B on reel (verify protocol/pads)
+Q1,1,C20917,AO3400A,same part,Alpha & Omega AO3400A,,SOT-23
+"R1,R2",2,C23186,5.1k 0603,same value,Yageo RC0603FR-075K1L,,
+"R3,R9,R10,R26,RZ3",5,C25804,10k 0603,same value,Yageo RC0603FR-0710KL,,
+"R4,R8,R11,R12,R18,R27",6,C21190,1k 0603,same value,Yageo RC0603FR-071KL,,
+"R6,R7,R24",3,C23162,4.7k 0603,same value,Yageo RC0603FR-074K7L,,
+"R13,R14,R15,R16,R17",5,C17997,470k 1206,same value,Yageo RC1206FR-07470KL,,divider: 1% or better
+"R19,R21,R23",3,C23179,470R 0603,same value,Yageo RC0603FR-07470RL,,
+"R20,R22",2,C4190,2.2k 0603,same value,Yageo RC0603FR-072K2L,,
+R25,1,C22775,100R 0603,same value,Yageo RC0603FR-07100RL,,
+RD1,1,C24919,470R 2512 1 W,equivalent,Yageo RC2512FK-07470RL (1 W),,dropper series R
+RD2,1,C17927,1M 1206,same value,Yageo RC1206FR-071ML,,
+RSH1,1,C2903470,HoJLR2512-3W-1mR 1% shunt,equivalent,Stackpole CSNL2512FT1L00 (1 mR 3 W) or Bourns CRE2512-FZ-R001E-3,,HoJLR 1mR not listed at DigiKey (other values are)
+RV1,1,C5380832,FTR10D201K MOV 10 mm,same spec,Bourns MOV-10D201K,118-MOV-10D201K-ND,22-week lead time shown; check stock
+"RZ1,RZ2",2,C25833,47k 1206,same value,Yageo RC1206FR-0747KL,,
+U1,1,C2913202,ESP32-S3-WROOM-1-N16R8,same part,Espressif ESP32-S3-WROOM-1-N16R8,5407-ESP32-S3-WROOM-1-N16R8,$6.76 ea
+U2,1,C500795,AP7361C-33E-13,same part,Diodes AP7361C-33E-13,,SOT-223
+U3,1,C7519,USBLC6-2SC6,same part,ST USBLC6-2SC6,,SOT-23-6
+U6,1,C60583,AT24C32D-SSHM-T,same part,Microchip AT24C32D-SSHM-T,,SOIC-8
+U7,1,C2905202,BL0937B,LCSC ONLY,no DigiKey source for this pulse-output metering IC,,design and firmware notes updated to the BL0937B (Vref 1.1 V)
+"U8,U9,U10",3,C125121,LTV-817S-TA1,same part,Lite-On LTV-817S-TA1,160-1893-1-ND,
+U12,1,C21583,HT7333-A SOT-89,same part (UMW brand),UMW HT7333-A,4518-HT7333-ATR-ND,
+ZC1,1,C125118,LTV-814S-TA1,same part,Lite-On LTV-814S-TA1,160-1891-1-ND,
+ZD1,1,C20555,1SMA5919BT3G,same part,onsemi 1SMA5919BT3G,,SMA
+PS1,1,(none),Mean Well IRM-10-5,same part,Mean Well IRM-10-5,1866-3032-ND,$7.40; listing showed long lead time / low stock: check
+F1,1,(none),Littelfuse 37211000001 TR5 1 A T,same part,Littelfuse 37211000001,,already a DigiKey part

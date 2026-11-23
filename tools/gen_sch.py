@@ -245,13 +245,13 @@ PARTS = [
  R("RZ3", "10kΩ", {"1": "+3V3", "2": "ZCD"}, "C25804", "ZCD collector pull-up"),
  P("J3", f"{NAME}:DB910-7.62-3P-GN-P", "AC IN L/N/E", f"{NAME}:CONN-TH_3P-P7.62_DB910-7.62-3P-GN-P",
    {"1": "L_IN", "2": "N_IN", "3": "E"}, "C430616", "Screw terminal 3P 7.62 mm 30 A/300 V"),
- P("F1", "Device:Fuse", "1A T TR5", f"{NAME}:Fuse_TR5_8.5x8mm_P5.08mm", {"1": "L_IN", "2": "L_FUSED"}, "",
-   "Littelfuse 37211000001 TR5 time-lag 1 A 250 V (DigiKey, hand solder); protects PSU + metering branch only",
+ P("F1", "Device:Fuse", "1A T TR5", f"{NAME}:Fuse_TR5_8.5x8mm_P5.08mm", {"1": "L_IN", "2": "L_FUSED"}, "C142808",
+   "Littelfuse 37211000001 TR5 time-lag 1 A 250 V (LCSC C142808 or DigiKey; THT); protects PSU + metering branch only",
    ds="https://www.littelfuse.com/products/fuses/radial-leaded-fuses/tr5-fuses/372"),
  P("RV1", "Device:Varistor", "10D201K", "Varistor:RV_Disc_D12mm_W5mm_P7.5mm", {"1": "L_FUSED", "2": "N_IN"}, "C5380832", "MOV 130 VAC 10 mm (FTR10D201K)"),
  P("PS1", "Converter_ACDC:IRM-10-5", "IRM-10-5", "ESP32-Relay-B:Converter_ACDC_MeanWell_IRM-10-xx_THT",
-   {"AC/N": "N_IN", "AC/L": "L_FUSED", "-Vo": "GND", "+Vo": "PSU_5V"}, "",
-   "Mean Well IRM-10-5 5 V/2 A encapsulated AC-DC, 4.2 kVAC isolation, Class II", ds="https://www.meanwell.com/Upload/PDF/IRM-10/IRM-10-SPEC.PDF"),
+   {"AC/N": "N_IN", "AC/L": "L_FUSED", "-Vo": "GND", "+Vo": "PSU_5V"}, "C2857903",
+   "Mean Well IRM-10-5 5 V/2 A encapsulated AC-DC, 4.2 kVAC isolation, Class II (LCSC C2857903 or DigiKey 1866-3032-ND)", ds="https://www.meanwell.com/Upload/PDF/IRM-10/IRM-10-SPEC.PDF"),
  P("K1", f"{NAME}:HF105F-1_005D-1HST", "HF105F-1/005D-1HST", f"{NAME}:RELAY-TH_HF105F-XXX-1HXXX-XXX",
    {"2": "L_IN", "5": "L_SW", "3": "VIN", "4": "RLY_COIL"}, "C2976768", "Hongfa 30 A/277 VAC 1 Form A, 5 V coil 27R, 1 HP@125 VAC"),
  R("RS1", "47R 1W", {"1": "L_IN", "2": "SNUB1"}, "C15261", "Snubber R (2x 47R 1W 2512 in series = 94R 2W), on the bottom side under K1. DNP unless motor load", fp=R2512, dnp=True),
@@ -271,9 +271,9 @@ PARTS = [
  P("H2", "Mechanical:MountingHole_Pad", "M3 GND", "MountingHole:MountingHole_3.2mm_M3_Pad_Via", {"1": "GND"}, "", ""),
  P("H3", "Mechanical:MountingHole", "M3 NPTH", "MountingHole:MountingHole_3.2mm_M3", {}, "", "Mounting hole, no copper (mains strip)"),
  P("H4", "Mechanical:MountingHole", "M3 NPTH", "MountingHole:MountingHole_3.2mm_M3", {}, "", ""),
- P("U7", f"{NAME}:BL0937", "BL0937", f"{NAME}:SOP-8_L4.9-W3.9-P1.27-LS6.0-BL",
+ P("U7", f"{NAME}:BL0937", "BL0937B", f"{NAME}:SOP-8_L4.9-W3.9-P1.27-LS6.0-BL",
    {"VDD": "HV_3V3", "IP": "IP_F", "IN": "IN_F", "VP": "VP_F", "GND": "N_OUT", "CF": "CF_HV", "CF1": "CF1_HV", "SEL": "SEL_HV"},
-   "C94616", "Belling BL0937 energy metering IC (neutral-referenced island, GND = N_OUT)"),
+   "C2905202", "Belling BL0937B energy metering IC, Vref 1.1 V (BL0937 C94616 is end-of-life; same pinout and pulse formulas). Neutral-referenced island, GND = N_OUT"),
  R("R11", "1kΩ", {"1": "N_IN", "2": "IP_F"}, "C21190", "Shunt sense series"),
  # ---- row 8
  R("R12", "1kΩ", {"1": "N_OUT", "2": "IN_F"}, "C21190", "Shunt sense series"),
@@ -310,7 +310,7 @@ ROW_TITLES = {
  2: "LEDs, side-actuated user buttons at the board edge (GPIO41/42/40, internal pull-ups), I2C bus: 2x Qwiic + JST-XH OLED port + EEPROM; DS3231MZ RTC footprint only (DNP).  microSD on SPI (GPIO10-13, CD 38).",
  4: "RELAY DRIVER (GPIO1 -> Q1; pull-down keeps the relay off at boot), ISOLATION OPTOCOUPLERS (CF/CF1 island->ESP, SEL ESP->island) and ZERO-CROSSING DETECTOR ZC1 (L-N through 2x47k into an AC-input opto, GPIO18).",
  6: "MAINS: L/N/E in (J3) -> F1 1 A T TR5 / RV1 MOV -> IRM-10-5 and relay K1 -> L/N/E out (J4).  Relay switches LINE only; shunt RSH1 in NEUTRAL.  Load path is NOT fused on-board (branch breaker).  RS1/CS1 = RC snubber, DNP for lamp loads.",
- 7: "METERING ISLAND (everything with N_OUT / HV_ nets is MAINS-REFERENCED): BL0937, IP/IN across the 1 mR shunt, VP from 5x470k/1k (2351:1).  ESPHome hlw8012 model BL0937, sel_pin GPIO16 inverted, cf GPIO14, cf1 GPIO15.",
+ 7: "METERING ISLAND (everything with N_OUT / HV_ nets is MAINS-REFERENCED): BL0937B (Vref 1.1 V), IP/IN across the 1 mR shunt, VP from 5x470k/1k (2351:1).  ESPHome hlw8012 model BL0937 with voltage_divider 2123 / current_resistor 0.001107 (corrects its 1.218 V assumption), sel_pin GPIO16 NOT inverted (U10 already inverts), cf GPIO14, cf1 GPIO15.",
  9: "ISLAND SUPPLY: capacitive dropper from L_FUSED (RD1 470R 1W, CD1 0.47uF X2, RD2 bleeder, D3/D4, ZD1 5.6V) -> HV_5V -> HT7333 -> HV_3V3.  For 230 VAC: RD1 1k 2W, CD1 0.22uF.",
 }
 
@@ -546,7 +546,7 @@ for part in PARTS:
     new_text.append(instance(part, x, y))
 for r, t in ROW_TITLES.items():
     new_text.append(text_note(t, snap(COL0 - 15.24), snap(ROW0 + r * DY - 14.0), 1.4))
-new_text.append(text_note(f"{NAME}: compact ESP32-S3-WROOM-1 carrier with isolated 20 A mains relay, BL0937 metering, zero-cross detect, edge-mounted microSD / buttons, Qwiic + OLED ports.  "
+new_text.append(text_note(f"{NAME}: compact ESP32-S3-WROOM-1 carrier with isolated 20 A mains relay, BL0937B metering, zero-cross detect, edge-mounted microSD / buttons, Qwiic + OLED ports.  "
                           "GPIO map: 1 relay, 8/9 I2C, 10-13 SD, 14/15/16 CF/CF1/SEL, 17 RTC INT, 18 ZCD, 19/20 USB, 21 LED, 38 SD_CD, 40/41/42 buttons C/A/B, 43/44 UART pads, 48 RGB.",
                           33.02, 22.86, 2.0))
 new_text.append(text_note("Mains-referenced nets (N_OUT, HV_*, IP_F, IN_F, VP_F, CF_HV, CF1_HV, SEL_HV, CF_LED, CF1_LED, DRP*, VDIV*) and L/N/E stay in the HV strip (board y >= 63.5 mm); LV copper stays y <= 57 mm.", 33.02, 27.94, 1.4))

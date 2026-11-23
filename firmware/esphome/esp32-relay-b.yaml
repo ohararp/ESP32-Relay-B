@@ -1,11 +1,11 @@
 # ESPHome configuration for the ESP32-Relay-B board (ESP32-S3-WROOM-1 N16R8, isolated 20 A mains relay,
-# BL0937 power metering, zero-crossing detector, edge-mounted microSD + buttons, 2x Qwiic + JST-XH OLED port).
+# BL0937B power metering, zero-crossing detector, edge-mounted microSD + buttons, 2x Qwiic + JST-XH OLED port).
 #
 # Pin map (rev B):
 #   GPIO1   RELAY_DRV   active high -> Q1 -> relay K1 (10k pull-down keeps it off at boot)
-#   GPIO14  CF          BL0937 active-power pulses (opto, emitter follower, non-inverting)
-#   GPIO15  CF1         BL0937 current/voltage RMS pulses (non-inverting)
-#   GPIO16  SEL         BL0937 SEL via opto, common emitter -> INVERTED
+#   GPIO14  CF          BL0937B active-power pulses (opto, emitter follower, non-inverting)
+#   GPIO15  CF1         BL0937B current/voltage RMS pulses (non-inverting)
+#   GPIO16  SEL         BL0937B SEL via opto, common emitter -> INVERTED (GPIO high = SEL low = current mode)
 #   GPIO18  ZCD         zero-crossing detector (LTV-814 across L-N): low while |V| > ~45 V, high pulse (~1.5 ms) at each crossing
 #   GPIO41/42/40        buttons A/B/C (side-actuated, to GND)
 #   GPIO21  status LED (green, active high); GPIO48 SK6805 RGB LED
@@ -13,7 +13,8 @@
 #   GPIO11/12/13 SPI MOSI/SCK/MISO, GPIO10 SD_CS, GPIO38 SD card detect
 #   GPIO17  RTC INT (only if U4 is fitted); GPIO43/44 UART0 test pads; GPIO2/4/5/6/7/39/47 spare header J8
 #
-# Metering starting points: 1 mR shunt, 5 x 470k + 1k divider (2351:1). Calibrate against a known load.
+# Metering: 1 mR shunt, 5 x 470k + 1k divider (2351:1), BL0937B with a 1.1 V reference. ESPHome's BL0937 model assumes
+# 1.218 V, so the divider / resistor below are pre-scaled by 1.1/1.218 (see firmware/README.md). Calibrate against a known load.
 
 substitutions:
   name: esp32-relay-b
@@ -120,11 +121,12 @@ sensor:
     model: BL0937
     sel_pin:
       number: GPIO16
-      inverted: true          # SEL opto is common-emitter (inverting)
+      inverted: false         # ESPHome drives high = current (HLW8012 polarity); BL0937B wants SEL low = current and
+                              # the U10 opto already inverts, so no software inversion. Voltage must read ~120 V at bring-up.
     cf_pin: GPIO14
     cf1_pin: GPIO15
-    current_resistor: 0.001   # 1 mR shunt (RSH1)
-    voltage_divider: 2351     # (5 x 470k + 1k) / 1k
+    current_resistor: 0.001107   # 1 mR shunt (RSH1) x 1.218/1.1 (BL0937B reference correction)
+    voltage_divider: 2123        # (5 x 470k + 1k) / 1k = 2351, x 1.1/1.218
     change_mode_every: 8
     update_interval: 10s
     current:

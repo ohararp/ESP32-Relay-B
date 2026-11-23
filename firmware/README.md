@@ -9,9 +9,9 @@ First flash over USB-C (hold BOOT, tap RESET, release BOOT; both are side button
 | Function | GPIO | Notes |
 |---|---|---|
 | Relay drive (K1 via Q1) | 1 | Active high. 10k pull-down keeps the relay off during boot. |
-| BL0937 CF (active power pulses) | 14 | Optocoupler U8, emitter follower, non-inverting, 2.2k pull-down. |
-| BL0937 CF1 (I/V rms pulses) | 15 | Optocoupler U9, non-inverting. |
-| BL0937 SEL | 16 | Optocoupler U10, common emitter: **inverted** (GPIO high = SEL low). |
+| BL0937B CF (active power pulses) | 14 | Optocoupler U8, emitter follower, non-inverting, 2.2k pull-down. |
+| BL0937B CF1 (I/V rms pulses) | 15 | Optocoupler U9, non-inverting. |
+| BL0937B SEL | 16 | Optocoupler U10, common emitter: **inverted** (GPIO high = SEL low = current mode). |
 | Zero-crossing detector | 18 | LTV-814 across L-N through 2 x 47k. Output high in a ~1.5 ms window centred on each crossing, low otherwise; 120 pulses/s at 60 Hz. 10k pull-up. |
 | Buttons A / B / C | 41 / 42 / 40 | Side-actuated, to GND, use internal pull-ups. |
 | Status LED (green) | 21 | Active high through 1k. |
@@ -25,14 +25,35 @@ First flash over USB-C (hold BOOT, tap RESET, release BOOT; both are side button
 
 Not used: GPIO0 (BOOT button only), 3, 45, 46 (strapping), 35-37 (octal PSRAM), 19/20 (USB D-/D+).
 
-## Metering (BL0937)
+## Metering (BL0937B)
 
-Shunt 1 mΩ in Neutral, divider 5 x 470 kΩ / 1 kΩ (ratio 2351). ESPHome `hlw8012` (model `BL0937`):
-`current_resistor: 0.001`, `voltage_divider: 2351`, `sel_pin` inverted. Calibrate against a resistive load
-(100 W incandescent lamp and a reference meter) with `calibrate_linear`.
+U7 is the **BL0937B** (LCSC C2905202; the original BL0937 C94616 is end-of-life). Same SOP-8 pinout, same pulse
+interface and formulas, but the on-chip reference is **1.1 V** instead of 1.218 V, the pulse width is 36 µs instead of
+38 µs, the SEL pull-down is 56 kΩ and the over-current pulse is 7.8 kHz (36 A with the 1 mΩ shunt). SEL = 0 selects
+current RMS on CF1, SEL = 1 voltage RMS; SEL settles within 10 µs. Shunt 1 mΩ in Neutral, divider 5 x 470 kΩ / 1 kΩ
+(ratio 2351).
 
-Custom firmware: CF / CF1 are 38 µs active-high pulses, frequency proportional to power (CF) or to I/V rms (CF1, chosen
-with SEL). F_CF = 1721506 · V(V) · V(I) / Vref², F_CF1(V) = 15397 · V(V) / Vref, F_CF1(I) = 94638 · V(I) / Vref, Vref = 1.218 V.
+Pulse scale with this board's values (Vref = 1.1 V):
+
+| Output | Formula (datasheet) | Scale | Example |
+|---|---|---|---|
+| CF, active power | F = 1721506 · V(V) · V(I) / Vref² | **0.605 Hz per W** (1.652 J per pulse, 2.18 M pulses per kWh) | 100 W lamp: 60.5 Hz; 2400 W: 1452 Hz |
+| CF1, voltage (SEL = 1) | F = 15397 · V(V) / Vref | **5.95 Hz per V** | 120 V: 714 Hz |
+| CF1, current (SEL = 0) | F = 94638 · V(I) / Vref | **86.0 Hz per A** | 20 A: 1721 Hz |
+
+V(V) = Vmains / 2351, V(I) = I · 0.001 Ω. For the old BL0937 (1.218 V) the scales are 0.494 Hz/W, 5.38 Hz/V, 77.7 Hz/A.
+
+ESPHome `hlw8012` (model `BL0937`) hardcodes the 1.218 V reference, so feed it scaled parameters instead of the physical
+ones: `voltage_divider: 2123` (2351 · 1.1 / 1.218) and `current_resistor: 0.001107` (0.001 · 1.218 / 1.1); the power
+multiplier then scales by (1.1 / 1.218)² automatically. SEL: ESPHome drives the pin high for current mode (HLW8012
+polarity); the BL0937B wants SEL low for current, and U10 already inverts, so the pin is **not** inverted in the YAML
+(a directly wired BL0937 would need `inverted: true`). Check at bring-up: the voltage sensor must read about 120, not
+a few volts, otherwise the modes are swapped. Calibrate against a resistive load (100 W incandescent lamp and a
+reference meter) with `calibrate_linear`; the three gains absorb the shunt, divider and reference tolerances.
+
+Custom firmware: timestamp CF / CF1 rising edges in a GPIO ISR, frequency = (edges − 1) / (t_last − t_first) per
+window, energy = lifetime CF count · 1.652 J (persist the count), toggle SEL on a timer and discard the first second
+after each toggle.
 
 ## Zero-cross switching
 

@@ -1,6 +1,6 @@
 # ESP32-Relay-B (rev B, compact)
 
-Compact successor of `../ESP32-Relay` (rev A, 170 × 115 mm): same isolated 20 A mains relay, BL0937 power metering
+Compact successor of `../ESP32-Relay` (rev A, 170 × 115 mm): same isolated 20 A mains relay, BL0937B power metering
 and inline AC-in / AC-out layout, but the YD-ESP32-S3 carrier module and the Feather socket are replaced by a bare
 **ESP32-S3-WROOM-1-N16R8** with native USB-C (the `../ESP32-B` schematic approach), the microSD socket and the three
 user buttons are **edge-mounted** so they are usable through the case wall, a **JST-XH port** feeds a lid-mounted I2C
@@ -15,7 +15,7 @@ In2 +3V3 plane (low-voltage area only), In3 Line planes (L_IN | L_SW), In4 Neutr
  │ Qwiic Qwiic OLED  [WROOM antenna out]  [USB-C]  [A][B][C] LEDs [microSD]  RST BOOT  │
  │ ORing+LDO  EXP hdr        relay coil pads       opto LV pads   EEPROM RTC(DNP) ...  │
  │ ═══ slot ═══════════════╦═════ K1 ═════╦══ U10 U9 U8 ZC1 ════════════════════════ │
- │ J3  fuse │ IRM-10-5 PSU │  relay 30 A  │  BL0937 island, shunt, ZCD R   │  J4   │
+ │ J3  fuse │ IRM-10-5 PSU │  relay 30 A  │  BL0937B island, shunt, ZCD R  │  J4   │
  │ IN  MOV  │  (AC end)    │  snubber B.Cu│  dropper, divider                │  OUT  │
  │      B.Cu lanes: L_IN  /  N_IN  /  E   ·  F.Cu L_FUSED run                        │
  └───────────────────────────────────────────────────────────────────────────────────┘ mains edge
@@ -38,7 +38,7 @@ Design decisions carried through both revisions:
   board is on mains; the relay coil runs from the ORed 5 V so it can be exercised from USB alone.
 * **30 A relay switching Line only** (Hongfa HF105F-1/005D-1HST, 1 HP at 125 VAC), optional RC snubber for motor
   loads, zero-crossing detector so the firmware can time the contact closure.
-* **Power metering** with a BL0937 on a Neutral-referenced live island (1 mΩ shunt, 2351:1 divider, capacitive
+* **Power metering** with a BL0937B on a Neutral-referenced live island (1 mΩ shunt, 2351:1 divider, capacitive
   dropper), coupled to the MCU through optocouplers; ESPHome's `hlw8012` component reads it directly.
 * **Mains strip along one long edge**, AC in at one end and AC out at the other (inline cord-to-cord case), separated
   from the low-voltage side by a routed slot and ≥ 6.4 mm clearance/creepage, 2 oz outer copper.
@@ -57,7 +57,7 @@ Parts (search the LCSC number at [lcsc.com](https://www.lcsc.com) or [jlcpcb.com
 | ESP32-S3-WROOM-1-N16R8 (C2913202) | Espressif module datasheet; strapping pins 0/3/45/46, octal PSRAM uses 35–37 |
 | Hongfa HF105F-1/005D-1HST (C2976768) | 30 A 1 Form A, 5 V coil ≈ 185 mA, 4 kV coil–contact, operate ≤ 15 ms / release ≤ 10 ms |
 | Mean Well IRM-10-5 | 5 V 2 A encapsulated AC/DC, 4.2 kVAC isolation, 45.7 × 25.4 × 21.5 mm |
-| Belling BL0937 (metering) | CF / CF1 / SEL pulse interface; constants in `firmware/README.md` |
+| Belling BL0937B (metering, C2905202) | CF / CF1 / SEL pulse interface, 1.1 V reference; constants in `firmware/README.md`. The BL0937 (C94616) is end-of-life |
 | Lite-On LTV-814S (ZCD), LTV-817 (metering optos) | 5 kVrms AC-input / DC-input optocouplers |
 | Holtek HT7333 (island LDO), AP7361C-33E (main LDO), USBLC6-2SC6 (USB ESD), SS34 (ORing) | |
 | SHOU HAN TS365CA (C2681480) | side-actuated SMD tactile, 3 × 1.5 mm button, 3.5 mm body |
@@ -90,7 +90,7 @@ on), `../YD_ESP32_S3/YD_ESP32_S3_BREAKOUT` (logger carrier and the `attic_logger
 | Path | What |
 |---|---|
 | `ESP32-Relay-B.kicad_pro/.kicad_sch/.kicad_pcb/.kicad_dru` | KiCad 10 project. Open the `.kicad_pro`. |
-| `libs/` | Project libraries: LCSC imports (relay, terminal block, BL0937, optos, HT7333, USB-C, SK6805, side switch) + a WROOM-1 footprint copy with a body-only courtyard, TR5 fuse footprint, 3D models. |
+| `libs/` | Project libraries: LCSC imports (relay, terminal block, BL0937(B), optos, HT7333, USB-C, SK6805, side switch) + a WROOM-1 footprint copy with a body-only courtyard, TR5 fuse footprint, 3D models. |
 | `tools/gen_sch.py` | Regenerates the schematic, project file, DRC rules and lib tables from the `PARTS` table. Plain `python3`. |
 | `tools/build_pcb.py` | Regenerates the PCB (placement, outline/slot, mains copper, dropper, zones, silkscreen). KiCad's python: `/Applications/KiCad/KiCad.app/Contents/Frameworks/Python.framework/Versions/Current/bin/python3 tools/build_pcb.py` |
 | `tools/autoroute.py` | Routes the LV signals with Freerouting (Homebrew `openjdk` + `tools/freerouting/freerouting-2.5.0.jar`): mains, island and power are fixed; the router only sees the signal nets. Transplants the result into the board and runs DRC. |
@@ -166,7 +166,10 @@ Regenerate order: `gen_sch.py` → `build_pcb.py` → `autoroute.py` → `make_o
 | RS1, RS2 (DNP) | 47 Ω 1 W 2512 | LCSC C15261 |
 | CS1 (DNP) | 100 nF 630 V 1812 | LCSC C304034 |
 | C2 | 10 µF 0603 | LCSC C19702 |
-| PS1, K1, J3/J4, RSH1, U7, U8–U10, U12, dropper, divider | as rev A | see `../ESP32-Relay/README.md` |
+| U7 | Belling BL0937B (BL0937 is end-of-life; 1.1 V reference, firmware constants updated) | LCSC C2905202 |
+| PS1 | Mean Well IRM-10-5 | LCSC C2857903 or DigiKey 1866-3032-ND |
+| F1 | Littelfuse 37211000001 TR5 1 A T | LCSC C142808 or DigiKey |
+| K1, J3/J4, RSH1, U8–U10, U12, dropper, divider | as rev A | see `../ESP32-Relay/README.md`; DigiKey cross-reference in `bom/BOM-DigiKey-xref.csv`, LCSC order list in `bom/LCSC-order-5boards.csv` |
 
 Rough cost per board at a run of 5: about $30 of parts plus the IRM-10-5 ($11), the 6-layer 2 oz PCB (roughly twice a 2-layer board) and assembly.
 
