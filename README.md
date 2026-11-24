@@ -96,7 +96,7 @@ on), `../YD_ESP32_S3/YD_ESP32_S3_BREAKOUT` (logger carrier and the `attic_logger
 | `tools/autoroute.py` | Routes the LV signals with Freerouting (Homebrew `openjdk` + `tools/freerouting/freerouting-2.5.0.jar`): mains, island and power are fixed; the router only sees the signal nets. Transplants the result into the board and runs DRC. |
 | `tools/make_outputs.sh` | ERC, DRC, PDFs, renders, STEP, JLCPCB Gerbers/drill/CPL/BOM into `out/`. |
 | `firmware/` | ESPHome YAML (OLED pages, ZCD monitor, metering) and the pin map / zero-cross recipe. |
-| `case/esp32_relay_b_case.py`, `case/board_geometry.json` | Rhino 8 Python enclosure (reads the geometry JSON written by `build_pcb.py`). |
+| `case/esp32_relay_b_case.py`, `case/board_geometry.json`, `case/stl/` | Rhino 8 Python enclosure (reads the geometry JSON written by `build_pcb.py`) and the printable STLs it writes. |
 | `out/` | Generated outputs (not hand-edited). `out/autoroute/` holds the router's work files. |
 
 Regenerate order: `gen_sch.py` → `build_pcb.py` → `autoroute.py` → `make_outputs.sh`.
@@ -165,7 +165,7 @@ Regenerate order: `gen_sch.py` → `build_pcb.py` → `autoroute.py` → `make_o
 | RV1 | FTR10D201K | LCSC C5380832 |
 | RS1, RS2 (DNP) | 47 Ω 1 W 2512 | LCSC C15261 |
 | CS1 (DNP) | 100 nF 630 V 1812 | LCSC C304034 |
-| C2 | 10 µF 0603 | LCSC C19702 |
+| C2 | 10 µF 0603 | LCSC C85713 |
 | U7 | Belling BL0937B (BL0937 is end-of-life; 1.1 V reference, firmware constants updated) | LCSC C2905202 |
 | PS1 | Mean Well IRM-10-5 | LCSC C2857903 or DigiKey 1866-3032-ND |
 | F1 | Littelfuse 37211000001 TR5 1 A T | LCSC C142808 or DigiKey |
@@ -182,4 +182,18 @@ cord strain-relief bosses sit outside the end walls; the lid carries a
 0.96" OLED (window + 4 posts), light-pipe holes over the status and RGB LEDs, vents; the lid screws into the four
 board standoffs. The script also imports `out/ESP32-Relay-B.wrl` (every 3D model; the STEP lacks the LCSC parts) onto
 the `CASE::PCB` layer, placed inside the case, for the fit check (last result saved as `case/esp32_relay_b_case.3dm`).
-It can also be run from a shell with `rhinocode script` while Rhino is open. Print PETG or ABS.
+It can also be run from a shell with `rhinocode script` while Rhino is open.
+
+Printing: the script writes ready-to-slice binary STLs (mm, watertight, already in print orientation, no supports)
+to `case/stl/`:
+
+| File | Print | Size on the bed | Orientation |
+|---|---|---|---|
+| `esp32_relay_b_base.stl` | 1 | 185.8 x 97.4 x 34.0 mm | floor down (as modelled) |
+| `esp32_relay_b_lid.stl` | 1 | 153.8 x 92.1 x 5.4 mm | upside down: outer face on the bed, lip and OLED posts up |
+| `esp32_relay_b_clamp_bar_x2.stl` | 2 | 16.0 x 24.0 x 6.0 mm | flat back on the bed, cord groove and ribs up |
+
+Bambu Studio / OrcaSlicer: import the three files, no supports, 3-4 walls, PETG or ABS (the mains side gets warm),
+0.2 mm layers. The base is 186 mm long, so it fits a 256 mm bed (X1 / P1 / A1) flat; on an A1 mini (180 mm) rotate it
+45 deg on the plate. Hardware: 4 + 4 M3 heat-set inserts (standoffs and the two bosses), 4 x M3 lid screws, 4 x M3
+clamp screws, 4 x M2 self-tapping screws for the OLED.

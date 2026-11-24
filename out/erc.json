@@ -1,7 +1,7 @@
 {
     "$schema": "https://schemas.kicad.org/erc.v1.json",
     "coordinate_units": "mm",
-    "date": "2026-11-23T10:55:46",
+    "date": "2026-11-23T19:17:26",
     "ignored_checks": [
         {
             "description": "Global label only appears once in the schematic",
@@ -40,7 +40,7 @@
                                 "x": 0.4572,
                                 "y": 1.1684
                             },
-                            "uuid": "183a0335-6f14-4bbe-bde6-267b7c8fa8e5"
+                            "uuid": "182e8e30-b46e-4c0a-9695-48658b791008"
                         },
                         {
                             "description": "Symbol #PWR035 Pin 1 [Power input, Line]",
@@ -48,7 +48,7 @@
                                 "x": 0.4318,
                                 "y": 1.1684
                             },
-                            "uuid": "9161b2c6-c0c6-47f3-b04b-8cc21e54414b"
+                            "uuid": "8b23feea-652a-4c96-96d1-3767c2fde966"
                         }
                     ],
                     "severity": "warning",
@@ -63,7 +63,7 @@
                                 "x": 0.508,
                                 "y": 1.1684
                             },
-                            "uuid": "c6cdd902-8c18-45a3-ab03-0e0060391383"
+                            "uuid": "d7dd230f-7db1-4cf3-b71b-cf531f1b691a"
                         }
                     ],
                     "severity": "warning",
@@ -78,7 +78,7 @@
                                 "x": 0.5588,
                                 "y": 1.1684
                             },
-                            "uuid": "35ede624-3d2d-481e-a7eb-872508ecef6f"
+                            "uuid": "833c2a81-7072-4323-bd25-ee6fb46ff1e4"
                         },
                         {
                             "description": "Symbol R4 Pin 2 [Passive, Line]",
@@ -86,7 +86,7 @@
                                 "x": 4.8514,
                                 "y": 0.8509
                             },
-                            "uuid": "d1ef9cab-5747-4083-a2d1-f4f3c09777b1"
+                            "uuid": "00fd62a0-1b11-4f93-8898-6dc9d884df68"
                         }
                     ],
                     "severity": "warning",
@@ -101,7 +101,7 @@
                                 "x": 0.4191,
                                 "y": 1.4859
                             },
-                            "uuid": "9ec36d2e-b1b7-4306-aef9-f1fa95ee52b9"
+                            "uuid": "f80941d8-6496-448d-8058-baa3debbae0a"
                         },
                         {
                             "description": "Symbol #PWR055 Pin 1 [Power input, Line]",
@@ -109,7 +109,7 @@
                                 "x": 0.4191,
                                 "y": 1.4605
                             },
-                            "uuid": "39a90e5e-f0b3-471c-ba75-f45bc15facc7"
+                            "uuid": "afe55f78-bddc-4c92-bda0-b0c08c0cbba7"
                         }
                     ],
                     "severity": "warning",
@@ -124,7 +124,7 @@
                                 "x": 0.4699,
                                 "y": 1.4859
                             },
-                            "uuid": "826d4240-4ae9-4bc0-9ca2-7433e94df6f7"
+                            "uuid": "c35916de-14dc-4752-abde-66b2edf90ce2"
                         },
                         {
                             "description": "Symbol #PWR052 Pin 1 [Power input, Line]",
@@ -132,7 +132,7 @@
                                 "x": 0.4699,
                                 "y": 1.4605
                             },
-                            "uuid": "3684a45f-d3b3-419a-9f75-64f4f826256b"
+                            "uuid": "4ac539fa-1eb6-4a24-86f1-910414907954"
                         }
                     ],
                     "severity": "warning",
@@ -147,7 +147,7 @@
                                 "x": 0.4953,
                                 "y": 1.4859
                             },
-                            "uuid": "68a543bd-fa1a-467f-82c6-99714b3b77c7"
+                            "uuid": "d4225dde-cfdb-48f6-9930-2102e1f795b0"
                         },
                         {
                             "description": "Symbol #PWR053 Pin 1 [Power input, Line]",
@@ -155,7 +155,7 @@
                                 "x": 0.4953,
                                 "y": 1.4605
                             },
-                            "uuid": "47c1be53-1f6f-4712-a96c-1e76996e08bd"
+                            "uuid": "66eda2df-5703-4526-b6d1-40860a8f6081"
                         }
                     ],
                     "severity": "warning",
@@ -170,7 +170,7 @@
                                 "x": 0.5207,
                                 "y": 1.4859
                             },
-                            "uuid": "77e021b6-a506-4f3a-ac63-31236fdc6a90"
+                            "uuid": "85930f81-dbd2-4064-a704-f45b3a81d4d9"
                         },
                         {
                             "description": "Symbol J6 Pin 3 [3, Unspecified, Line]",
@@ -178,7 +178,7 @@
                                 "x": 1.0033,
                                 "y": 1.4859
                             },
-                            "uuid": "7b65d2c4-8b92-4ff2-b59b-3017eb84c237"
+                            "uuid": "dc119179-fc6c-4736-ae00-b2c2b9673d9e"
                         }
                     ],
                     "severity": "warning",
@@ -193,7 +193,7 @@
                                 "x": 0.5461,
                                 "y": 1.4859
                             },
-                            "uuid": "2c5507d8-95a1-4df0-bfdf-50d36a13ed15"
+                            "uuid": "f06b87fc-6c6a-4fd8-b3de-a38d20c8bbd3"
                         },
                         {
                             "description": "Symbol J6 Pin 4 [4, Unspecified, Line]",
@@ -201,7 +201,7 @@
                                 "x": 1.0287,
                                 "y": 1.4859
                             },
-                            "uuid": "9db17ffe-45f1-405f-9a16-ab9c09a23bda"
+                            "uuid": "7e5f6794-eca7-41f4-9963-a096451066b4"
                         }
                     ],
                     "severity": "warning",
@@ -216,7 +216,7 @@
                                 "x": 0.5969,
                                 "y": 1.4859
                             },
-                            "uuid": "54807132-5199-49ed-81fa-05e62227f2b2"
+                            "uuid": "f14831dc-4032-46f9-90cc-99b35d34b822"
                         },
                         {
                             "description": "Symbol #PWR054 Pin 1 [Power input, Line]",
@@ -224,7 +224,7 @@
                                 "x": 0.5969,
                                 "y": 1.4605
                             },
-                            "uuid": "c6cbeab4-84e8-492f-8658-4b067f4cd47c"
+                            "uuid": "51f23425-a877-4739-b472-ed300311f6c6"
                         }
                     ],
                     "severity": "warning",
@@ -239,7 +239,7 @@
                                 "x": 0.508,
                                 "y": 1.524
                             },
-                            "uuid": "942c6620-a151-4ad2-bbd9-ee2e3a8759ea"
+                            "uuid": "f0af6cdb-9c4c-4755-af6c-f9816f7b0c29"
                         }
                     ],
                     "severity": "warning",
@@ -254,7 +254,7 @@
                                 "x": 0.9017,
                                 "y": 1.4859
                             },
-                            "uuid": "a764187d-f684-4e63-a9e7-b5a4469da01a"
+                            "uuid": "2f822e34-38e6-48d8-ad19-dd6cdd81a297"
                         },
                         {
                             "description": "Symbol #PWR059 Pin 1 [Power input, Line]",
@@ -262,7 +262,7 @@
                                 "x": 0.9017,
                                 "y": 1.4605
                             },
-                            "uuid": "58967213-1f98-4e82-a296-f8501702ae08"
+                            "uuid": "4d876ae4-9384-40fc-aec4-e75836eebd6a"
                         }
                     ],
                     "severity": "warning",
@@ -277,7 +277,7 @@
                                 "x": 0.9525,
                                 "y": 1.4859
                             },
-                            "uuid": "e5abdaa9-2229-446f-ae0d-b975d55f1aa1"
+                            "uuid": "ffe58973-2cb6-43ea-90ba-d8441833a1d6"
                         },
                         {
                             "description": "Symbol #PWR056 Pin 1 [Power input, Line]",
@@ -285,7 +285,7 @@
                                 "x": 0.9525,
                                 "y": 1.4605
                             },
-                            "uuid": "52249e22-599b-4da2-a465-7fe8eef959ea"
+                            "uuid": "4c33f179-6ddc-4bff-a93f-bac394a34dfb"
                         }
                     ],
                     "severity": "warning",
@@ -300,7 +300,7 @@
                                 "x": 0.9779,
                                 "y": 1.4859
                             },
-                            "uuid": "d7b75b54-ee1c-4a10-a219-51c8b45331c1"
+                            "uuid": "672a8600-3b5c-4362-bfc7-7ec804e308ec"
                         },
                         {
                             "description": "Symbol #PWR057 Pin 1 [Power input, Line]",
@@ -308,7 +308,7 @@
                                 "x": 0.9779,
                                 "y": 1.4605
                             },
-                            "uuid": "2a1d38af-9d58-4732-8c06-4ba03ffaf2f0"
+                            "uuid": "2e8f460e-4604-4961-84d5-286dae8c1853"
                         }
                     ],
                     "severity": "warning",
@@ -323,7 +323,7 @@
                                 "x": 1.0033,
                                 "y": 1.4859
                             },
-                            "uuid": "7b65d2c4-8b92-4ff2-b59b-3017eb84c237"
+                            "uuid": "dc119179-fc6c-4736-ae00-b2c2b9673d9e"
                         },
                         {
                             "description": "Symbol J7 Pin 4 [Pin_4, Passive, Line]",
@@ -331,7 +331,7 @@
                                 "x": 1.4224,
                                 "y": 1.5748
                             },
-                            "uuid": "d9450698-ff8e-4658-9246-74de7d13348b"
+                            "uuid": "083b7dfd-3a1f-49fb-b0fa-a5a452269fb1"
                         }
                     ],
                     "severity": "warning",
@@ -346,7 +346,7 @@
                                 "x": 1.0287,
                                 "y": 1.4859
                             },
-                            "uuid": "9db17ffe-45f1-405f-9a16-ab9c09a23bda"
+                            "uuid": "7e5f6794-eca7-41f4-9963-a096451066b4"
                         },
                         {
                             "description": "Symbol J7 Pin 3 [Pin_3, Passive, Line]",
@@ -354,7 +354,7 @@
                                 "x": 1.4224,
                                 "y": 1.5494
                             },
-                            "uuid": "00776e5e-286a-4209-88b8-e97903284d23"
+                            "uuid": "e9186d81-15f1-4cb0-ab99-09f97ef6fb78"
                         }
                     ],
                     "severity": "warning",
@@ -369,7 +369,7 @@
                                 "x": 0.9906,
                                 "y": 1.524
                             },
-                            "uuid": "57f62b60-92ed-4b58-b264-539746cfc4e8"
+                            "uuid": "3a56cc62-5494-4ccd-b841-b925dc080ae0"
                         }
                     ],
                     "severity": "warning",
@@ -384,7 +384,7 @@
                                 "x": 1.0795,
                                 "y": 1.4859
                             },
-                            "uuid": "45ced3a6-8698-4e44-8863-11bc079c6db1"
+                            "uuid": "779ade79-55f2-4798-8735-45717e575b93"
                         },
                         {
                             "description": "Symbol #PWR058 Pin 1 [Power input, Line]",
@@ -392,7 +392,7 @@
                                 "x": 1.0795,
                                 "y": 1.4605
                             },
-                            "uuid": "26e23401-aaf9-4b0c-81f4-44d0b96def5a"
+                            "uuid": "17c6cebf-d857-4d5e-9b51-a636aaf14a47"
                         }
                     ],
                     "severity": "warning",
@@ -407,7 +407,7 @@
                                 "x": 1.4224,
                                 "y": 1.1684
                             },
-                            "uuid": "339c9f76-5436-48b7-bdb6-35d5bc41721a"
+                            "uuid": "0cbd6b9f-dec9-4ba3-8ee7-ae24704e4883"
                         },
                         {
                             "description": "Symbol #PWR036 Pin 1 [Power input, Line]",
@@ -415,7 +415,7 @@
                                 "x": 1.397,
                                 "y": 1.1684
                             },
-                            "uuid": "2181630c-50a9-4f19-9a7e-a20288645a23"
+                            "uuid": "d2b0604c-4bb0-4377-9472-7e5b1fc303b5"
                         }
                     ],
                     "severity": "warning",
@@ -430,7 +430,7 @@
                                 "x": 1.4732,
                                 "y": 1.1684
                             },
-                            "uuid": "ccd55a08-c217-452c-8d2d-81b2f2ab840e"
+                            "uuid": "6dd01b62-de5c-43aa-aa6a-9a97b5c3bd73"
                         }
                     ],
                     "severity": "warning",
@@ -445,7 +445,7 @@
                                 "x": 1.524,
                                 "y": 1.1684
                             },
-                            "uuid": "d9791266-ff4b-4962-9384-d36abf6e1b6b"
+                            "uuid": "a64428cc-827d-40d3-bca5-915c6160d951"
                         },
                         {
                             "description": "Symbol R8 Pin 2 [Passive, Line]",
@@ -453,7 +453,7 @@
                                 "x": 0.9906,
                                 "y": 1.2065
                             },
-                            "uuid": "13c12efa-8fac-40c5-97c3-f9da074bdd36"
+                            "uuid": "17d08477-b4ab-4034-b2b1-224526b0c644"
                         }
                     ],
                     "severity": "warning",
@@ -468,7 +468,7 @@
                                 "x": 1.8542,
                                 "y": 1.1557
                             },
-                            "uuid": "2e31d437-b6d6-4b55-afab-d52ea2660d7b"
+                            "uuid": "eae5a748-0074-4f21-88a3-67823e44cedf"
                         },
                         {
                             "description": "Symbol U1 Pin 25 [IO48, Bidirectional, Line]",
@@ -476,7 +476,7 @@
                                 "x": 5.6388,
                                 "y": 1.143
                             },
-                            "uuid": "b9e4fb79-4249-4ede-ba89-e6310ca755a6"
+                            "uuid": "774a811f-f309-43fb-bc4b-d936cd05615e"
                         }
                     ],
                     "severity": "warning",
@@ -491,7 +491,7 @@
                                 "x": 1.8542,
                                 "y": 1.1811
                             },
-                            "uuid": "d0b284ef-1f0f-4507-83b6-0fb6634daa0c"
+                            "uuid": "d2008ed3-51ef-4df8-aec5-6d5eff50b5d0"
                         },
                         {
                             "description": "Symbol #PWR037 Pin 1 [Power input, Line]",
@@ -499,7 +499,7 @@
                                 "x": 1.8288,
                                 "y": 1.1811
                             },
-                            "uuid": "baa50c1a-98fb-4958-9e10-062620e479da"
+                            "uuid": "cf5cd934-dfff-4e84-bcb8-a8391adbfbc9"
                         }
                     ],
                     "severity": "warning",
@@ -514,7 +514,7 @@
                                 "x": 2.0574,
                                 "y": 1.1557
                             },
-                            "uuid": "d1cab677-af7e-45cb-8974-7dfc2a666030"
+                            "uuid": "ccd6f636-72a0-40d8-9229-d6e608c6b7db"
                         },
                         {
                             "description": "Symbol #PWR038 Pin 1 [Power input, Line]",
@@ -522,7 +522,7 @@
                                 "x": 2.0828,
                                 "y": 1.1557
                             },
-                            "uuid": "f1152cac-6a78-4b09-acd2-cd36acd2f81c"
+                            "uuid": "bb242f91-90b0-4472-a978-f2137464691d"
                         }
                     ],
                     "severity": "warning",
@@ -537,7 +537,7 @@
                                 "x": 2.3622,
                                 "y": 0.4572
                             },
-                            "uuid": "d2e129ee-be90-4111-905a-005aae99332c"
+                            "uuid": "48733b73-bbcb-41dd-bc2f-d9a1d00186cc"
                         },
                         {
                             "description": "Symbol C4 Pin 1 [Passive, Line]",
@@ -545,7 +545,7 @@
                                 "x": 1.9558,
                                 "y": 0.4191
                             },
-                            "uuid": "227e0894-024d-41c2-97b4-f34beefd0066"
+                            "uuid": "f09dadfd-ecf8-48ed-9c77-e6dba62dcef6"
                         }
                     ],
                     "severity": "warning",
@@ -560,7 +560,7 @@
                                 "x": 2.3622,
                                 "y": 0.4826
                             },
-                            "uuid": "a9a1acd3-3186-4ea2-81d2-af334c9035c9"
+                            "uuid": "aed239f9-b2f7-46dc-b4d6-07c3c991cf8a"
                         },
                         {
                             "description": "Symbol #PWR011 Pin 1 [Power input, Line]",
@@ -568,7 +568,7 @@
                                 "x": 2.3368,
                                 "y": 0.4826
                             },
-                            "uuid": "effdffa1-6c1c-4b0e-9d8d-0c70d900e298"
+                            "uuid": "75de0d50-0976-4c15-a939-fffed3d53801"
                         }
                     ],
                     "severity": "warning",
@@ -583,7 +583,7 @@
                                 "x": 2.5146,
                                 "y": 0.4572
                             },
-                            "uuid": "51f5fef0-36a4-40cd-95ca-c1601a51f6f3"
+                            "uuid": "f4d98a00-f06e-43c0-b92f-851d51bfadc7"
                         },
                         {
                             "description": "Symbol #PWR009 Pin 1 [Power input, Line]",
@@ -591,7 +591,7 @@
                                 "x": 2.54,
                                 "y": 0.4572
                             },
-                            "uuid": "9b85f337-5ba0-4acc-8b38-a2bf28341a3c"
+                            "uuid": "f22b08a1-ec97-4dd6-bc0d-d7b11e40caf7"
                         }
                     ],
                     "severity": "warning",
@@ -606,7 +606,7 @@
                                 "x": 2.5146,
                                 "y": 0.4826
                             },
-                            "uuid": "a619daed-0edb-4c82-8194-424afc791e83"
+                            "uuid": "c5e62a90-dad9-40c1-b29a-b1aa2b2bedde"
                         },
                         {
                             "description": "Symbol #PWR010 Pin 1 [Power input, Line]",
@@ -614,7 +614,7 @@
                                 "x": 2.54,
                                 "y": 0.4826
                             },
-                            "uuid": "ee7293d5-7c91-4f7d-81d6-ab8be06dbdb9"
+                            "uuid": "e8b5663b-4ff5-4be5-99b1-fdf47ee0d3bd"
                         }
                     ],
                     "severity": "warning",
@@ -629,7 +629,7 @@
                                 "x": 1.4224,
                                 "y": 2.2352
                             },
-                            "uuid": "d0978bc8-491d-497e-ba55-4f556da7d99c"
+                            "uuid": "a23d4c6e-6ca1-4e65-9996-af1bf36d47c6"
                         },
                         {
                             "description": "Symbol D1 Pin 2 [A, Passive, Line]",
@@ -637,7 +637,7 @@
                                 "x": 0.5461,
                                 "y": 2.2352
                             },
-                            "uuid": "01a1a228-0583-451c-84ff-bfce0eb1d9dc"
+                            "uuid": "89075f28-f7be-43e4-a524-d74db0a43a9b"
                         }
                     ],
                     "severity": "warning",
@@ -652,7 +652,7 @@
                                 "x": 1.4732,
                                 "y": 2.2352
                             },
-                            "uuid": "b2b35752-be45-41ce-8218-c2d32da3e5bc"
+                            "uuid": "3902b2fd-c47d-461e-9150-21fe39b21d75"
                         }
                     ],
                     "severity": "warning",
@@ -667,7 +667,7 @@
                                 "x": 1.524,
                                 "y": 2.2352
                             },
-                            "uuid": "5a247be0-833e-48c6-ba43-55f6ad796f92"
+                            "uuid": "0268b724-9fd5-43f8-907b-2f074032a3d4"
                         },
                         {
                             "description": "Symbol R27 Pin 2 [Passive, Line]",
@@ -675,7 +675,7 @@
                                 "x": 0.9906,
                                 "y": 2.2733
                             },
-                            "uuid": "b553798b-2a10-4ad9-8667-d872806cf51c"
+                            "uuid": "4a9fdb89-ef7c-43f7-9f02-e756a4a5a18a"
                         }
                     ],
                     "severity": "warning",
@@ -690,7 +690,7 @@
                                 "x": 1.8415,
                                 "y": 2.2098
                             },
-                            "uuid": "541e349c-8097-4be2-95b4-fe72182dc5d3"
+                            "uuid": "8ef0010b-233e-4f3f-86ed-0f3e6cbfc028"
                         },
                         {
                             "description": "Symbol R19 Pin 2 [Passive, Line]",
@@ -698,7 +698,7 @@
                                 "x": 3.4036,
                                 "y": 3.6957
                             },
-                            "uuid": "e1db45cf-cfbe-4739-a3a6-c8228748e0f3"
+                            "uuid": "e9bcccc8-161e-4cd3-b651-297a9de571b2"
                         }
                     ],
                     "severity": "warning",
@@ -713,7 +713,7 @@
                                 "x": 2.8448,
                                 "y": 0.4572
                             },
-                            "uuid": "23330fae-6414-4a2b-8c50-773956d7b2fe"
+                            "uuid": "14548df2-8462-4def-b6f4-8e743b756e36"
                         },
                         {
                             "description": "Symbol U1 Pin 27 [IO0, Bidirectional, Line]",
@@ -721,7 +721,7 @@
                                 "x": 5.334,
                                 "y": 0.7366
                             },
-                            "uuid": "f2468d1f-2ee5-4bee-b700-ff0fa25107aa"
+                            "uuid": "79d8bad1-d7ff-4c23-8208-4b5164d22672"
                         }
                     ],
                     "severity": "warning",
@@ -736,7 +736,7 @@
                                 "x": 2.8448,
                                 "y": 0.4826
                             },
-                            "uuid": "f1587bc0-b678-4da0-a358-f653a3a48013"
+                            "uuid": "80614716-9425-40a7-8e09-a181cfcea761"
                         },
                         {
                             "description": "Symbol #PWR014 Pin 1 [Power input, Line]",
@@ -744,7 +744,7 @@
                                 "x": 2.8194,
                                 "y": 0.4826
                             },
-                            "uuid": "9e2f36a8-70aa-4af4-92b8-8a0cbeead3a1"
+                            "uuid": "cb3b89e1-637b-4a7f-a33a-1b3a00fa363b"
                         }
                     ],
                     "severity": "warning",
@@ -759,7 +759,7 @@
                                 "x": 1.8415,
                                 "y": 2.2606
                             },
-                            "uuid": "495d38e4-27f2-4866-aed7-456cc946b149"
+                            "uuid": "2667934a-c210-46b2-9ac8-0bb6300bbddf"
                         },
                         {
                             "description": "Symbol RSH1 Pin 2 [Passive, Line]",
@@ -767,7 +767,7 @@
                                 "x": 1.4732,
                                 "y": 2.9845
                             },
-                            "uuid": "9792ea7a-cc7a-41e4-b86b-3e334b6ad6d5"
+                            "uuid": "4bd6bd26-37db-4fa3-8dc0-1096a4fa2246"
                         }
                     ],
                     "severity": "warning",
@@ -782,7 +782,7 @@
                                 "x": 2.0701,
                                 "y": 2.2098
                             },
-                            "uuid": "363b672d-c921-4769-8b93-2651347ea77b"
+                            "uuid": "cbea169e-39bb-455e-a39b-160139188b33"
                         },
                         {
                             "description": "Symbol #PWR091 Pin 1 [Power input, Line]",
@@ -790,7 +790,7 @@
                                 "x": 2.0955,
                                 "y": 2.2098
                             },
-                            "uuid": "c6af1d9a-f62c-425d-b39c-c16ca3c6ff22"
+                            "uuid": "30875c41-4d26-4cc2-bd93-c2681099ffce"
                         }
                     ],
                     "severity": "warning",
@@ -805,7 +805,7 @@
                                 "x": 2.9972,
                                 "y": 0.4572
                             },
-                            "uuid": "4ad9503b-72f2-48bf-a6a9-a4b453b2d2be"
+                            "uuid": "81b04d16-2727-460f-a0f7-bf8c2340066d"
                         },
                         {
                             "description": "Symbol #PWR012 Pin 1 [Power input, Line]",
@@ -813,7 +813,7 @@
                                 "x": 3.0226,
                                 "y": 0.4572
                             },
-                            "uuid": "7bab0739-4f76-4e39-b0b6-33987a8ee356"
+                            "uuid": "c93f4970-dd19-4e45-8d90-e355d8a460bd"
                         }
                     ],
                     "severity": "warning",
@@ -828,7 +828,7 @@
                                 "x": 2.9972,
                                 "y": 0.4826
                             },
-                            "uuid": "04af7127-4cbc-491f-9049-180100dbbd8f"
+                            "uuid": "7c4be341-00ef-4f84-b66f-fc07e1f1664d"
                         },
                         {
                             "description": "Symbol #PWR013 Pin 1 [Power input, Line]",
@@ -836,7 +836,7 @@
                                 "x": 3.0226,
                                 "y": 0.4826
                             },
-                            "uuid": "04edc61b-36aa-4fff-afbf-5246285419ff"
+                            "uuid": "3c7829a4-ed13-47af-9c91-fac24837ca92"
                         }
                     ],
                     "severity": "warning",
@@ -851,7 +851,7 @@
                                 "x": 2.0701,
                                 "y": 2.2606
                             },
-                            "uuid": "78b565a4-ff07-42ed-a997-3d052de5aa23"
+                            "uuid": "f4d82f9b-86f2-4e6b-b6ff-bb316d1e1b57"
                         },
                         {
                             "description": "Symbol R20 Pin 1 [Passive, Line]",
@@ -859,7 +859,7 @@
                                 "x": 2.4384,
                                 "y": 2.1971
                             },
-                            "uuid": "42a43597-b9ba-46c2-b4b3-49e7943e4ad5"
+                            "uuid": "af11cecb-6f8f-43fa-9e39-fbbe66e68e8a"
                         }
                     ],
                     "severity": "warning",
@@ -874,7 +874,7 @@
                                 "x": 2.8448,
                                 "y": 1.1684
                             },
-                            "uuid": "f21375d2-c486-44b3-b825-1d5ab7ca60c4"
+                            "uuid": "97c15f58-f4f6-48be-989e-3ebec2e20394"
                         },
                         {
                             "description": "Symbol U1 Pin 34 [IO41, Bidirectional, Line]",
@@ -882,7 +882,7 @@
                                 "x": 5.6388,
                                 "y": 1.016
                             },
-                            "uuid": "3fc37f70-d660-4b34-bc9f-3393ba2f5894"
+                            "uuid": "6995dda7-ad23-46a5-8efb-2224c47b3c0c"
                         }
                     ],
                     "severity": "warning",
@@ -897,7 +897,7 @@
                                 "x": 2.8448,
                                 "y": 1.1938
                             },
-                            "uuid": "766c3bcb-bda3-4175-9c8b-dcb6000a8b3c"
+                            "uuid": "bfdd949c-23fe-43e4-b3b0-92947bd402a0"
                         },
                         {
                             "description": "Symbol #PWR043 Pin 1 [Power input, Line]",
@@ -905,7 +905,7 @@
                                 "x": 2.8194,
                                 "y": 1.1938
                             },
-                            "uuid": "960213cd-6b90-4014-82d0-d0caf94745ce"
+                            "uuid": "cee9136b-95a6-4d4a-be96-539b5e47881e"
                         }
                     ],
                     "severity": "warning",
@@ -920,7 +920,7 @@
                                 "x": 0.9525,
                                 "y": 2.9464
                             },
-                            "uuid": "7ca18825-2f1a-4f31-a5bc-9ea3421aaa88"
+                            "uuid": "666de1db-271a-4bda-8c19-836f47420214"
                         },
                         {
                             "description": "Symbol RSH1 Pin 2 [Passive, Line]",
@@ -928,7 +928,7 @@
                                 "x": 1.4732,
                                 "y": 2.9845
                             },
-                            "uuid": "9792ea7a-cc7a-41e4-b86b-3e334b6ad6d5"
+                            "uuid": "4bd6bd26-37db-4fa3-8dc0-1096a4fa2246"
                         }
                     ],
                     "severity": "warning",
@@ -943,7 +943,7 @@
                                 "x": 0.9525,
                                 "y": 2.9718
                             },
-                            "uuid": "33a3f492-2c76-48ff-a865-f90d75a247b5"
+                            "uuid": "5ad28395-b017-4e80-ad40-5822e36d8c95"
                         },
                         {
                             "description": "Symbol CS1 Pin 2 [Passive, Line]",
@@ -951,7 +951,7 @@
                                 "x": 0.508,
                                 "y": 2.9845
                             },
-                            "uuid": "a9e035bd-61bf-485b-8eb6-ddcbdd2b0dca"
+                            "uuid": "2fcbf1cb-b40f-47a7-a47e-f2f81d919054"
                         }
                     ],
                     "severity": "warning",
@@ -966,7 +966,7 @@
                                 "x": 1.9177,
                                 "y": 2.5654
                             },
-                            "uuid": "e7e2b259-4eb5-42f3-89e7-2e5330852dd1"
+                            "uuid": "97756112-519f-460e-90af-c6dcdbdeb78e"
                         },
                         {
                             "description": "Symbol F1 Pin 1 [Passive, Line]",
@@ -974,7 +974,7 @@
                                 "x": 2.4384,
                                 "y": 2.5527
                             },
-                            "uuid": "01a3b89e-9233-40cb-8973-247ab1f516ee"
+                            "uuid": "1d321882-efd5-4fea-a1bb-d367079b79b4"
                         }
                     ],
                     "severity": "warning",
@@ -989,7 +989,7 @@
                                 "x": 2.9972,
                                 "y": 1.1684
                             },
-                            "uuid": "99c2e53f-f29b-4ef2-85e2-a7b739ae31b8"
+                            "uuid": "a26fecc7-d9f8-4dc3-860b-a600e30259d9"
                         },
                         {
                             "description": "Symbol #PWR041 Pin 1 [Power input, Line]",
@@ -997,7 +997,7 @@
                                 "x": 3.0226,
                                 "y": 1.1684
                             },
-                            "uuid": "37a4f34f-7581-420d-a646-02c0f652fd0b"
+                            "uuid": "9bcfcb1a-1d87-4867-b4e4-8f88fbf00ea7"
                         }
                     ],
                     "severity": "warning",
@@ -1012,7 +1012,7 @@
                                 "x": 1.9177,
                                 "y": 2.5908
                             },
-                            "uuid": "d7357bc4-54a2-4baa-81ff-dc18dbb078e1"
+                            "uuid": "84d76a6c-5337-4add-9dbb-e53e78403774"
                         },
                         {
                             "description": "Symbol RSH1 Pin 1 [Passive, Line]",
@@ -1020,7 +1020,7 @@
                                 "x": 1.4732,
                                 "y": 2.9083
                             },
-                            "uuid": "436bb44e-d76c-4311-a532-e777898effb6"
+                            "uuid": "da79e70e-67b7-4b7b-9571-a49bcf108356"
                         }
                     ],
                     "severity": "warning",
@@ -1035,7 +1035,7 @@
                                 "x": 2.9972,
                                 "y": 1.1938
                             },
-                            "uuid": "40af3680-b2e8-43e1-9c6b-f7d5d4f25dfd"
+                            "uuid": "7b8117ad-fdc0-48b4-a39e-5b2868a31897"
                         },
                         {
                             "description": "Symbol #PWR042 Pin 1 [Power input, Line]",
@@ -1043,7 +1043,7 @@
                                 "x": 3.0226,
                                 "y": 1.1938
                             },
-                            "uuid": "10154b24-4ff1-4956-96ae-4e43568bec7d"
+                            "uuid": "b3509203-f752-40df-a8b2-3501ef0bac2d"
                         }
                     ],
                     "severity": "warning",
@@ -1058,7 +1058,7 @@
                                 "x": 1.9177,
                                 "y": 2.6162
                             },
-                            "uuid": "9407f709-a650-4164-9f99-4dcee8a67306"
+                            "uuid": "38c15d16-c170-453c-b55b-e38660a186e5"
                         },
                         {
                             "description": "Symbol J4 Pin 1 [1, Unspecified, Line]",
@@ -1066,7 +1066,7 @@
                                 "x": 0.9525,
                                 "y": 2.921
                             },
-                            "uuid": "d68409b0-be97-4fc9-9b27-7d3e1a6ba38a"
+                            "uuid": "cea6fe15-c046-45e8-bd81-17ae904810a2"
                         }
                     ],
                     "severity": "warning",
@@ -1081,7 +1081,7 @@
                                 "x": 3.2639,
                                 "y": 0.4064
                             },
-                            "uuid": "b82b9a94-0254-4bf2-97f9-f49ab1a4c627"
+                            "uuid": "f8ea3311-de72-495c-a31e-e10aa654ee4b"
                         },
                         {
                             "description": "Symbol #PWR015 Pin 1 [Power input, Line]",
@@ -1089,7 +1089,7 @@
                                 "x": 3.2639,
                                 "y": 0.381
                             },
-                            "uuid": "ab395024-d3e7-46fd-a3a4-fa892f16132b"
+                            "uuid": "042f2610-8b65-4cd6-b5c6-eb4896a34f5d"
                         }
                     ],
                     "severity": "warning",
@@ -1104,7 +1104,7 @@
                                 "x": 3.2893,
                                 "y": 0.4064
                             },
-                            "uuid": "c828da19-9039-4d94-a78d-349a5e5c1305"
+                            "uuid": "839a64ec-5565-4e84-b357-b791218f8f25"
                         },
                         {
                             "description": "Symbol #PWR017 Pin 1 [Power input, Line]",
@@ -1112,7 +1112,7 @@
                                 "x": 3.2893,
                                 "y": 0.381
                             },
-                            "uuid": "44b35e60-92ac-49c4-a267-e301209dcb3d"
+                            "uuid": "27d8f525-5447-4b63-a4d0-5c88390ffb0d"
                         }
                     ],
                     "severity": "warning",
@@ -1127,7 +1127,7 @@
                                 "x": 3.3401,
                                 "y": 0.4064
                             },
-                            "uuid": "8dae5d87-108f-4cdd-a7de-b1a73a575f93"
+                            "uuid": "605dba5d-44cc-42a4-9c22-f30b54b53bbe"
                         },
                         {
                             "description": "Symbol R1 Pin 1 [Passive, Line]",
@@ -1135,7 +1135,7 @@
                                 "x": 3.8862,
                                 "y": 0.4191
                             },
-                            "uuid": "9aea45ef-8188-4cbb-b77f-e4dd2f530bda"
+                            "uuid": "4d393785-ddc1-4293-98a1-f69fbae710d4"
                         }
                     ],
                     "severity": "warning",
@@ -1150,7 +1150,7 @@
                                 "x": 3.3655,
                                 "y": 0.4064
                             },
-                            "uuid": "dab980f9-fb40-45b0-bea4-b70fb649731e"
+                            "uuid": "1d971a53-f3eb-462c-b008-2b1221ad21d7"
                         },
                         {
                             "description": "Symbol U3 Pin 1 [I/O1, Passive, Line]",
@@ -1158,7 +1158,7 @@
                                 "x": 4.8006,
                                 "y": 0.4572
                             },
-                            "uuid": "16852ded-a3cd-455a-9177-2fc649d2d362"
+                            "uuid": "9dbe0d28-0a5c-490c-b6b8-e0e109cbc095"
                         }
                     ],
                     "severity": "warning",
@@ -1173,7 +1173,7 @@
                                 "x": 3.3909,
                                 "y": 0.4064
                             },
-                            "uuid": "55e60980-23ae-44bb-b271-b98081aa6243"
+                            "uuid": "940620b6-a97b-4f17-9d84-3c762dfdcd6b"
                         },
                         {
                             "description": "Symbol J1 Pin B6 [B6, Unspecified, Line]",
@@ -1181,7 +1181,7 @@
                                 "x": 3.4417,
                                 "y": 0.4064
                             },
-                            "uuid": "ebe93d50-6f63-4a8b-9b37-597ce648a468"
+                            "uuid": "b78a3c15-8467-403f-b59b-50a75c26b4e3"
                         }
                     ],
                     "severity": "warning",
@@ -1196,7 +1196,7 @@
                                 "x": 3.4163,
                                 "y": 0.4064
                             },
-                            "uuid": "6af03e52-b5fd-4924-82fd-737b29cf684e"
+                            "uuid": "6c520c4b-9e2f-4f92-bff7-064337577e6c"
                         },
                         {
                             "description": "Symbol J1 Pin B7 [B7, Unspecified, Line]",
@@ -1204,7 +1204,7 @@
                                 "x": 3.3655,
                                 "y": 0.4064
                             },
-                            "uuid": "dab980f9-fb40-45b0-bea4-b70fb649731e"
+                            "uuid": "1d971a53-f3eb-462c-b008-2b1221ad21d7"
                         }
                     ],
                     "severity": "warning",
@@ -1219,7 +1219,7 @@
                                 "x": 3.4036,
                                 "y": 0.5334
                             },
-                            "uuid": "2a63e52f-8d7c-4f79-85b3-904ff2d7e5bf"
+                            "uuid": "284fde81-b872-484c-9539-7e38b1a06e74"
                         },
                         {
                             "description": "Symbol #PWR019 Pin 1 [Power input, Line]",
@@ -1227,7 +1227,7 @@
                                 "x": 3.4036,
                                 "y": 0.5588
                             },
-                            "uuid": "86103ca1-273a-4cb8-9e9f-ce4770ceced2"
+                            "uuid": "19be5cd8-2e8a-425a-8821-e957aa8ab2b4"
                         }
                     ],
                     "severity": "warning",
@@ -1242,7 +1242,7 @@
                                 "x": 3.4417,
                                 "y": 0.4064
                             },
-                            "uuid": "ebe93d50-6f63-4a8b-9b37-597ce648a468"
+                            "uuid": "b78a3c15-8467-403f-b59b-50a75c26b4e3"
                         },
                         {
                             "description": "Symbol U3 Pin 3 [I/O2, Passive, Line]",
@@ -1250,7 +1250,7 @@
                                 "x": 4.8006,
                                 "y": 0.4826
                             },
-                            "uuid": "4951c52e-694c-49f9-bc08-90d94b158480"
+                            "uuid": "ea532f31-3261-45f7-91c5-1045a88a0b18"
                         }
                     ],
                     "severity": "warning",
@@ -1265,7 +1265,7 @@
                                 "x": 3.4925,
                                 "y": 0.4064
                             },
-                            "uuid": "2b8162f1-ec83-45b1-a15c-a67b01bd62bc"
+                            "uuid": "fa69e7f5-df14-4c59-a6d0-2d36b6c80bd4"
                         },
                         {
                             "description": "Symbol R2 Pin 1 [Passive, Line]",
@@ -1273,7 +1273,7 @@
                                 "x": 4.3688,
                                 "y": 0.4191
                             },
-                            "uuid": "e10d48c7-2add-4fb3-a353-5d9411b92f34"
+                            "uuid": "e3a927d2-e0d5-4791-843f-4b015fae8bd8"
                         }
                     ],
                     "severity": "warning",
@@ -1288,7 +1288,7 @@
                                 "x": 3.3274,
                                 "y": 1.1684
                             },
-                            "uuid": "a86ef303-6bdd-4d66-a6e3-679a8c305173"
+                            "uuid": "e2925022-9df2-40b7-b1fe-16504c2e6ef4"
                         },
                         {
                             "description": "Symbol U1 Pin 35 [IO42, Bidirectional, Line]",
@@ -1296,7 +1296,7 @@
                                 "x": 5.6388,
                                 "y": 1.0414
                             },
-                            "uuid": "f4e71fdb-79c4-4068-a538-edb7943c0871"
+                            "uuid": "7949a435-8b2b-4f8f-9837-5dd8a88d1a53"
                         }
                     ],
                     "severity": "warning",
@@ -1311,7 +1311,7 @@
                                 "x": 3.3274,
                                 "y": 1.1938
                             },
-                            "uuid": "beed534c-800b-4fa3-96b5-0a582e37e042"
+                            "uuid": "539787a8-9e78-4fde-aab7-41454ff01dd5"
                         },
                         {
                             "description": "Symbol #PWR046 Pin 1 [Power input, Line]",
@@ -1319,7 +1319,7 @@
                                 "x": 3.302,
                                 "y": 1.1938
                             },
-                            "uuid": "349d773f-c0b8-4a08-84aa-bf5bf5a1cb83"
+                            "uuid": "e7c9c331-b531-4dae-836f-4a7a3651716e"
                         }
                     ],
                     "severity": "warning",
@@ -1334,7 +1334,7 @@
                                 "x": 1.3716,
                                 "y": 3.2639
                             },
-                            "uuid": "1709aee6-68ee-4c29-95d9-d4492655c495"
+                            "uuid": "0bb6aa28-42a1-4544-ab64-5128a7afa040"
                         },
                         {
                             "description": "Symbol C12 Pin 1 [Passive, Line]",
@@ -1342,7 +1342,7 @@
                                 "x": 2.4384,
                                 "y": 3.6195
                             },
-                            "uuid": "0d55e586-18bf-4e9e-aeb9-feb4c4dcb859"
+                            "uuid": "40cf12b1-44c5-4366-a431-a044e5f7bf79"
                         }
                     ],
                     "severity": "warning",
@@ -1357,7 +1357,7 @@
                                 "x": 3.5179,
                                 "y": 0.4064
                             },
-                            "uuid": "ed770190-586e-4af3-b727-2dd7032847c5"
+                            "uuid": "8a225279-655d-4ee2-be40-863a56c3de1a"
                         },
                         {
                             "description": "Symbol #PWR018 Pin 1 [Power input, Line]",
@@ -1365,7 +1365,7 @@
                                 "x": 3.5179,
                                 "y": 0.381
                             },
-                            "uuid": "5ca26761-2784-4a94-a3c3-0b9b0dcc1df2"
+                            "uuid": "047bcefe-7218-4ebf-9999-5b985fbad351"
                         }
                     ],
                     "severity": "warning",
@@ -1380,7 +1380,7 @@
                                 "x": 1.3716,
                                 "y": 3.2893
                             },
-                            "uuid": "3b9fdd0c-84f8-4d94-85e3-70e57a63c202"
+                            "uuid": "0a825340-c480-45d1-b55f-9e7151283da1"
                         },
                         {
                             "description": "Symbol R11 Pin 2 [Passive, Line]",
@@ -1388,7 +1388,7 @@
                                 "x": 1.9558,
                                 "y": 3.3401
                             },
-                            "uuid": "50c4ae9e-3c83-4205-9f0a-a5cd638a8ea1"
+                            "uuid": "b6c2dee1-9be1-4744-8c13-76c71269bea3"
                         }
                     ],
                     "severity": "warning",
@@ -1403,7 +1403,7 @@
                                 "x": 3.5433,
                                 "y": 0.4064
                             },
-                            "uuid": "b3b5b670-5767-4fed-a03c-ab9a053807db"
+                            "uuid": "570feaea-80bd-4e9b-a060-ec58a10f9a55"
                         },
                         {
                             "description": "Symbol #PWR016 Pin 1 [Power input, Line]",
@@ -1411,7 +1411,7 @@
                                 "x": 3.5433,
                                 "y": 0.381
                             },
-                            "uuid": "76f45e0e-be6b-409e-b656-511099ad5552"
+                            "uuid": "359a3458-f226-47ef-bad3-2187824ef64c"
                         }
                     ],
                     "severity": "warning",
@@ -1426,7 +1426,7 @@
                                 "x": 2.8067,
                                 "y": 2.2098
                             },
-                            "uuid": "d087d509-c659-4cfd-9d0e-0702c3d9a741"
+                            "uuid": "ebd29d52-2522-4bff-a132-2a02d8b3e0eb"
                         },
                         {
                             "description": "Symbol R21 Pin 2 [Passive, Line]",
@@ -1434,7 +1434,7 @@
                                 "x": 3.8862,
                                 "y": 3.6957
                             },
-                            "uuid": "136e3f5c-0fb0-4343-8a23-644434ecd159"
+                            "uuid": "03f0112f-24d6-40db-9370-0e29f91011d1"
                         }
                     ],
                     "severity": "warning",
@@ -1449,7 +1449,7 @@
                                 "x": 1.3716,
                                 "y": 3.3147
                             },
-                            "uuid": "94121099-782c-4d27-967e-7a128b05025a"
+                            "uuid": "ab807b49-9149-4488-907e-2d4e49320880"
                         },
                         {
                             "description": "Symbol R12 Pin 2 [Passive, Line]",
@@ -1457,7 +1457,7 @@
                                 "x": 2.4384,
                                 "y": 3.3401
                             },
-                            "uuid": "5b16d6d7-73c7-4242-87a2-254dce878c3b"
+                            "uuid": "73737ec3-2fbd-4bfd-80ba-d58a50821191"
                         }
                     ],
                     "severity": "warning",
@@ -1472,7 +1472,7 @@
                                 "x": 2.8067,
                                 "y": 2.2606
                             },
-                            "uuid": "f6e400fe-5376-4b25-9cdc-42364ea307dd"
+                            "uuid": "014859c9-7a03-4675-b387-17dd09be7ff1"
                         },
                         {
                             "description": "Symbol R12 Pin 1 [Passive, Line]",
@@ -1480,7 +1480,7 @@
                                 "x": 2.4384,
                                 "y": 3.2639
                             },
-                            "uuid": "87fea65f-67d3-467e-98ab-791a19452458"
+                            "uuid": "79437b44-850e-47c2-9a68-ebdd3b623782"
                         }
                     ],
                     "severity": "warning",
@@ -1495,7 +1495,7 @@
                                 "x": 1.3716,
                                 "y": 3.3401
                             },
-                            "uuid": "5e340a6d-cacc-4d46-8b3f-3b3c35b58d70"
+                            "uuid": "b6876eb3-9863-409d-a50d-cbed4d8e4ced"
                         },
                         {
                             "description": "Symbol R18 Pin 1 [Passive, Line]",
@@ -1503,7 +1503,7 @@
                                 "x": 1.4732,
                                 "y": 3.6195
                             },
-                            "uuid": "9d1c5033-f2b4-4736-8f52-c9a6d578a8e2"
+                            "uuid": "6d4ad1bc-b8d2-4b65-98f5-3f6143cc8172"
                         }
                     ],
                     "severity": "warning",
@@ -1518,7 +1518,7 @@
                                 "x": 1.5748,
                                 "y": 3.2639
                             },
-                            "uuid": "149e9a8c-7142-4488-9e1a-1da087a388a4"
+                            "uuid": "11b1e510-91ce-4fbb-9eae-c4026edcbbe0"
                         },
                         {
                             "description": "Symbol U10 Pin 4 [4, Unspecified, Line]",
@@ -1526,7 +1526,7 @@
                                 "x": 4.0005,
                                 "y": 2.2098
                             },
-                            "uuid": "a69ae161-c618-4248-a3a5-151de68aea08"
+                            "uuid": "fcc3e934-de14-467d-ac8d-5cf8e72952bd"
                         }
                     ],
                     "severity": "warning",
@@ -1541,7 +1541,7 @@
                                 "x": 1.5748,
                                 "y": 3.2893
                             },
-                            "uuid": "d553fc6a-6232-41ce-8c49-81d8195b535b"
+                            "uuid": "1a767c32-6045-4b54-9af4-34c5b0938523"
                         },
                         {
                             "description": "Symbol R21 Pin 1 [Passive, Line]",
@@ -1549,7 +1549,7 @@
                                 "x": 3.8862,
                                 "y": 3.6195
                             },
-                            "uuid": "a96e5ec5-9e0f-40e5-9b96-d21bfb593b77"
+                            "uuid": "520df461-677b-42f1-849e-2508bfd519ba"
                         }
                     ],
                     "severity": "warning",
@@ -1564,7 +1564,7 @@
                                 "x": 1.5748,
                                 "y": 3.3147
                             },
-                            "uuid": "52a6b4b6-1194-4dea-bb5f-cc3b7bf9d174"
+                            "uuid": "9969fdad-f651-430b-afb3-2c07f99a0fa8"
                         },
                         {
                             "description": "Symbol R19 Pin 1 [Passive, Line]",
@@ -1572,7 +1572,7 @@
                                 "x": 3.4036,
                                 "y": 3.6195
                             },
-                            "uuid": "e564a577-531d-40a5-aee4-416802e237b0"
+                            "uuid": "27eb241b-2712-459a-9011-66f9ca080f1a"
                         }
                     ],
                     "severity": "warning",
@@ -1587,7 +1587,7 @@
                                 "x": 3.4798,
                                 "y": 1.1684
                             },
-                            "uuid": "baac2720-a302-424d-8b88-7cb802517c92"
+                            "uuid": "732fa425-86dd-4e82-b158-0e136b06f9c3"
                         },
                         {
                             "description": "Symbol #PWR044 Pin 1 [Power input, Line]",
@@ -1595,7 +1595,7 @@
                                 "x": 3.5052,
                                 "y": 1.1684
                             },
-                            "uuid": "052c59bd-5408-4cee-9066-28cf9e3f6ded"
+                            "uuid": "930d54a2-491d-492f-84a5-1b1749aad584"
                         }
                     ],
                     "severity": "warning",
@@ -1610,7 +1610,7 @@
                                 "x": 3.4798,
                                 "y": 1.1938
                             },
-                            "uuid": "492fe667-72ec-4083-86e5-5ea4acd6ec92"
+                            "uuid": "edcc7cf5-8b4d-46fd-a44e-8a272beb3876"
                         },
                         {
                             "description": "Symbol #PWR045 Pin 1 [Power input, Line]",
@@ -1618,7 +1618,7 @@
                                 "x": 3.5052,
                                 "y": 1.1938
                             },
-                            "uuid": "48b2e3d7-27ff-4a97-af02-43c509978e34"
+                            "uuid": "61306b61-5179-4c25-b677-b20b932c9b05"
                         }
                     ],
                     "severity": "warning",
@@ -1633,7 +1633,7 @@
                                 "x": 1.5748,
                                 "y": 3.3401
                             },
-                            "uuid": "700401c4-d1f9-41f2-b3fd-f0f9b24e0ef4"
+                            "uuid": "ec804cc7-3d0a-4f9c-a10e-8681f30379f9"
                         },
                         {
                             "description": "Symbol R18 Pin 2 [Passive, Line]",
@@ -1641,7 +1641,7 @@
                                 "x": 1.4732,
                                 "y": 3.6957
                             },
-                            "uuid": "f7fca918-3d31-4de5-a89f-0f992ebe212b"
+                            "uuid": "dd3a5351-71e8-4bc8-bccc-beb5ff1dcb0e"
                         }
                     ],
                     "severity": "warning",
@@ -1656,7 +1656,7 @@
                                 "x": 3.4036,
                                 "y": 1.524
                             },
-                            "uuid": "1038c6bb-9ade-410b-b914-81d1e1d96cb2"
+                            "uuid": "7f15c8d9-33ee-472b-bb02-c37130e0706a"
                         }
                     ],
                     "severity": "warning",
@@ -1671,7 +1671,7 @@
                                 "x": 3.0353,
                                 "y": 2.2098
                             },
-                            "uuid": "91ed1fd2-4f6a-4378-87ce-0206e18957c7"
+                            "uuid": "1b5c3ff8-5d25-4c5c-96ff-0f839d6ddfdb"
                         },
                         {
                             "description": "Symbol #PWR093 Pin 1 [Power input, Line]",
@@ -1679,7 +1679,7 @@
                                 "x": 3.0607,
                                 "y": 2.2098
                             },
-                            "uuid": "8f0af52b-f57b-4dd5-aff7-68dc79e7fe72"
+                            "uuid": "ef42365a-a284-4cf1-aaca-17c2a2285ccb"
                         }
                     ],
                     "severity": "warning",
@@ -1694,7 +1694,7 @@
                                 "x": 3.0353,
                                 "y": 2.2606
                             },
-                            "uuid": "549fb276-ca8b-4644-be31-7937bd39478d"
+                            "uuid": "1c01aaf7-3e49-4518-9604-deee56ceed1f"
                         },
                         {
                             "description": "Symbol R22 Pin 1 [Passive, Line]",
@@ -1702,7 +1702,7 @@
                                 "x": 3.4036,
                                 "y": 2.1971
                             },
-                            "uuid": "5efd6460-33ee-47c4-8d3c-cadaf1359635"
+                            "uuid": "70caf71a-cd0b-40f7-ba5e-78197fa355b4"
                         }
                     ],
                     "severity": "warning",
@@ -1717,7 +1717,7 @@
                                 "x": 3.81,
                                 "y": 1.1684
                             },
-                            "uuid": "09e4fd37-561b-4dd6-b5af-808f28aa4723"
+                            "uuid": "329af1d2-501b-4fcc-a6fd-7692ec1d6458"
                         },
                         {
                             "description": "Symbol U1 Pin 33 [IO40, Bidirectional, Line]",
@@ -1725,7 +1725,7 @@
                                 "x": 5.6388,
                                 "y": 0.9906
                             },
-                            "uuid": "054e7808-7b33-479e-8605-46e6bc643867"
+                            "uuid": "4b795ea8-7183-41d9-b92e-0039c3eddcc3"
                         }
                     ],
                     "severity": "warning",
@@ -1740,7 +1740,7 @@
                                 "x": 3.81,
                                 "y": 1.1938
                             },
-                            "uuid": "1f542837-ccfd-4b95-9765-85b3e423b862"
+                            "uuid": "3f1c4f52-ae77-40a0-ac78-7de087f680eb"
                         },
                         {
                             "description": "Symbol #PWR049 Pin 1 [Power input, Line]",
@@ -1748,7 +1748,7 @@
                                 "x": 3.7846,
                                 "y": 1.1938
                             },
-                            "uuid": "fd2dea6d-cb0f-441f-bf0d-0c4b79651a57"
+                            "uuid": "468cba94-41fe-44e8-943f-857e41c5cdca"
                         }
                     ],
                     "severity": "warning",
@@ -1763,7 +1763,7 @@
                                 "x": 3.9624,
                                 "y": 1.1684
                             },
-                            "uuid": "6f60266d-df2c-48cb-a0a0-5afbd54cf3d6"
+                            "uuid": "baaf8900-4d45-49bb-bb56-e00606865286"
                         },
                         {
                             "description": "Symbol #PWR047 Pin 1 [Power input, Line]",
@@ -1771,7 +1771,7 @@
                                 "x": 3.9878,
                                 "y": 1.1684
                             },
-                            "uuid": "6c7cfa4f-d6a2-41e6-8e51-e8c6c52cee39"
+                            "uuid": "5073cd0c-c154-4472-af98-2864514722de"
                         }
                     ],
                     "severity": "warning",
@@ -1786,7 +1786,7 @@
                                 "x": 3.9624,
                                 "y": 1.1938
                             },
-                            "uuid": "22c2c6a8-4b8a-4a32-b0cc-cfb14cc95a0b"
+                            "uuid": "ac111af1-e54e-48f0-b824-f2fc81024088"
                         },
                         {
                             "description": "Symbol #PWR048 Pin 1 [Power input, Line]",
@@ -1794,7 +1794,7 @@
                                 "x": 3.9878,
                                 "y": 1.1938
                             },
-                            "uuid": "97b51b99-9f5c-4ded-83ed-bf93cd4a55a4"
+                            "uuid": "f60af9d4-104c-4ef0-92c1-5c7bebdd9cde"
                         }
                     ],
                     "severity": "warning",
@@ -1809,7 +1809,7 @@
                                 "x": 3.7719,
                                 "y": 2.2098
                             },
-                            "uuid": "2a513840-9d48-4620-bbea-6d60911ec050"
+                            "uuid": "4f50a05a-4ea8-4889-b19a-8b9008881511"
                         },
                         {
                             "description": "Symbol R23 Pin 2 [Passive, Line]",
@@ -1817,7 +1817,7 @@
                                 "x": 4.3688,
                                 "y": 2.2733
                             },
-                            "uuid": "db5f8bcd-e723-4ab0-9301-0bd6ccda12c9"
+                            "uuid": "07b6cd1d-b2d7-4219-8a10-4cf7f4bc125f"
                         }
                     ],
                     "severity": "warning",
@@ -1832,7 +1832,7 @@
                                 "x": 3.7719,
                                 "y": 2.2606
                             },
-                            "uuid": "cafb1eac-8322-431b-bf0a-c8fbf4f99d14"
+                            "uuid": "26480222-908d-4d89-a6c7-c925ec33c4bf"
                         },
                         {
                             "description": "Symbol #PWR095 Pin 1 [Power input, Line]",
@@ -1840,7 +1840,7 @@
                                 "x": 3.7465,
                                 "y": 2.2606
                             },
-                            "uuid": "49b6a935-0922-42c3-bf3e-63135b631863"
+                            "uuid": "fabc2284-9ba6-4810-bf6f-861dd89045f0"
                         }
                     ],
                     "severity": "warning",
@@ -1855,7 +1855,7 @@
                                 "x": 3.7719,
                                 "y": 2.5273
                             },
-                            "uuid": "eb39cad1-550f-411e-94f2-78562cf03ac7"
+                            "uuid": "2eba2eb0-0d7a-49a7-9671-bd1e4ed45501"
                         },
                         {
                             "description": "Symbol #FLG03 Pin 1 [Power output, Line]",
@@ -1863,7 +1863,7 @@
                                 "x": 4.3688,
                                 "y": 0.8128
                             },
-                            "uuid": "445aab4c-9c49-4d80-aa20-3fd2b7603ff8"
+                            "uuid": "460c1d92-4605-4aa9-a3d8-e9aee67b3697"
                         }
                     ],
                     "severity": "warning",
@@ -1878,7 +1878,7 @@
                                 "x": 4.0005,
                                 "y": 2.2098
                             },
-                            "uuid": "a69ae161-c618-4248-a3a5-151de68aea08"
+                            "uuid": "fcc3e934-de14-467d-ac8d-5cf8e72952bd"
                         },
                         {
                             "description": "Symbol R24 Pin 1 [Passive, Line]",
@@ -1886,7 +1886,7 @@
                                 "x": 4.3688,
                                 "y": 3.6195
                             },
-                            "uuid": "75d3770c-3ef9-4914-b971-d1f64796d22c"
+                            "uuid": "92468226-e72e-4f3c-89dd-60ea91fe7831"
                         }
                     ],
                     "severity": "warning",
@@ -1901,7 +1901,7 @@
                                 "x": 4.0005,
                                 "y": 2.2606
                             },
-                            "uuid": "c0f50afd-ed12-4e51-9fe1-7dd04282df32"
+                            "uuid": "2cb69482-ef47-471f-8305-da0920be68b2"
                         },
                         {
                             "description": "Symbol C10 Pin 2 [Passive, Line]",
@@ -1909,7 +1909,7 @@
                                 "x": 3.4036,
                                 "y": 3.3401
                             },
-                            "uuid": "4c17e317-2026-4447-907c-cc2a6631640c"
+                            "uuid": "b7baa722-905d-4fc2-a3a8-3faaac803506"
                         }
                     ],
                     "severity": "warning",
@@ -1924,7 +1924,7 @@
                                 "x": 3.7719,
                                 "y": 2.6543
                             },
-                            "uuid": "b467eedc-12bd-408d-8cba-137c4d7cc786"
+                            "uuid": "d548f7e5-ccfb-4f66-aa36-55f6f5a9d713"
                         },
                         {
                             "description": "Symbol Q1 Pin 3 [D, Passive, Line]",
@@ -1932,7 +1932,7 @@
                                 "x": 3.9116,
                                 "y": 1.8288
                             },
-                            "uuid": "df5be386-f90c-4719-b2b9-fda17e380721"
+                            "uuid": "fe09dffa-2e6c-44d0-9bf5-bb4710877b56"
                         }
                     ],
                     "severity": "warning",
@@ -1947,7 +1947,7 @@
                                 "x": 4.0005,
                                 "y": 2.5781
                             },
-                            "uuid": "c8884446-353d-48f0-a6e4-ad137289c572"
+                            "uuid": "25e5fc4a-7052-4be6-a695-acda4850f31b"
                         },
                         {
                             "description": "Symbol CS1 Pin 2 [Passive, Line]",
@@ -1955,7 +1955,7 @@
                                 "x": 0.508,
                                 "y": 2.9845
                             },
-                            "uuid": "a9e035bd-61bf-485b-8eb6-ddcbdd2b0dca"
+                            "uuid": "2fcbf1cb-b40f-47a7-a47e-f2f81d919054"
                         }
                     ],
                     "severity": "warning",
@@ -1970,7 +1970,7 @@
                                 "x": 4.0005,
                                 "y": 2.6289
                             },
-                            "uuid": "76797441-5168-406e-a442-33108fdd5cdf"
+                            "uuid": "b062a99e-1f33-4edf-a9a1-1eef02902d67"
                         },
                         {
                             "description": "Symbol RS1 Pin 1 [Passive, Line]",
@@ -1978,7 +1978,7 @@
                                 "x": 4.3688,
                                 "y": 2.5527
                             },
-                            "uuid": "df99f4cc-98a4-44dd-8963-399aeea9f0d5"
+                            "uuid": "9e53339b-5855-43e5-ac2c-4912cbde9418"
                         }
                     ],
                     "severity": "warning",
@@ -1993,7 +1993,7 @@
                                 "x": 4.7498,
                                 "y": 1.4478
                             },
-                            "uuid": "8944a922-4fd3-4086-956c-7294bd12cb1b"
+                            "uuid": "88a34d68-1d68-497f-b1e7-5f555a04d548"
                         },
                         {
                             "description": "Symbol U1 Pin 18 [IO10, Bidirectional, Line]",
@@ -2001,7 +2001,7 @@
                                 "x": 5.334,
                                 "y": 0.9906
                             },
-                            "uuid": "d25e7a24-fc20-457f-a826-e932c33d8caf"
+                            "uuid": "f0fe1f0d-81e7-44a4-8bb1-bc99c42a037d"
                         }
                     ],
                     "severity": "warning",
@@ -2016,7 +2016,7 @@
                                 "x": 4.7498,
                                 "y": 1.4732
                             },
-                            "uuid": "f2a7782d-1c10-4f2d-9164-f5ddc4c6eb5e"
+                            "uuid": "68d301f3-21e8-409d-b234-7fc8ed7af12c"
                         },
                         {
                             "description": "Symbol U1 Pin 19 [IO11, Bidirectional, Line]",
@@ -2024,7 +2024,7 @@
                                 "x": 5.334,
                                 "y": 1.016
                             },
-                            "uuid": "20aaecd8-192c-4e28-915b-b18be31cc9c3"
+                            "uuid": "7c8e37f1-4462-46e3-a33b-7a9fc1bfa3e3"
                         }
                     ],
                     "severity": "warning",
@@ -2039,7 +2039,7 @@
                                 "x": 4.7498,
                                 "y": 1.4986
                             },
-                            "uuid": "f0ed0a49-f355-4731-9460-016781d7b2f2"
+                            "uuid": "2ed15f3a-b252-45c3-9a42-641fbe296627"
                         },
                         {
                             "description": "Symbol #PWR076 Pin 1 [Power input, Line]",
@@ -2047,7 +2047,7 @@
                                 "x": 4.7244,
                                 "y": 1.4986
                             },
-                            "uuid": "6c93e093-322b-4662-9043-b9017b077b0b"
+                            "uuid": "17970d0e-3069-4d7c-a541-d50fe7be6f3d"
                         }
                     ],
                     "severity": "warning",
@@ -2062,7 +2062,7 @@
                                 "x": 4.7498,
                                 "y": 1.524
                             },
-                            "uuid": "5d320ac9-6c06-412d-9852-16062600091e"
+                            "uuid": "5920af40-f02d-4d17-bbee-f955b64de5b2"
                         },
                         {
                             "description": "Symbol U1 Pin 20 [IO12, Bidirectional, Line]",
@@ -2070,7 +2070,7 @@
                                 "x": 5.334,
                                 "y": 1.0414
                             },
-                            "uuid": "b2d87d60-f396-4795-bafc-6cece2178fe2"
+                            "uuid": "280a6611-8f7a-4dc2-ae7f-6305fb4f42a0"
                         }
                     ],
                     "severity": "warning",
@@ -2085,7 +2085,7 @@
                                 "x": 4.7498,
                                 "y": 1.5494
                             },
-                            "uuid": "6f3e5c9d-7257-4c37-b00a-0d96a3540b74"
+                            "uuid": "df1214c4-b663-4c59-83ba-dccf709965c0"
                         },
                         {
                             "description": "Symbol #PWR077 Pin 1 [Power input, Line]",
@@ -2093,7 +2093,7 @@
                                 "x": 4.7244,
                                 "y": 1.5494
                             },
-                            "uuid": "35583272-8cdc-449b-af7e-28fae826da82"
+                            "uuid": "fe769a32-0b25-4946-8272-a5eef96ef43e"
                         }
                     ],
                     "severity": "warning",
@@ -2108,7 +2108,7 @@
                                 "x": 4.7498,
                                 "y": 1.5748
                             },
-                            "uuid": "331d8d3c-617f-48f3-bc38-b7e560678c40"
+                            "uuid": "167ff2de-69c2-4209-aa2b-69d8a080e597"
                         },
                         {
                             "description": "Symbol U1 Pin 21 [IO13, Bidirectional, Line]",
@@ -2116,7 +2116,7 @@
                                 "x": 5.334,
                                 "y": 1.0668
                             },
-                            "uuid": "1df960eb-358e-4369-96c2-bb5eaae5247c"
+                            "uuid": "ae7ad4dd-1a04-4f1b-a4f9-a8564cd3bb38"
                         }
                     ],
                     "severity": "warning",
@@ -2131,7 +2131,7 @@
                                 "x": 4.7498,
                                 "y": 1.6256
                             },
-                            "uuid": "c9c05b2d-cb67-4a5b-8d42-a68895def55f"
+                            "uuid": "5813a904-718f-4459-8e24-c58593044306"
                         },
                         {
                             "description": "Symbol U1 Pin 31 [IO38, Bidirectional, Line]",
@@ -2139,7 +2139,7 @@
                                 "x": 5.6388,
                                 "y": 0.9398
                             },
-                            "uuid": "38900d0d-98c3-4532-8c5f-8d9627880fac"
+                            "uuid": "ef4ba1c2-ebde-4045-b599-ca150fe7dd50"
                         }
                     ],
                     "severity": "warning",
@@ -2154,7 +2154,7 @@
                                 "x": 4.8514,
                                 "y": 1.524
                             },
-                            "uuid": "342948c3-f946-4d75-9626-1f915467c8f7"
+                            "uuid": "8c1b7d3f-6cba-4353-9f36-a611de9f7dfe"
                         }
                     ],
                     "severity": "warning",
@@ -2169,7 +2169,7 @@
                                 "x": 4.9022,
                                 "y": 1.3716
                             },
-                            "uuid": "51b6aabd-adb7-4a6b-ac57-d074e8e4a40e"
+                            "uuid": "716ec64f-2eb0-4f19-a3d8-24837e2f39a6"
                         },
                         {
                             "description": "Symbol #PWR081 Pin 1 [Power input, Line]",
@@ -2177,7 +2177,7 @@
                                 "x": 4.9022,
                                 "y": 1.3462
                             },
-                            "uuid": "20786322-b058-41a4-81c5-097c9cc89102"
+                            "uuid": "4fa82c64-5b39-443d-91ec-bc00b8b7416a"
                         }
                     ],
                     "severity": "warning",
@@ -2192,7 +2192,7 @@
                                 "x": 4.953,
                                 "y": 1.3716
                             },
-                            "uuid": "30f5a6ac-c253-48b2-aef0-02cb43a6ada7"
+                            "uuid": "7901c57d-19a3-4a00-a815-907a1437727d"
                         },
                         {
                             "description": "Symbol #PWR080 Pin 1 [Power input, Line]",
@@ -2200,7 +2200,7 @@
                                 "x": 4.953,
                                 "y": 1.3462
                             },
-                            "uuid": "11333f7e-e8d1-43a0-a1d3-cd3d1272fba8"
+                            "uuid": "746a07f0-7903-4de4-ba32-ff5a39a07edc"
                         }
                     ],
                     "severity": "warning",
@@ -2215,7 +2215,7 @@
                                 "x": 4.9022,
                                 "y": 1.6764
                             },
-                            "uuid": "470779f7-f3db-4b4a-8349-243497330a38"
+                            "uuid": "36bfad4e-ab4b-4708-9990-2e4343925315"
                         },
                         {
                             "description": "Symbol #PWR078 Pin 1 [Power input, Line]",
@@ -2223,7 +2223,7 @@
                                 "x": 4.9022,
                                 "y": 1.7018
                             },
-                            "uuid": "b03edf53-9b23-4010-b9ca-87f5f73be18b"
+                            "uuid": "442cb1b2-dd1b-450a-a65c-ddf6c7c04929"
                         }
                     ],
                     "severity": "warning",
@@ -2238,7 +2238,7 @@
                                 "x": 4.953,
                                 "y": 1.6764
                             },
-                            "uuid": "d5f7aba0-55f0-4784-a5e9-f89ad785bf0a"
+                            "uuid": "5a97c2d7-8317-454a-b113-a1184ee2d094"
                         },
                         {
                             "description": "Symbol #PWR079 Pin 1 [Power input, Line]",
@@ -2246,7 +2246,7 @@
                                 "x": 4.953,
                                 "y": 1.7018
                             },
-                            "uuid": "5dea1b3c-d224-4a93-bf2b-0f5c8aa8cb8e"
+                            "uuid": "37f1bcd0-722e-4b71-9e09-ffa6af3b4b99"
                         }
                     ],
                     "severity": "warning",
@@ -2261,7 +2261,7 @@
                                 "x": 3.7846,
                                 "y": 4.0132
                             },
-                            "uuid": "7f3c541b-1285-4492-9f40-a478635d6b81"
+                            "uuid": "ddba4ff3-94cb-4eea-a507-4311c1e2cc84"
                         },
                         {
                             "description": "Symbol CD3 Pin 1 [Passive, Line]",
@@ -2269,7 +2269,7 @@
                                 "x": 3.4036,
                                 "y": 3.9751
                             },
-                            "uuid": "cffb6162-0ab5-408f-9118-ea5bb4596b04"
+                            "uuid": "9cd36ef3-9bba-4f10-87e6-83978ecf4aab"
                         }
                     ],
                     "severity": "warning",
@@ -2284,7 +2284,7 @@
                                 "x": 3.9878,
                                 "y": 3.9624
                             },
-                            "uuid": "27ac5975-9faa-43a3-aac6-8b8a67584d7a"
+                            "uuid": "2a9c29f4-b23e-4b81-8814-de553d618f94"
                         },
                         {
                             "description": "Symbol R24 Pin 2 [Passive, Line]",
@@ -2292,7 +2292,7 @@
                                 "x": 4.3688,
                                 "y": 3.6957
                             },
-                            "uuid": "f40223e2-7ee5-42c4-9c58-6fb1e5f9ce7d"
+                            "uuid": "69112851-6835-49db-a2cd-9fbd3d416822"
                         }
                     ],
                     "severity": "warning",
@@ -2307,7 +2307,7 @@
                                 "x": 3.9878,
                                 "y": 4.064
                             },
-                            "uuid": "0de77ac9-eba5-464a-a7fe-8f8f67971fca"
+                            "uuid": "fa2ff949-aff4-495e-bd43-742d9cb1e594"
                         },
                         {
                             "description": "Symbol CD3 Pin 2 [Passive, Line]",
@@ -2315,7 +2315,7 @@
                                 "x": 3.4036,
                                 "y": 4.0513
                             },
-                            "uuid": "ed1681c6-f477-4a03-9576-88d62a899ff9"
+                            "uuid": "e8800d2e-e5e3-4e34-8a55-8dbcb10f0cb6"
                         }
                     ],
                     "severity": "warning",

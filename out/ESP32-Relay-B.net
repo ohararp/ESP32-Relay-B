@@ -2,7 +2,7 @@
 	(version "E")
 	(design
 		(source "/Users/ohararp/My Drive/OHARARP/KiCad/ESP32-Relay-B/ESP32-Relay-B.kicad_sch")
-		(date "2026-11-23T10:55:47")
+		(date "2026-11-23T19:17:27")
 		(tool "Eeschema 10.0.1")
 		(textvar
 			(name "BOARD_NAME") "ESP32-Relay-B")
@@ -98,7 +98,7 @@
 				(names "/")
 				(tstamps "/")
 			)
-			(tstamps "1038c6bb-9ade-410b-b914-81d1e1d96cb2")
+			(tstamps "7f15c8d9-33ee-472b-bb02-c37130e0706a")
 			(units
 				(unit
 					(name "A")
@@ -154,7 +154,7 @@
 				(names "/")
 				(tstamps "/")
 			)
-			(tstamps "c83ab486-d5d3-4a9b-af78-5a61e6afea67")
+			(tstamps "2bb84267-64fe-4114-82e6-9f464cd85615")
 			(units
 				(unit
 					(name "A")
@@ -216,7 +216,7 @@
 				(names "/")
 				(tstamps "/")
 			)
-			(tstamps "0f49e351-999b-43ba-9477-dc43dfb6a930")
+			(tstamps "2fee989e-9caa-4a70-8db4-e2bb275ad111")
 			(units
 				(unit
 					(name "A")
@@ -278,7 +278,7 @@
 				(names "/")
 				(tstamps "/")
 			)
-			(tstamps "aeaf771b-050d-4eb4-80e9-89dabb44aed0")
+			(tstamps "aac8214b-623f-463b-8384-6dff2a60ac3f")
 			(units
 				(unit
 					(name "A")
@@ -303,15 +303,15 @@
 			(ref "C1")
 			(value "100nF")
 			(footprint "Capacitor_SMD:C_0603_1608Metric")
-			(datasheet "https://www.lcsc.com/product-detail/C14663.html")
+			(datasheet "https://www.lcsc.com/product-detail/C1591.html")
 			(description "Module 3V3 decoupling (at pin 2)")
 			(fields
 				(field
-					(name "LCSC") "C14663")
+					(name "LCSC") "C1591")
 				(field
 					(name "Footprint") "Capacitor_SMD:C_0603_1608Metric")
 				(field
-					(name "Datasheet") "https://www.lcsc.com/product-detail/C14663.html")
+					(name "Datasheet") "https://www.lcsc.com/product-detail/C1591.html")
 				(field
 					(name "Description") "Module 3V3 decoupling (at pin 2)")
 			)
@@ -322,7 +322,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "C14663")
+				(value "C1591")
 			)
 			(property
 				(name "Sheetname")
@@ -344,7 +344,7 @@
 				(names "/")
 				(tstamps "/")
 			)
-			(tstamps "a854b521-30ee-4b7f-a20a-e495a90e2dbb")
+			(tstamps "a9ba23c3-4705-4d6e-bd71-78f68032bf53")
 			(units
 				(unit
 					(name "A")
@@ -363,15 +363,15 @@
 			(ref "C2")
 			(value "10uF")
 			(footprint "Capacitor_SMD:C_0603_1608Metric")
-			(datasheet "https://www.lcsc.com/product-detail/C19702.html")
+			(datasheet "https://www.lcsc.com/product-detail/C85713.html")
 			(description "Module 3V3 bulk (at pin 2)")
 			(fields
 				(field
-					(name "LCSC") "C19702")
+					(name "LCSC") "C85713")
 				(field
 					(name "Footprint") "Capacitor_SMD:C_0603_1608Metric")
 				(field
-					(name "Datasheet") "https://www.lcsc.com/product-detail/C19702.html")
+					(name "Datasheet") "https://www.lcsc.com/product-detail/C85713.html")
 				(field
 					(name "Description") "Module 3V3 bulk (at pin 2)")
 			)
@@ -382,7 +382,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "C19702")
+				(value "C85713")
 			)
 			(property
 				(name "Sheetname")
@@ -404,7 +404,7 @@
 				(names "/")
 				(tstamps "/")
 			)
-			(tstamps "6cc630d8-36eb-406e-9cb3-e535b961bc8b")
+			(tstamps "5b114be2-f37f-4a70-9e76-9493940603a7")
 			(units
 				(unit
 					(name "A")
@@ -423,15 +423,15 @@
 			(ref "C4")
 			(value "100nF")
 			(footprint "Capacitor_SMD:C_0603_1608Metric")
-			(datasheet "https://www.lcsc.com/product-detail/C14663.html")
+			(datasheet "https://www.lcsc.com/product-detail/C1591.html")
 			(description "EN reset delay")
 			(fields
 				(field
-					(name "LCSC") "C14663")
+					(name "LCSC") "C1591")
 				(field
 					(name "Footprint") "Capacitor_SMD:C_0603_1608Metric")
 				(field
-					(name "Datasheet") "https://www.lcsc.com/product-detail/C14663.html")
+					(name "Datasheet") "https://www.lcsc.com/product-detail/C1591.html")
 				(field
 					(name "Description") "EN reset delay")
 			)
@@ -442,7 +442,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "C14663")
+				(value "C1591")
 			)
 			(property
 				(name "Sheetname")
@@ -464,7 +464,7 @@
 				(names "/")
 				(tstamps "/")
 			)
-			(tstamps "e2b34981-4729-40d1-bb77-d5c68ed6e1b6")
+			(tstamps "1549bc25-2924-433b-aada-cf5e2079e94e")
 			(units
 				(unit
 					(name "A")
@@ -483,15 +483,15 @@
 			(ref "C5")
 			(value "100nF")
 			(footprint "Capacitor_SMD:C_0603_1608Metric")
-			(datasheet "https://www.lcsc.com/product-detail/C14663.html")
+			(datasheet "https://www.lcsc.com/product-detail/C1591.html")
 			(description "U4 decoupling")
 			(fields
 				(field
-					(name "LCSC") "C14663")
+					(name "LCSC") "C1591")
 				(field
 					(name "Footprint") "Capacitor_SMD:C_0603_1608Metric")
 				(field
-					(name "Datasheet") "https://www.lcsc.com/product-detail/C14663.html")
+					(name "Datasheet") "https://www.lcsc.com/product-detail/C1591.html")
 				(field
 					(name "Description") "U4 decoupling")
 			)
@@ -502,7 +502,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "C14663")
+				(value "C1591")
 			)
 			(property
 				(name "Sheetname")
@@ -527,7 +527,7 @@
 				(names "/")
 				(tstamps "/")
 			)
-			(tstamps "11ec8621-b9db-43db-b769-8a0a97c2a995")
+			(tstamps "a4a56bfa-7211-4ce8-b925-6e9d8e6d2883")
 			(units
 				(unit
 					(name "A")
@@ -546,15 +546,15 @@
 			(ref "C6")
 			(value "100nF")
 			(footprint "Capacitor_SMD:C_0603_1608Metric")
-			(datasheet "https://www.lcsc.com/product-detail/C14663.html")
+			(datasheet "https://www.lcsc.com/product-detail/C1591.html")
 			(description "U6 decoupling")
 			(fields
 				(field
-					(name "LCSC") "C14663")
+					(name "LCSC") "C1591")
 				(field
 					(name "Footprint") "Capacitor_SMD:C_0603_1608Metric")
 				(field
-					(name "Datasheet") "https://www.lcsc.com/product-detail/C14663.html")
+					(name "Datasheet") "https://www.lcsc.com/product-detail/C1591.html")
 				(field
 					(name "Description") "U6 decoupling")
 			)
@@ -565,7 +565,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "C14663")
+				(value "C1591")
 			)
 			(property
 				(name "Sheetname")
@@ -587,7 +587,7 @@
 				(names "/")
 				(tstamps "/")
 			)
-			(tstamps "2887d395-98be-437f-9ed2-6865bfe3558f")
+			(tstamps "7e42acc1-d5db-472c-aa5c-d2e360a5165b")
 			(units
 				(unit
 					(name "A")
@@ -606,15 +606,15 @@
 			(ref "C8")
 			(value "100nF")
 			(footprint "Capacitor_SMD:C_0603_1608Metric")
-			(datasheet "https://www.lcsc.com/product-detail/C14663.html")
+			(datasheet "https://www.lcsc.com/product-detail/C1591.html")
 			(description "microSD decoupling")
 			(fields
 				(field
-					(name "LCSC") "C14663")
+					(name "LCSC") "C1591")
 				(field
 					(name "Footprint") "Capacitor_SMD:C_0603_1608Metric")
 				(field
-					(name "Datasheet") "https://www.lcsc.com/product-detail/C14663.html")
+					(name "Datasheet") "https://www.lcsc.com/product-detail/C1591.html")
 				(field
 					(name "Description") "microSD decoupling")
 			)
@@ -625,7 +625,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "C14663")
+				(value "C1591")
 			)
 			(property
 				(name "Sheetname")
@@ -647,7 +647,7 @@
 				(names "/")
 				(tstamps "/")
 			)
-			(tstamps "249e3a98-b645-4ee0-bef2-5099e61ec118")
+			(tstamps "bfa3a70e-2c65-4a6b-a9c8-9fd14ca37ae1")
 			(units
 				(unit
 					(name "A")
@@ -707,7 +707,7 @@
 				(names "/")
 				(tstamps "/")
 			)
-			(tstamps "e69990e2-8778-486c-bda1-aa4a81270b8b")
+			(tstamps "02ef3463-6648-463d-b1b9-b14a21a860e7")
 			(units
 				(unit
 					(name "A")
@@ -767,7 +767,7 @@
 				(names "/")
 				(tstamps "/")
 			)
-			(tstamps "aa426a56-ab5d-4815-ba64-d2c72696c264")
+			(tstamps "45695b2c-f9d0-4e3a-adaf-e83424fecdcf")
 			(units
 				(unit
 					(name "A")
@@ -827,7 +827,7 @@
 				(names "/")
 				(tstamps "/")
 			)
-			(tstamps "785efc9a-5fb6-4ab6-9205-893fcc6029ef")
+			(tstamps "4aba4805-45d3-4172-aeab-a27e205453a5")
 			(units
 				(unit
 					(name "A")
@@ -846,14 +846,14 @@
 			(ref "C12")
 			(value "100nF")
 			(footprint "Capacitor_SMD:C_0603_1608Metric")
-			(datasheet "https://www.lcsc.com/product-detail/C14663.html")
+			(datasheet "https://www.lcsc.com/product-detail/C1591.html")
 			(fields
 				(field
-					(name "LCSC") "C14663")
+					(name "LCSC") "C1591")
 				(field
 					(name "Footprint") "Capacitor_SMD:C_0603_1608Metric")
 				(field
-					(name "Datasheet") "https://www.lcsc.com/product-detail/C14663.html")
+					(name "Datasheet") "https://www.lcsc.com/product-detail/C1591.html")
 				(field
 					(name "Description")
 				)
@@ -865,7 +865,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "C14663")
+				(value "C1591")
 			)
 			(property
 				(name "Sheetname")
@@ -887,7 +887,7 @@
 				(names "/")
 				(tstamps "/")
 			)
-			(tstamps "520827d7-093a-41b5-b4f4-9c7e4be87f15")
+			(tstamps "5ef819c0-4cb7-4dd0-8805-ef88bf5640bb")
 			(units
 				(unit
 					(name "A")
@@ -947,7 +947,7 @@
 				(names "/")
 				(tstamps "/")
 			)
-			(tstamps "d8e2c495-3c88-4403-b4c7-bb8e033f63fb")
+			(tstamps "bf2042c5-b71e-4f9a-8c91-c34738b5fc55")
 			(units
 				(unit
 					(name "A")
@@ -1007,7 +1007,7 @@
 				(names "/")
 				(tstamps "/")
 			)
-			(tstamps "58ec116b-99e4-43f6-828a-e4f7672a7681")
+			(tstamps "8e1e6f25-83fd-4298-b8e6-b77134c6e2f9")
 			(units
 				(unit
 					(name "A")
@@ -1026,14 +1026,14 @@
 			(ref "C15")
 			(value "100nF")
 			(footprint "Capacitor_SMD:C_0603_1608Metric")
-			(datasheet "https://www.lcsc.com/product-detail/C14663.html")
+			(datasheet "https://www.lcsc.com/product-detail/C1591.html")
 			(fields
 				(field
-					(name "LCSC") "C14663")
+					(name "LCSC") "C1591")
 				(field
 					(name "Footprint") "Capacitor_SMD:C_0603_1608Metric")
 				(field
-					(name "Datasheet") "https://www.lcsc.com/product-detail/C14663.html")
+					(name "Datasheet") "https://www.lcsc.com/product-detail/C1591.html")
 				(field
 					(name "Description")
 				)
@@ -1045,7 +1045,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "C14663")
+				(value "C1591")
 			)
 			(property
 				(name "Sheetname")
@@ -1067,7 +1067,7 @@
 				(names "/")
 				(tstamps "/")
 			)
-			(tstamps "cae70d29-7b0c-4053-9d8f-2bf134740e7d")
+			(tstamps "05b4a1d1-93ef-4933-9c11-3060958929a3")
 			(units
 				(unit
 					(name "A")
@@ -1127,7 +1127,7 @@
 				(names "/")
 				(tstamps "/")
 			)
-			(tstamps "f581c01e-e3e7-4090-aed1-05172a034654")
+			(tstamps "e87da17f-2a91-48ea-80da-35bf35e14997")
 			(units
 				(unit
 					(name "A")
@@ -1187,7 +1187,7 @@
 				(names "/")
 				(tstamps "/")
 			)
-			(tstamps "ca57c7d2-d889-4955-9f3e-7cb0cce43308")
+			(tstamps "e0782b79-c18c-4edf-bb22-bfb5bc3d914c")
 			(units
 				(unit
 					(name "A")
@@ -1206,14 +1206,14 @@
 			(ref "C18")
 			(value "1uF")
 			(footprint "Capacitor_SMD:C_0603_1608Metric")
-			(datasheet "https://www.lcsc.com/product-detail/C15849.html")
+			(datasheet "https://www.lcsc.com/product-detail/C5673.html")
 			(fields
 				(field
-					(name "LCSC") "C15849")
+					(name "LCSC") "C5673")
 				(field
 					(name "Footprint") "Capacitor_SMD:C_0603_1608Metric")
 				(field
-					(name "Datasheet") "https://www.lcsc.com/product-detail/C15849.html")
+					(name "Datasheet") "https://www.lcsc.com/product-detail/C5673.html")
 				(field
 					(name "Description")
 				)
@@ -1225,7 +1225,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "C15849")
+				(value "C5673")
 			)
 			(property
 				(name "Sheetname")
@@ -1247,7 +1247,7 @@
 				(names "/")
 				(tstamps "/")
 			)
-			(tstamps "3f1926a5-f0ba-46da-9126-802591d391c8")
+			(tstamps "13ae197a-9729-4a05-b3fd-0f5d00503e57")
 			(units
 				(unit
 					(name "A")
@@ -1266,15 +1266,15 @@
 			(ref "C19")
 			(value "100nF")
 			(footprint "Capacitor_SMD:C_0603_1608Metric")
-			(datasheet "https://www.lcsc.com/product-detail/C14663.html")
+			(datasheet "https://www.lcsc.com/product-detail/C1591.html")
 			(description "NP1 decoupling")
 			(fields
 				(field
-					(name "LCSC") "C14663")
+					(name "LCSC") "C1591")
 				(field
 					(name "Footprint") "Capacitor_SMD:C_0603_1608Metric")
 				(field
-					(name "Datasheet") "https://www.lcsc.com/product-detail/C14663.html")
+					(name "Datasheet") "https://www.lcsc.com/product-detail/C1591.html")
 				(field
 					(name "Description") "NP1 decoupling")
 			)
@@ -1285,7 +1285,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "C14663")
+				(value "C1591")
 			)
 			(property
 				(name "Sheetname")
@@ -1307,7 +1307,7 @@
 				(names "/")
 				(tstamps "/")
 			)
-			(tstamps "25903386-da96-4622-ab4a-34b7d529cd34")
+			(tstamps "f7eb5b7f-2db0-4dc9-8809-5af5506b1f46")
 			(units
 				(unit
 					(name "A")
@@ -1359,7 +1359,7 @@
 				(names "/")
 				(tstamps "/")
 			)
-			(tstamps "342948c3-f946-4d75-9626-1f915467c8f7")
+			(tstamps "8c1b7d3f-6cba-4353-9f36-a611de9f7dfe")
 			(units
 				(unit
 					(name "A")
@@ -1452,7 +1452,7 @@
 				(names "/")
 				(tstamps "/")
 			)
-			(tstamps "05498ff0-7e2b-4435-9524-ced7c987f717")
+			(tstamps "b6d83cac-87ef-4da9-8d64-ae1d9f8dac12")
 			(units
 				(unit
 					(name "A")
@@ -1512,7 +1512,7 @@
 				(names "/")
 				(tstamps "/")
 			)
-			(tstamps "14e70a2f-76b2-4bee-ae23-dffc5940d244")
+			(tstamps "ead47479-0654-4b1c-8808-afaf1c4773ac")
 			(units
 				(unit
 					(name "A")
@@ -1531,14 +1531,14 @@
 			(ref "CD3")
 			(value "100nF")
 			(footprint "Capacitor_SMD:C_0603_1608Metric")
-			(datasheet "https://www.lcsc.com/product-detail/C14663.html")
+			(datasheet "https://www.lcsc.com/product-detail/C1591.html")
 			(fields
 				(field
-					(name "LCSC") "C14663")
+					(name "LCSC") "C1591")
 				(field
 					(name "Footprint") "Capacitor_SMD:C_0603_1608Metric")
 				(field
-					(name "Datasheet") "https://www.lcsc.com/product-detail/C14663.html")
+					(name "Datasheet") "https://www.lcsc.com/product-detail/C1591.html")
 				(field
 					(name "Description")
 				)
@@ -1550,7 +1550,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "C14663")
+				(value "C1591")
 			)
 			(property
 				(name "Sheetname")
@@ -1572,7 +1572,7 @@
 				(names "/")
 				(tstamps "/")
 			)
-			(tstamps "1cebd1ed-1214-4d95-9b9e-6fa648fb0905")
+			(tstamps "8478e5cf-bfe4-4de6-9cdd-ed0e47172010")
 			(units
 				(unit
 					(name "A")
@@ -1635,7 +1635,7 @@
 				(names "/")
 				(tstamps "/")
 			)
-			(tstamps "3e694d11-dea2-4e98-86d8-eae0d274720f")
+			(tstamps "89e2a0b8-5e80-4971-b260-0b70ba3aade5")
 			(units
 				(unit
 					(name "A")
@@ -1695,7 +1695,7 @@
 				(names "/")
 				(tstamps "/")
 			)
-			(tstamps "a4025340-eb26-46e6-9f41-7f0f0e5e21d3")
+			(tstamps "d41a51c8-a0bc-47bd-9912-04637c23a25b")
 			(units
 				(unit
 					(name "A")
@@ -1747,7 +1747,7 @@
 				(names "/")
 				(tstamps "/")
 			)
-			(tstamps "b2b35752-be45-41ce-8218-c2d32da3e5bc")
+			(tstamps "3902b2fd-c47d-461e-9150-21fe39b21d75")
 			(units
 				(unit
 					(name "A")
@@ -1807,7 +1807,7 @@
 				(names "/")
 				(tstamps "/")
 			)
-			(tstamps "35182c48-2320-4d06-bb7a-85ac4779d5b6")
+			(tstamps "5aaa21ba-7561-4e5c-b359-e443744537a4")
 			(units
 				(unit
 					(name "A")
@@ -1867,7 +1867,7 @@
 				(names "/")
 				(tstamps "/")
 			)
-			(tstamps "ca7d5266-542c-474d-80e1-e28b2202dcf4")
+			(tstamps "93ed6ef8-1a95-486a-b54c-6dbc3f9f7438")
 			(units
 				(unit
 					(name "A")
@@ -1927,7 +1927,7 @@
 				(names "/")
 				(tstamps "/")
 			)
-			(tstamps "306ac195-7f17-41d1-89c4-63d8dcdbb95e")
+			(tstamps "7382071a-5881-4905-82a6-7c9cf5e3ffea")
 			(units
 				(unit
 					(name "A")
@@ -1987,7 +1987,7 @@
 				(names "/")
 				(tstamps "/")
 			)
-			(tstamps "34ee11dc-8122-409e-b321-2048b3a6513f")
+			(tstamps "c5eecee2-b826-4d37-b9aa-34ba43e98d0f")
 			(units
 				(unit
 					(name "A")
@@ -2047,7 +2047,7 @@
 				(names "/")
 				(tstamps "/")
 			)
-			(tstamps "5676033b-0ea7-405e-8c79-7d26bf6d5fbe")
+			(tstamps "0ff81999-0756-488a-a26c-df4ea544dbf6")
 			(units
 				(unit
 					(name "A")
@@ -2101,7 +2101,7 @@
 				(names "/")
 				(tstamps "/")
 			)
-			(tstamps "09f3f7f8-adcb-4db6-831d-7357c0ee0d47")
+			(tstamps "46c16439-c516-4f15-bcab-418213e1b160")
 			(units
 				(unit
 					(name "A")
@@ -2152,7 +2152,7 @@
 				(names "/")
 				(tstamps "/")
 			)
-			(tstamps "bfd1262a-3772-48a8-8214-65d90ce22ac7")
+			(tstamps "48bf8d9d-4b72-46a2-b603-cb2ef816bdbe")
 			(units
 				(unit
 					(name "A")
@@ -2203,7 +2203,7 @@
 				(names "/")
 				(tstamps "/")
 			)
-			(tstamps "47546750-0bbc-421b-8ac1-964634358e0f")
+			(tstamps "97075877-9809-4647-af70-14c1aad7c203")
 			(units
 				(unit
 					(name "A")
@@ -2250,7 +2250,7 @@
 				(names "/")
 				(tstamps "/")
 			)
-			(tstamps "5eec65e9-b18d-42ae-adac-b40321e0c7a0")
+			(tstamps "6337c603-dcc2-4417-b78c-83f21a719345")
 			(units
 				(unit
 					(name "A")
@@ -2299,7 +2299,7 @@
 				(names "/")
 				(tstamps "/")
 			)
-			(tstamps "9f9f5b08-8c9a-4bae-af6d-b7142908a16a")
+			(tstamps "e716a477-f5fc-472e-8011-222fa7ac5bd2")
 			(units
 				(unit
 					(name "A")
@@ -2388,7 +2388,7 @@
 				(names "/")
 				(tstamps "/")
 			)
-			(tstamps "b56623c0-0ea1-4387-912f-3d9ea7448e7e")
+			(tstamps "fc00feca-c613-4db3-b220-d6d132a84927")
 			(units
 				(unit
 					(name "A")
@@ -2447,7 +2447,7 @@
 				(names "/")
 				(tstamps "/")
 			)
-			(tstamps "cbc87034-e194-47ea-a68b-2aec2921418e")
+			(tstamps "fb9c0927-b0dd-4591-9cb6-6f112ba6530d")
 			(units
 				(unit
 					(name "A")
@@ -2502,7 +2502,7 @@
 				(names "/")
 				(tstamps "/")
 			)
-			(tstamps "942c6620-a151-4ad2-bbd9-ee2e3a8759ea")
+			(tstamps "f0af6cdb-9c4c-4755-af6c-f9816f7b0c29")
 			(units
 				(unit
 					(name "A")
@@ -2566,7 +2566,7 @@
 				(names "/")
 				(tstamps "/")
 			)
-			(tstamps "57f62b60-92ed-4b58-b264-539746cfc4e8")
+			(tstamps "3a56cc62-5494-4ccd-b841-b925dc080ae0")
 			(units
 				(unit
 					(name "A")
@@ -2638,7 +2638,7 @@
 				(names "/")
 				(tstamps "/")
 			)
-			(tstamps "4c7effc9-03b7-4177-9cd3-2365cfcde991")
+			(tstamps "d9fdf06f-566a-4e46-aab0-060624081446")
 			(units
 				(unit
 					(name "A")
@@ -2701,7 +2701,7 @@
 				(names "/")
 				(tstamps "/")
 			)
-			(tstamps "3f28f225-083c-42d5-8c8b-0f9303a2a942")
+			(tstamps "af596df1-b7aa-4f78-aff8-0b9b27a6220e")
 			(units
 				(unit
 					(name "A")
@@ -2781,7 +2781,7 @@
 				(names "/")
 				(tstamps "/")
 			)
-			(tstamps "8738f808-ac26-4f4f-abe5-2689328fc9f3")
+			(tstamps "733adcfc-52ad-4073-8538-874399d4884e")
 			(units
 				(unit
 					(name "A")
@@ -2843,7 +2843,7 @@
 				(names "/")
 				(tstamps "/")
 			)
-			(tstamps "6342386f-c4e6-4087-94c2-46717cb2afa1")
+			(tstamps "93806c65-df74-420f-aaae-4e4051a9bdf4")
 			(units
 				(unit
 					(name "A")
@@ -2909,7 +2909,7 @@
 				(names "/")
 				(tstamps "/")
 			)
-			(tstamps "5b01d814-2496-4816-8b63-be46b95282f8")
+			(tstamps "da5031a4-af5e-42a6-96f1-6875ed97aaca")
 			(units
 				(unit
 					(name "A")
@@ -2967,7 +2967,7 @@
 				(names "/")
 				(tstamps "/")
 			)
-			(tstamps "c6cdd902-8c18-45a3-ab03-0e0060391383")
+			(tstamps "d7dd230f-7db1-4cf3-b71b-cf531f1b691a")
 			(units
 				(unit
 					(name "A")
@@ -3027,7 +3027,7 @@
 				(names "/")
 				(tstamps "/")
 			)
-			(tstamps "53e72665-e4ec-44f0-bbbb-e24dd461e880")
+			(tstamps "e863cff9-c5cf-4fcc-8e87-74ff9a596bbc")
 			(units
 				(unit
 					(name "A")
@@ -3090,7 +3090,7 @@
 				(names "/")
 				(tstamps "/")
 			)
-			(tstamps "ab761c8f-0282-49ed-925f-2bb6a7fdaa42")
+			(tstamps "44cc4577-309c-4d2a-bcd0-e469e9dc5971")
 			(units
 				(unit
 					(name "A")
@@ -3150,7 +3150,7 @@
 				(names "/")
 				(tstamps "/")
 			)
-			(tstamps "58f61606-c148-4872-87d9-251e2e651e12")
+			(tstamps "5ffe14a2-d781-4ee9-b3d4-eb026976d19c")
 			(units
 				(unit
 					(name "A")
@@ -3169,15 +3169,15 @@
 			(ref "R3")
 			(value "10kΩ")
 			(footprint "Resistor_SMD:R_0603_1608Metric")
-			(datasheet "https://www.lcsc.com/product-detail/C25804.html")
+			(datasheet "https://www.lcsc.com/product-detail/C98220.html")
 			(description "EN pull-up")
 			(fields
 				(field
-					(name "LCSC") "C25804")
+					(name "LCSC") "C98220")
 				(field
 					(name "Footprint") "Resistor_SMD:R_0603_1608Metric")
 				(field
-					(name "Datasheet") "https://www.lcsc.com/product-detail/C25804.html")
+					(name "Datasheet") "https://www.lcsc.com/product-detail/C98220.html")
 				(field
 					(name "Description") "EN pull-up")
 			)
@@ -3188,7 +3188,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "C25804")
+				(value "C98220")
 			)
 			(property
 				(name "Sheetname")
@@ -3210,7 +3210,7 @@
 				(names "/")
 				(tstamps "/")
 			)
-			(tstamps "5e0a9a62-c2e0-400e-a2ce-57ff4c03d8ed")
+			(tstamps "82116540-ce28-476c-9ee6-49c2db2a840a")
 			(units
 				(unit
 					(name "A")
@@ -3270,7 +3270,7 @@
 				(names "/")
 				(tstamps "/")
 			)
-			(tstamps "71b65a19-4a8c-4c27-886b-0814d50ad0d8")
+			(tstamps "2cdb99fd-d010-41dc-a484-25710c778819")
 			(units
 				(unit
 					(name "A")
@@ -3289,15 +3289,15 @@
 			(ref "R5")
 			(value "10kΩ")
 			(footprint "Resistor_SMD:R_0603_1608Metric")
-			(datasheet "https://www.lcsc.com/product-detail/C25804.html")
+			(datasheet "https://www.lcsc.com/product-detail/C98220.html")
 			(description "RTC INT pull-up (open drain; ESP32-B lacked it)")
 			(fields
 				(field
-					(name "LCSC") "C25804")
+					(name "LCSC") "C98220")
 				(field
 					(name "Footprint") "Resistor_SMD:R_0603_1608Metric")
 				(field
-					(name "Datasheet") "https://www.lcsc.com/product-detail/C25804.html")
+					(name "Datasheet") "https://www.lcsc.com/product-detail/C98220.html")
 				(field
 					(name "Description") "RTC INT pull-up (open drain; ESP32-B lacked it)")
 			)
@@ -3308,7 +3308,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "C25804")
+				(value "C98220")
 			)
 			(property
 				(name "Sheetname")
@@ -3333,7 +3333,7 @@
 				(names "/")
 				(tstamps "/")
 			)
-			(tstamps "2c870648-f419-42e9-9a3b-e4c28e39cb7c")
+			(tstamps "35e0cc08-6cba-40a7-afed-73184416c26a")
 			(units
 				(unit
 					(name "A")
@@ -3393,7 +3393,7 @@
 				(names "/")
 				(tstamps "/")
 			)
-			(tstamps "edd13e06-a03e-42d8-a8a6-a435be3103cd")
+			(tstamps "6ef06a2e-b778-4bf9-b07f-c91a29b8d914")
 			(units
 				(unit
 					(name "A")
@@ -3453,7 +3453,7 @@
 				(names "/")
 				(tstamps "/")
 			)
-			(tstamps "81e74e30-0416-48e9-a286-13dbbe8e8858")
+			(tstamps "5ee092fe-ae48-4c42-9e93-d7893bb0eeb8")
 			(units
 				(unit
 					(name "A")
@@ -3513,7 +3513,7 @@
 				(names "/")
 				(tstamps "/")
 			)
-			(tstamps "13fdc524-ccb1-4426-8e24-0f09610ad0f0")
+			(tstamps "ed7839f3-7563-4521-91d5-5ce6d2193fd3")
 			(units
 				(unit
 					(name "A")
@@ -3532,15 +3532,15 @@
 			(ref "R9")
 			(value "10kΩ")
 			(footprint "Resistor_SMD:R_0603_1608Metric")
-			(datasheet "https://www.lcsc.com/product-detail/C25804.html")
+			(datasheet "https://www.lcsc.com/product-detail/C98220.html")
 			(description "SD_CS pull-up")
 			(fields
 				(field
-					(name "LCSC") "C25804")
+					(name "LCSC") "C98220")
 				(field
 					(name "Footprint") "Resistor_SMD:R_0603_1608Metric")
 				(field
-					(name "Datasheet") "https://www.lcsc.com/product-detail/C25804.html")
+					(name "Datasheet") "https://www.lcsc.com/product-detail/C98220.html")
 				(field
 					(name "Description") "SD_CS pull-up")
 			)
@@ -3551,7 +3551,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "C25804")
+				(value "C98220")
 			)
 			(property
 				(name "Sheetname")
@@ -3573,7 +3573,7 @@
 				(names "/")
 				(tstamps "/")
 			)
-			(tstamps "98fbd200-81ff-44cf-8dee-c9f1b871fc6b")
+			(tstamps "9c26c8ed-169f-43a6-808c-cf1c6d2e86d3")
 			(units
 				(unit
 					(name "A")
@@ -3592,15 +3592,15 @@
 			(ref "R10")
 			(value "10kΩ")
 			(footprint "Resistor_SMD:R_0603_1608Metric")
-			(datasheet "https://www.lcsc.com/product-detail/C25804.html")
+			(datasheet "https://www.lcsc.com/product-detail/C98220.html")
 			(description "Card-detect pull-up")
 			(fields
 				(field
-					(name "LCSC") "C25804")
+					(name "LCSC") "C98220")
 				(field
 					(name "Footprint") "Resistor_SMD:R_0603_1608Metric")
 				(field
-					(name "Datasheet") "https://www.lcsc.com/product-detail/C25804.html")
+					(name "Datasheet") "https://www.lcsc.com/product-detail/C98220.html")
 				(field
 					(name "Description") "Card-detect pull-up")
 			)
@@ -3611,7 +3611,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "C25804")
+				(value "C98220")
 			)
 			(property
 				(name "Sheetname")
@@ -3633,7 +3633,7 @@
 				(names "/")
 				(tstamps "/")
 			)
-			(tstamps "8c547cb0-7744-4906-bf6b-bd8d933969be")
+			(tstamps "2a87d031-4faf-4639-ab71-4e271cd614d9")
 			(units
 				(unit
 					(name "A")
@@ -3693,7 +3693,7 @@
 				(names "/")
 				(tstamps "/")
 			)
-			(tstamps "6c3422a0-dad9-4114-bef5-bec4043ce5db")
+			(tstamps "db1566f0-6584-42fb-8a1d-b51d9ca3d1ed")
 			(units
 				(unit
 					(name "A")
@@ -3753,7 +3753,7 @@
 				(names "/")
 				(tstamps "/")
 			)
-			(tstamps "d2ce0a76-8bf9-43e7-8520-ad252775e304")
+			(tstamps "736c39f6-8f23-4841-a631-1e4f52788ad3")
 			(units
 				(unit
 					(name "A")
@@ -3813,7 +3813,7 @@
 				(names "/")
 				(tstamps "/")
 			)
-			(tstamps "44efd20f-76bd-4df3-be3a-4909876cef37")
+			(tstamps "1bd4202a-e6ab-4c88-921f-f546603a2b68")
 			(units
 				(unit
 					(name "A")
@@ -3873,7 +3873,7 @@
 				(names "/")
 				(tstamps "/")
 			)
-			(tstamps "a2731c51-47b1-4c24-b17e-eb5aeb930662")
+			(tstamps "9a486b31-d416-429e-b67b-b24fc1f97bf1")
 			(units
 				(unit
 					(name "A")
@@ -3933,7 +3933,7 @@
 				(names "/")
 				(tstamps "/")
 			)
-			(tstamps "6ee2aa8f-5528-44b2-8a0c-488478fc0729")
+			(tstamps "d54c945a-a194-4ad5-881f-1598784dd11f")
 			(units
 				(unit
 					(name "A")
@@ -3993,7 +3993,7 @@
 				(names "/")
 				(tstamps "/")
 			)
-			(tstamps "47e59c27-1dd5-4a9e-89d5-6293c9bf6cb7")
+			(tstamps "9998c94e-4b0a-46f9-a5dc-d74bde3198e5")
 			(units
 				(unit
 					(name "A")
@@ -4053,7 +4053,7 @@
 				(names "/")
 				(tstamps "/")
 			)
-			(tstamps "46f592ff-e8d8-4375-a358-1219d9389bf8")
+			(tstamps "9320fc7c-4e47-49d4-b1c6-8269fa8cc861")
 			(units
 				(unit
 					(name "A")
@@ -4113,7 +4113,7 @@
 				(names "/")
 				(tstamps "/")
 			)
-			(tstamps "8b005a82-16de-40b8-afb3-034fd5fc054e")
+			(tstamps "84e5c5f9-ec8e-4c18-ade2-8cc6dc1e3162")
 			(units
 				(unit
 					(name "A")
@@ -4173,7 +4173,7 @@
 				(names "/")
 				(tstamps "/")
 			)
-			(tstamps "04c81939-8c0e-4c2d-bf41-ee1ab6dedfe3")
+			(tstamps "37850da4-4393-4d8e-bbca-8b67538e03e9")
 			(units
 				(unit
 					(name "A")
@@ -4233,7 +4233,7 @@
 				(names "/")
 				(tstamps "/")
 			)
-			(tstamps "404c4caa-4282-4872-b0ad-ce82d2018acc")
+			(tstamps "aa795109-dbf0-4698-a423-e76c5ef912a0")
 			(units
 				(unit
 					(name "A")
@@ -4293,7 +4293,7 @@
 				(names "/")
 				(tstamps "/")
 			)
-			(tstamps "263c910a-3481-471f-ab8e-e16a64ae77d1")
+			(tstamps "9a5ef373-f9c5-4c07-b6cb-23614b6dfce7")
 			(units
 				(unit
 					(name "A")
@@ -4353,7 +4353,7 @@
 				(names "/")
 				(tstamps "/")
 			)
-			(tstamps "45fe47b3-0a32-46c0-a4c6-a8bddbb310e3")
+			(tstamps "c53f3c26-4611-44d1-80e1-6e0bfb0ce86f")
 			(units
 				(unit
 					(name "A")
@@ -4413,7 +4413,7 @@
 				(names "/")
 				(tstamps "/")
 			)
-			(tstamps "31ad1604-ee18-4c8e-b8a8-3eef0754eb46")
+			(tstamps "11c55222-f7f4-4ceb-ad08-dcb78ebc0f05")
 			(units
 				(unit
 					(name "A")
@@ -4473,7 +4473,7 @@
 				(names "/")
 				(tstamps "/")
 			)
-			(tstamps "ffae83ef-2012-4c09-8686-0450df1de0c8")
+			(tstamps "1a7e15eb-04a3-4735-809c-613054c833b6")
 			(units
 				(unit
 					(name "A")
@@ -4533,7 +4533,7 @@
 				(names "/")
 				(tstamps "/")
 			)
-			(tstamps "b7df27a7-3c8c-40d7-a974-70c88c44fb3c")
+			(tstamps "5cc5a59e-1ad4-4328-b65f-acbc217c15e5")
 			(units
 				(unit
 					(name "A")
@@ -4552,15 +4552,15 @@
 			(ref "R26")
 			(value "10kΩ")
 			(footprint "Resistor_SMD:R_0603_1608Metric")
-			(datasheet "https://www.lcsc.com/product-detail/C25804.html")
+			(datasheet "https://www.lcsc.com/product-detail/C98220.html")
 			(description "Gate pull-down: relay off during boot")
 			(fields
 				(field
-					(name "LCSC") "C25804")
+					(name "LCSC") "C98220")
 				(field
 					(name "Footprint") "Resistor_SMD:R_0603_1608Metric")
 				(field
-					(name "Datasheet") "https://www.lcsc.com/product-detail/C25804.html")
+					(name "Datasheet") "https://www.lcsc.com/product-detail/C98220.html")
 				(field
 					(name "Description") "Gate pull-down: relay off during boot")
 			)
@@ -4571,7 +4571,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "C25804")
+				(value "C98220")
 			)
 			(property
 				(name "Sheetname")
@@ -4593,7 +4593,7 @@
 				(names "/")
 				(tstamps "/")
 			)
-			(tstamps "3d90d228-83ec-4e16-9ba2-4ba750b2a46d")
+			(tstamps "f2973ff8-1853-4fe9-af95-48c32fb227b5")
 			(units
 				(unit
 					(name "A")
@@ -4653,7 +4653,7 @@
 				(names "/")
 				(tstamps "/")
 			)
-			(tstamps "56a8fa66-f31c-4a81-9273-230265402c1d")
+			(tstamps "92ff4f6e-3e74-4cda-a0ac-c709c9e03143")
 			(units
 				(unit
 					(name "A")
@@ -4713,7 +4713,7 @@
 				(names "/")
 				(tstamps "/")
 			)
-			(tstamps "1c433b0a-1a00-45f4-9bf3-dd352ad3f32e")
+			(tstamps "37aa1045-2593-425e-974f-9d6f8dd51939")
 			(units
 				(unit
 					(name "A")
@@ -4773,7 +4773,7 @@
 				(names "/")
 				(tstamps "/")
 			)
-			(tstamps "840688cb-f5af-44f2-82a6-4d6cabad8184")
+			(tstamps "d578b574-25ec-40fc-914b-d670fd7bd80b")
 			(units
 				(unit
 					(name "A")
@@ -4836,7 +4836,7 @@
 				(names "/")
 				(tstamps "/")
 			)
-			(tstamps "e1ddb04d-a8fe-4d75-bfb3-0eaacd03c309")
+			(tstamps "82012a15-480f-4eb6-a00d-67e206b578a0")
 			(units
 				(unit
 					(name "A")
@@ -4899,7 +4899,7 @@
 				(names "/")
 				(tstamps "/")
 			)
-			(tstamps "b8cfea5f-65be-49d3-8a92-3c9b0479a136")
+			(tstamps "ea9e4259-2d11-4545-b55e-99b1637e74d4")
 			(units
 				(unit
 					(name "A")
@@ -4959,7 +4959,7 @@
 				(names "/")
 				(tstamps "/")
 			)
-			(tstamps "426dc0a0-4ab9-4058-8f30-3b3153e380fb")
+			(tstamps "f856f720-610a-486f-9b7e-fd1890a710da")
 			(units
 				(unit
 					(name "A")
@@ -5019,7 +5019,7 @@
 				(names "/")
 				(tstamps "/")
 			)
-			(tstamps "33ce9087-249f-46ff-942e-c90a564d6d65")
+			(tstamps "daac63bf-bb15-4051-b693-b45da2afaf07")
 			(units
 				(unit
 					(name "A")
@@ -5079,7 +5079,7 @@
 				(names "/")
 				(tstamps "/")
 			)
-			(tstamps "0e0b7865-70af-40d2-92d6-c7827840bbcc")
+			(tstamps "8a9ff53b-bc94-4cd1-a605-f0eee4b2ce7d")
 			(units
 				(unit
 					(name "A")
@@ -5139,7 +5139,7 @@
 				(names "/")
 				(tstamps "/")
 			)
-			(tstamps "5148b5f3-f2bd-4176-9739-9c6d523a3fc9")
+			(tstamps "7c8d687b-09ea-4cca-9196-99a2212131b7")
 			(units
 				(unit
 					(name "A")
@@ -5158,15 +5158,15 @@
 			(ref "RZ3")
 			(value "10kΩ")
 			(footprint "Resistor_SMD:R_0603_1608Metric")
-			(datasheet "https://www.lcsc.com/product-detail/C25804.html")
+			(datasheet "https://www.lcsc.com/product-detail/C98220.html")
 			(description "ZCD collector pull-up")
 			(fields
 				(field
-					(name "LCSC") "C25804")
+					(name "LCSC") "C98220")
 				(field
 					(name "Footprint") "Resistor_SMD:R_0603_1608Metric")
 				(field
-					(name "Datasheet") "https://www.lcsc.com/product-detail/C25804.html")
+					(name "Datasheet") "https://www.lcsc.com/product-detail/C98220.html")
 				(field
 					(name "Description") "ZCD collector pull-up")
 			)
@@ -5177,7 +5177,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "C25804")
+				(value "C98220")
 			)
 			(property
 				(name "Sheetname")
@@ -5199,7 +5199,7 @@
 				(names "/")
 				(tstamps "/")
 			)
-			(tstamps "9ad8f415-9eb8-46c9-b131-a08f5d5e6b88")
+			(tstamps "97c953ce-63ba-4ee7-a5b4-cdc8d307dc17")
 			(units
 				(unit
 					(name "A")
@@ -5251,7 +5251,7 @@
 				(names "/")
 				(tstamps "/")
 			)
-			(tstamps "ccd55a08-c217-452c-8d2d-81b2f2ab840e")
+			(tstamps "6dd01b62-de5c-43aa-aa6a-9a97b5c3bd73")
 			(units
 				(unit
 					(name "A")
@@ -5307,7 +5307,7 @@
 				(names "/")
 				(tstamps "/")
 			)
-			(tstamps "29f245dc-6ca7-4e39-966c-75d0c34a44ab")
+			(tstamps "14ae4220-ab47-41e7-b512-f83ad259d7ef")
 			(units
 				(unit
 					(name "A")
@@ -5369,7 +5369,7 @@
 				(names "/")
 				(tstamps "/")
 			)
-			(tstamps "0901bd88-cab7-45fd-8b09-0fb2913b384d")
+			(tstamps "788470ee-eb43-44f5-ab89-63133d78f708")
 			(units
 				(unit
 					(name "A")
@@ -5429,7 +5429,7 @@
 				(names "/")
 				(tstamps "/")
 			)
-			(tstamps "4bb10ac0-9f65-485d-9707-923f156a5a0d")
+			(tstamps "a4d1ab70-76c8-40b9-ba49-549a92e015ec")
 			(units
 				(unit
 					(name "A")
@@ -5480,7 +5480,7 @@
 				(names "/")
 				(tstamps "/")
 			)
-			(tstamps "c332b65f-32aa-4525-b8aa-23adcc3793b3")
+			(tstamps "820bfa5b-be4a-48c1-a73a-7fe611dee598")
 			(units
 				(unit
 					(name "A")
@@ -5531,7 +5531,7 @@
 				(names "/")
 				(tstamps "/")
 			)
-			(tstamps "bdf4f793-38c6-4687-8c63-2af094880410")
+			(tstamps "5043ec32-9f00-4459-89f9-99fe25c64567")
 			(units
 				(unit
 					(name "A")
@@ -5588,7 +5588,7 @@
 				(names "/")
 				(tstamps "/")
 			)
-			(tstamps "99be7107-8f77-4b0c-9bef-fbc59d38495b")
+			(tstamps "76f92c13-0dd8-4a43-acc9-5e656c101c2a")
 			(units
 				(unit
 					(name "A")
@@ -5765,7 +5765,7 @@
 				(names "/")
 				(tstamps "/")
 			)
-			(tstamps "68f5c39d-83ad-4a9c-87b0-efc44bc49f77")
+			(tstamps "7887e016-113f-4e9f-8a56-20e5c4d8669d")
 			(units
 				(unit
 					(name "A")
@@ -5828,7 +5828,7 @@
 				(names "/")
 				(tstamps "/")
 			)
-			(tstamps "ffb5bbe7-ad5d-46a6-b91f-ecf930c7fbda")
+			(tstamps "7c3f9efc-6517-4fe0-b14f-ea9d12782e9c")
 			(units
 				(unit
 					(name "A")
@@ -5903,7 +5903,7 @@
 				(names "/")
 				(tstamps "/")
 			)
-			(tstamps "5d094faa-826a-4380-b0d2-a45b613f3179")
+			(tstamps "2cd5de4b-61c6-483b-a900-2f32457b45b2")
 			(units
 				(unit
 					(name "A")
@@ -5981,7 +5981,7 @@
 				(names "/")
 				(tstamps "/")
 			)
-			(tstamps "a2e740a1-4353-4673-9728-199be405cc9a")
+			(tstamps "972eb2a9-d54d-4db3-ae6c-8ac300ed74a4")
 			(units
 				(unit
 					(name "A")
@@ -6055,7 +6055,7 @@
 				(names "/")
 				(tstamps "/")
 			)
-			(tstamps "b4a89332-4c2f-425a-9103-33990bc311cc")
+			(tstamps "00b3cc2c-cbdf-4514-99cd-2a634c9140d6")
 			(units
 				(unit
 					(name "A")
@@ -6092,15 +6092,15 @@
 			(ref "U8")
 			(value "LTV-817S")
 			(footprint "ESP32-Relay-B:OPTO-SMD-4_L4.6-W6.5-P2.54-LS10.3-BL")
-			(datasheet "https://www.lcsc.com/product-detail/C125121.html")
+			(datasheet "https://www.lcsc.com/product-detail/C109227.html")
 			(description "Opto CF island -> ESP32 (emitter follower)")
 			(fields
 				(field
-					(name "LCSC") "C125121")
+					(name "LCSC") "C109227")
 				(field
 					(name "Footprint") "ESP32-Relay-B:OPTO-SMD-4_L4.6-W6.5-P2.54-LS10.3-BL")
 				(field
-					(name "Datasheet") "https://www.lcsc.com/product-detail/C125121.html")
+					(name "Datasheet") "https://www.lcsc.com/product-detail/C109227.html")
 				(field
 					(name "Description") "Opto CF island -> ESP32 (emitter follower)")
 			)
@@ -6111,7 +6111,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "C125121")
+				(value "C109227")
 			)
 			(property
 				(name "Sheetname")
@@ -6129,7 +6129,7 @@
 				(names "/")
 				(tstamps "/")
 			)
-			(tstamps "a644b0b4-de81-4acd-b971-d6934d4b4acd")
+			(tstamps "3be53490-2706-4828-9d28-cbd56051da39")
 			(units
 				(unit
 					(name "A")
@@ -6154,15 +6154,15 @@
 			(ref "U9")
 			(value "LTV-817S")
 			(footprint "ESP32-Relay-B:OPTO-SMD-4_L4.6-W6.5-P2.54-LS10.3-BL")
-			(datasheet "https://www.lcsc.com/product-detail/C125121.html")
+			(datasheet "https://www.lcsc.com/product-detail/C109227.html")
 			(description "Opto CF1 island -> ESP32")
 			(fields
 				(field
-					(name "LCSC") "C125121")
+					(name "LCSC") "C109227")
 				(field
 					(name "Footprint") "ESP32-Relay-B:OPTO-SMD-4_L4.6-W6.5-P2.54-LS10.3-BL")
 				(field
-					(name "Datasheet") "https://www.lcsc.com/product-detail/C125121.html")
+					(name "Datasheet") "https://www.lcsc.com/product-detail/C109227.html")
 				(field
 					(name "Description") "Opto CF1 island -> ESP32")
 			)
@@ -6173,7 +6173,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "C125121")
+				(value "C109227")
 			)
 			(property
 				(name "Sheetname")
@@ -6191,7 +6191,7 @@
 				(names "/")
 				(tstamps "/")
 			)
-			(tstamps "0031df72-3a50-427f-a05f-b572421dbdb2")
+			(tstamps "7bd1433a-15c7-4189-a916-4b775cea3455")
 			(units
 				(unit
 					(name "A")
@@ -6216,15 +6216,15 @@
 			(ref "U10")
 			(value "LTV-817S")
 			(footprint "ESP32-Relay-B:OPTO-SMD-4_L4.6-W6.5-P2.54-LS10.3-BL")
-			(datasheet "https://www.lcsc.com/product-detail/C125121.html")
+			(datasheet "https://www.lcsc.com/product-detail/C109227.html")
 			(description "Opto SEL ESP32 -> island, common emitter (inverting)")
 			(fields
 				(field
-					(name "LCSC") "C125121")
+					(name "LCSC") "C109227")
 				(field
 					(name "Footprint") "ESP32-Relay-B:OPTO-SMD-4_L4.6-W6.5-P2.54-LS10.3-BL")
 				(field
-					(name "Datasheet") "https://www.lcsc.com/product-detail/C125121.html")
+					(name "Datasheet") "https://www.lcsc.com/product-detail/C109227.html")
 				(field
 					(name "Description") "Opto SEL ESP32 -> island, common emitter (inverting)")
 			)
@@ -6235,7 +6235,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "C125121")
+				(value "C109227")
 			)
 			(property
 				(name "Sheetname")
@@ -6253,7 +6253,7 @@
 				(names "/")
 				(tstamps "/")
 			)
-			(tstamps "336a21db-a859-4534-84e4-8e16b7b0f994")
+			(tstamps "86cce284-ef64-4d74-9b12-f4e2118cb451")
 			(units
 				(unit
 					(name "A")
@@ -6315,7 +6315,7 @@
 				(names "/")
 				(tstamps "/")
 			)
-			(tstamps "b2831e48-83cb-466c-a266-e647a138837d")
+			(tstamps "4d90dcc5-ed68-40e6-9911-e61f18971924")
 			(units
 				(unit
 					(name "A")
@@ -6378,7 +6378,7 @@
 				(names "/")
 				(tstamps "/")
 			)
-			(tstamps "09b2f0ce-5d4b-4cd1-bb72-4b83f0f18a2c")
+			(tstamps "08e711c6-5cbf-49d9-823a-0228fad707d0")
 			(units
 				(unit
 					(name "A")
@@ -6444,7 +6444,7 @@
 				(names "/")
 				(tstamps "/")
 			)
-			(tstamps "48910571-5b9b-47aa-b66c-f6f3031a0ae2")
+			(tstamps "c91c695c-cfd2-432f-a41f-2256ddf9de7e")
 			(units
 				(unit
 					(name "A")

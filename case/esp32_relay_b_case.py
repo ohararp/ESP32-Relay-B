@@ -25,6 +25,8 @@ It reads board_geometry.json (written by tools/build_pcb.py next to this script)
 Coordinates: X along the board length (AC in at X-), Y across the board (LV / interface edge at Y+), Z up.
 KiCad board coordinates (x right, y DOWN) map with X = x, Y = board_h - y.
 All dimensions are parameters below; re-running the script deletes its previous output.
+With EXPORT_STL on, the script also writes one binary STL per printable part into case/stl/, already in print
+orientation (base floor down, lid top face down, clamp bar flat face down; mm units, no supports needed).
 """
 import json, os, math
 import Rhino
@@ -73,6 +75,9 @@ OLED_HOLE_DX, OLED_HOLE_DY, OLED_HOLE_D = 23.5, 23.8, 2.0
 OLED_WIN_W, OLED_WIN_H, OLED_WIN_DY = 24.0, 13.0, -1.0   # window size, offset of the glass centre from the PCB centre
 OLED_POST_H = 3.0                               # lid underside -> module PCB (glass flush-ish with the lid)
 
+EXPORT_STL = True                               # write case/stl/*.stl (print orientation, mm) after building
+STL_DIR = os.path.join(HERE, "stl")
+STL_ANGLE_DEG = 6.0                             # curved-surface facet angle (6 deg -> smooth cylinders / fillets)
 IMPORT_BOARD = True                             # import out/ESP32-Relay-B.wrl (or .step) and place it in the case
 BOARD_MODELS = [os.path.join(HERE, "..", "out", "ESP32-Relay-B.wrl"), os.path.join(HERE, "..", "out", "ESP32-Relay-B.step")]
 
@@ -264,12 +269,65 @@ for i, (side, jx, jy, cz, x0, x1) in enumerate(cord_entries):
     for k in range(3):
         bar = union([bar, box(px + 2 + k * 5, py - CORD_OD / 2, 0, px + 3 + k * 5, py + CORD_OD / 2, 1.0)])
     add(bar, "CASE::CLAMP", (230, 180, 120))
+    clamp_bar = bar                                      # both bars are identical; one STL, print two
 
 # ----------------------------------------------------------------------------- board placeholder
 board = rounded_box(0, 0, Z_BOARD, BW, BH, Z_TOP, GEO["board"]["corner_r"])
 board = union([board, box(X(EP["antenna"]["x0"]), BH, Z_TOP, X(EP["antenna"]["x1"]), BH + EP["antenna"]["overhang"], Z_TOP + 0.8)])
 bh = [cyl(x, y, Z_BOARD - 1, Z_TOP + 1, 1.6) for (x, y) in HOLES]
 add(cut(board, bh), "CASE::BOARD", (40, 120, 60))
+
+# ----------------------------------------------------------------------------- STL export
+def brep_to_mesh(brep):
+    mp = rg.MeshingParameters()
+    mp.Tolerance = 0.01; mp.MinimumEdgeLength = 0.05; mp.MaximumEdgeLength = 0.0
+    mp.GridAngle = math.radians(STL_ANGLE_DEG); mp.RefineAngle = math.radians(STL_ANGLE_DEG)
+    mp.GridAspectRatio = 0.0; mp.GridMinCount = 0; mp.RefineGrid = True; mp.SimplePlanes = True
+    mp.JaggedSeams = False; mp.ClosedObjectPostProcess = True
+    pieces = rg.Mesh.CreateFromBrep(brep, mp) or []
+    m = rg.Mesh()
+    for piece in pieces:
+        m.Append(piece)
+    m.Vertices.CombineIdentical(True, True)
+    m.Faces.ConvertQuadsToTriangles()
+    m.UnifyNormals()
+    m.Compact()
+    return m
+
+def write_stl(mesh, path, name):
+    import struct
+    mesh.FaceNormals.ComputeFaceNormals()
+    with open(path, "wb") as f:
+        f.write(name.encode("ascii", "ignore")[:80].ljust(80, b"\0"))
+        f.write(struct.pack("<I", mesh.Faces.Count))
+        for i in range(mesh.Faces.Count):
+            fc = mesh.Faces[i]; n = mesh.FaceNormals[i]
+            f.write(struct.pack("<3f", n.X, n.Y, n.Z))
+            for vi in (fc.A, fc.B, fc.C):
+                v = mesh.Vertices[vi]
+                f.write(struct.pack("<3f", v.X, v.Y, v.Z))
+            f.write(b"\0\0")
+
+def export_stl(brep, name, flip=False):
+    """Mesh one part, lay it flat on the bed (flip = turn it upside down about the X axis), move its bounding-box
+    corner to the origin and write case/stl/<name>.stl.  Returns (faces, closed, size)."""
+    m = brep_to_mesh(brep)
+    if flip:
+        m.Transform(rg.Transform.Rotation(math.pi, rg.Vector3d.XAxis, rg.Point3d.Origin))
+    bb = m.GetBoundingBox(True)
+    m.Transform(rg.Transform.Translation(-bb.Min.X, -bb.Min.Y, -bb.Min.Z))
+    bb = m.GetBoundingBox(True)
+    if not os.path.isdir(STL_DIR): os.makedirs(STL_DIR)
+    write_stl(m, os.path.join(STL_DIR, name + ".stl"), "ESP32-Relay-B " + name)
+    size = (bb.Max.X - bb.Min.X, bb.Max.Y - bb.Min.Y, bb.Max.Z - bb.Min.Z)
+    print("  %-28s %6d tri  %s  %.1f x %.1f x %.1f mm" % (name + ".stl", m.Faces.Count, "closed" if m.IsClosed else "OPEN!", size[0], size[1], size[2]))
+    return m.Faces.Count, m.IsClosed, size
+
+if EXPORT_STL:
+    print("STL export -> " + STL_DIR)
+    export_stl(base, "esp32_relay_b_base")                   # floor already on Z = 0
+    export_stl(lid, "esp32_relay_b_lid", flip=True)          # outer face down, lip + OLED posts up
+    export_stl(clamp_bar, "esp32_relay_b_clamp_bar_x2", flip=True)  # flat back down, cord groove + ribs up
 
 # ----------------------------------------------------------------------------- real board model
 # KiCad exports (--user-origin 0x0mm) have x = board x, y = -board y; the STEP has the board TOP face at z = 0, the VRML
@@ -294,4 +352,4 @@ if IMPORT_BOARD:
 sc.doc.Views.Redraw()
 print("ESP32-Relay-B case: outer %.1f x %.1f x %.1f mm (+%.0f mm per strain-relief boss), board at Z=%.1f, lid underside Z=%.1f" %
       (OX1 - OX0, OY1 - OY0, Z_CASE_TOP + WALL, CLAMP_LEN, Z_BOARD, Z_CASE_TOP))
-print("Export: select the CASE::BASE / CASE::LID / CASE::CLAMP layers and use _Export (STL) per part. Print PETG/ABS.")
+print("Print: case/stl/*.stl as written (base floor down, lid and clamp bar upside down), 2 clamp bars, PETG or ABS, no supports.")
