@@ -45,7 +45,7 @@ POS = {
  "C1": (37.3, 6.3, 90), "C2": (37.3, 10.3, 90), "R3": (37.3, 14.3, 90), "C4": (37.3, 18.3, 90),
  "U1": (49.0, 8.0, 0),                                                 # WROOM, antenna overhangs the top edge by 4.8 mm
  "J1": (66.0, 4.2, 180),                                               # USB-C, opening at the top edge (1 mm overhang)
- "U3": (66.0, 11.0, 0), "R1": (71.6, 5.0, 90), "R2": (71.6, 9.5, 90),
+ "U3": (66.0, 11.0, 0), "R1": (71.6, 5.0, 270), "R2": (71.6, 9.5, 270),             # CC pull-downs: pin 1 (CC) toward the connector
  "BA1": (76.5, 2.4, 0), "BB1": (86.0, 2.4, 0), "BC1": (95.5, 2.4, 0),  # side-actuated buttons, tips 1 mm past the edge
  "SLED1": (100.4, 3.0, 90), "R8": (100.4, 7.0, 90), "NP1": (100.4, 11.0, 0), "C19": (100.4, 15.0, 90), "R9": (100.4, 19.0, 90),
  "Card1": (110.0, 9.82, 180),                                          # microSD, card opening flush with the top edge
@@ -322,6 +322,15 @@ track("/ZC_AC1", F, 0.3, [P("RZ1", 2), P("ZC1", 1)]); track("/ZC_AC2", F, 0.3, [
 
 # ----------------------------------------------------------------------------- LV copper: PSU DC bay, relay coil feed (rest: autorouter)
 # (PSU DC pins and relay coil pads are reached directly by the router: the bay is carved out of its keepout)
+# J7 (OLED port, through-hole, hand-soldered): the autorouter hugged the neighbouring pads (0.3 mm), so the I2C tracks around
+# the connector are hand-routed: straight out of the pads, >= 0.8 mm from every other pad, joining the autorouted continuation
+# at the points below (autoroute.py drops the old segments inside FR_RIPUP_BOX; for a full re-route these are just fixed wires).
+j7_scl, j7_sda = P("J7", "3"), P("J7", "4")
+SDA_JOIN, SCL_JOIN_L, SCL_JOIN_R = (30.2424, 8.1224), (23.4865, 5.3033), (32.7682, 1.8930)
+yd = j7_sda[1] + 1.9                                                              # 0.8 mm below the pad row
+track("/SDA", F, 0.2, [j7_sda, (j7_sda[0], yd), (j7_sda[0] - (SDA_JOIN[1] - yd), SDA_JOIN[1]), SDA_JOIN], mitred=False)
+track("/SCL", F, 0.2, [j7_scl, (j7_scl[0], yd), (SCL_JOIN_L[0], yd), SCL_JOIN_L], mitred=False)   # square corner: a 45 deg leg would graze pad 1
+track("/SCL", F, 0.2, [j7_scl, (j7_scl[0], SCL_JOIN_R[1] + (SCL_JOIN_R[0] - j7_scl[0])), SCL_JOIN_R], mitred=False)
 # USB-C connector -> ESD diode (U3) -> module, all hand-routed. Connector pad order along x: B7 A6 A7 B6 (0.5 mm pitch):
 # the D+ pads are joined ABOVE the pad row (under the connector body), the D- pads below it, so nothing crosses.
 a4, a9 = P("J1", "A4"), P("J1", "A9"); a6, b6, a7, b7 = P("J1", "A6"), P("J1", "B6"), P("J1", "A7"), P("J1", "B7")
@@ -340,6 +349,24 @@ track("/USB_DN_C", B, 0.25, [(b7[0], 8.8), (u3[1][0], 8.8), (u3[1][0], 9.2)]); v
 dn, dp = P("U1", 13), P("U1", 14)
 track("/USB_DN", F, 0.25, [dn, (38.3, dn[1]), (38.3, 22.25), (65.5, 22.25), (69.1, 18.65), (69.1, u3[6][1]), u3[6]])
 track("/USB_DP", F, 0.25, [dp, (38.9, dp[1]), (38.9, 21.8), (65.0, 21.8), (u3[4][0], 19.65), u3[4]])
+# USB-C shield pegs (through-hole, soldered from the back): the router ran CC2 past the lower-right peg at 0.29 mm and
+# BTN_B past the lower-left one at 0.49 mm. CC1 / CC2 and the BTN_A / BTN_B segments around the connector are hand-routed
+# instead, >= 0.8 mm from every peg: the CC tracks leave the pad row under the connector body, pass between the upper and lower
+# pegs on the gap centre line (y = 3.87) and reach the pull-downs R1 / R2, whose CC pads face the connector. The button
+# tracks keep their old corridor (B.Cu under the connector, F.Cu right of R1) but shifted off the pegs. Re-applied with
+# FR_RIPUP="/CC1,/CC2,/BTN_A,/BTN_B" FR_RIPUP_BOX="59.9,2.5,74.5,10.8" (drops the router copper of those nets in the box).
+a5, b5, r1_cc, r2_cc = P("J1", "A5"), P("J1", "B5"), P("R1", "1"), P("R2", "1")
+GAP_Y = 3.87                                                                      # centre line between the upper and lower pegs
+track("/CC2", F, 0.2, [b5, (b5[0], 4.075), (b5[0] + 0.475, 3.6), (66.5, 3.6)], mitred=False); via("/CC2", 66.5, 3.6, 0.6, 0.3)
+track("/CC2", B, 0.2, [(66.5, 3.6), (66.77, GAP_Y), (72.7, GAP_Y), (72.7, r2_cc[1])], mitred=False); via("/CC2", 72.7, r2_cc[1], 0.6, 0.3)
+track("/CC2", F, 0.2, [(72.7, r2_cc[1]), r2_cc], mitred=False)
+track("/CC1", F, 0.2, [a5, (a5[0], 4.45), (a5[0] + 0.58, GAP_Y), (r1_cc[0], GAP_Y), r1_cc], mitred=False)
+# BTN_B: B.Cu from the module along y = 4.12 (0.8 mm above the lower-left peg), then the same 45 deg run as before to the right
+BB_Y, BB_C = 4.12, 61.8175                                                        # diagonal x - y = BB_C: 0.8 mm to the peg, 0.3 mm to the BTN_A via
+track("/BTN_B", B, 0.2, [(60.191, 9.09), (60.191, BB_Y), (BB_C + BB_Y, BB_Y), (BB_C + 10.209, 10.209), (74.31, 10.209)], mitred=False); via("/BTN_B", 60.191, 9.09, 0.6, 0.3)
+# BTN_A: from the button pad down the right of R1 / R2, then between the R1 ground via and the CC2 track to its B.Cu via
+track("/BTN_A", F, 0.2, [P("BA1", "1"), (74.15, 7.85), (71.0, 7.85), (69.939, 8.911), (69.736, 8.911)], mitred=False); via("/BTN_A", 69.736, 8.911, 0.6, 0.3)
+track("/BTN_A", B, 0.2, [(69.736, 8.911), (69.736, 10.546)], mitred=False)
 
 # ----------------------------------------------------------------------------- NPTH keepouts + zones
 for fp_ in fps.values():
@@ -388,20 +415,31 @@ zone("/N_OUT", F, ISLAND_PTS, "ISLAND_GND", priority=1)   # island + dropper
 
 # every GND / +3V3 SMD pad on the LV side gets a via into its plane (or a short link to a same-net pad of the same part
 # that already has one), so the router never touches the power nets
-_occ = []                                   # (x0, y0, x1, y1, owner) copper boxes
+_occ = []                                   # (x0, y0, x1, y1, owner, net[, segment]) copper boxes; track segments also carry their exact geometry
 def _pkey(fp_, pad):
     return (fp_.GetReference(), pad.GetNumber(), round(pad.GetPosition().x / 1e6, 2), round(pad.GetPosition().y / 1e6, 2))
 for fp_ in fps.values():
     for pad in fp_.Pads():
         bb = pad.GetBoundingBox(); _occ.append((bb.GetLeft() / 1e6, bb.GetTop() / 1e6, bb.GetRight() / 1e6, bb.GetBottom() / 1e6, _pkey(fp_, pad), pad.GetNetname()))
 for t_ in board.GetTracks():
-    bb = t_.GetBoundingBox(); _occ.append((bb.GetLeft() / 1e6, bb.GetTop() / 1e6, bb.GetRight() / 1e6, bb.GetBottom() / 1e6, None, t_.GetNetname()))
+    bb = t_.GetBoundingBox()
+    seg = None if isinstance(t_, pcbnew.PCB_VIA) else (t_.GetStart().x / 1e6, t_.GetStart().y / 1e6, t_.GetEnd().x / 1e6, t_.GetEnd().y / 1e6, t_.GetWidth() / 2e6)
+    _occ.append((bb.GetLeft() / 1e6, bb.GetTop() / 1e6, bb.GetRight() / 1e6, bb.GetBottom() / 1e6, None, t_.GetNetname(), seg))
 _curnet = [None]
+def _segdist(ax, ay, bx, by, x, y):
+    dx, dy = bx - ax, by - ay; l2 = dx * dx + dy * dy
+    k = 0.0 if l2 == 0 else max(0.0, min(1.0, ((x - ax) * dx + (y - ay) * dy) / l2))
+    return math.hypot(x - ax - k * dx, y - ay - k * dy)
 def _free(x, y, r=0.3, m=0.25, skip=()):
-    for (x0, y0, x1, y1, own, onet) in _occ:
+    for e_ in _occ:
+        x0, y0, x1, y1, own, onet = e_[:6]
         if own in skip or (onet == _curnet[0] and own is not None):      # same-net pads are not obstacles
             continue
         if x0 - m < x + r and x1 + m > x - r and y0 - m < y + r and y1 + m > y - r:
+            if len(e_) > 6 and e_[6] is not None:                           # track: exact distance (a long 45 deg segment's box would block its whole square)
+                ax, ay, bx, by, hw = e_[6]
+                if _segdist(ax, ay, bx, by, x, y) >= r + m + hw:
+                    continue
             return False
     return True
 def _path_free(a, b_, skip=()):

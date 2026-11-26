@@ -1,5 +1,6 @@
 # KiCad working files
 *.lck
+*.rhl
 *-backups/
 _autosave-*
 fp-info-cache

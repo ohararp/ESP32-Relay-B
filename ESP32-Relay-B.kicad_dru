@@ -16,6 +16,15 @@
 (rule MAINS_min_track
 	(condition "A.Type == 'Track' && (A.NetName == '/L_IN' || A.NetName == '/L_SW' || A.NetName == '/E')")
 	(constraint track_width (min 1.0mm)))
+# Hand-soldered through-hole pads next to signal tracks (solder bridges): J7 (OLED port) pins and the four USB-C shield pegs
+# of J1 keep tracks and vias of other nets >= 0.4 mm away; board-wide the DRC hole clearance is 0.35 mm (JLC recommendation).
+# J8 (DNP) stays at the class clearance.
+(rule J7_pad_to_track
+	(condition "A.memberOfFootprint('J7') && (B.Type == 'Track' || B.Type == 'Via') && A.NetName != B.NetName")
+	(constraint clearance (min 0.4mm)))
+(rule J1_peg_to_track
+	(condition "A.memberOfFootprint('J1') && A.Pad_Type == 'Through-hole' && (B.Type == 'Track' || B.Type == 'Via') && A.NetName != B.NetName")
+	(constraint clearance (min 0.4mm)))
 # the 5 x 470k divider: ~34 V between neighbours, so a relaxed clearance within the chain (still 6.4 mm to LV, 1.5 mm to the island)
 (rule DIV_to_ISLAND
 	(condition "A.NetClass == 'DIV' && B.NetClass == 'ISLAND'")

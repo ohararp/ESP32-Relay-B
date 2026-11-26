@@ -128,7 +128,15 @@ Regenerate order: `gen_sch.py` → `build_pcb.py` → `autoroute.py` → `make_o
 * Schematic ERC: 0 errors (warnings are pin-type notes from the LCSC symbols).
 * PCB: hand-routed mains planes, island, dropper and power stitching; Freerouting routes the ~80 LV signal nets.
   See `out/drc.json` for the current state (the build prints the unconnected count). The `.kicad_dru` rules keep LV
-  copper above the slot and mains copper below it.
+  copper above the slot and mains copper below it. Fab margins: 0.2 mm track/space, hole-to-copper 0.35 mm (JLCPCB's
+  recommended PTH-to-track), and tracks and vias of other nets stay ≥ 0.4 mm (DRC rule; ≥ 0.8 mm as routed) from the
+  hand-soldered through-hole pads of J7 (OLED port) and the four USB-C shield pegs of J1. The copper next to them is
+  hand-routed in `build_pcb.py` instead of autorouted (the router hugged the J7 pads at 0.3 mm and a J1 peg at 0.29 mm):
+  the I2C tracks around J7, and CC1 / CC2 plus the BTN_A / BTN_B segments around J1 (the CC pull-downs R1 / R2 face the
+  connector with their CC pads so the tracks run straight between the pegs). They are re-applied with
+  `FR_REUSE=1 FR_RIPUP="<nets>" FR_RIPUP_BOX="x0,y0,x1,y1"` (J7: `"/SDA,/SCL"`, box `23.4,1.5,33.6,8.2`; J1:
+  `"/CC1,/CC2,/BTN_A,/BTN_B"`, box `59.9,2.5,74.5,10.8`), which drops the router's copper of those nets inside the box and
+  keeps every other route. `FR_RIPUP` without a box re-routes the listed nets from scratch with everything else fixed.
 
 ## Safety notes (unchanged from rev A)
 

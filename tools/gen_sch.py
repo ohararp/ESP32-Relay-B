@@ -589,7 +589,7 @@ ds = pro["board"]["design_settings"]
 ds["drc_exclusions"] = []
 ds["rules"].update({"min_clearance": 0.15, "min_track_width": 0.15, "min_copper_edge_clearance": 0.3,
                     "min_via_diameter": 0.45, "min_via_annular_width": 0.13, "min_through_hole_diameter": 0.3,
-                    "min_hole_clearance": 0.15, "min_hole_to_hole": 0.5, "min_through_hole_diameter": 0.2, "solder_mask_min_width": 0.1})
+                    "min_hole_clearance": 0.35, "min_hole_to_hole": 0.5, "min_through_hole_diameter": 0.2, "solder_mask_min_width": 0.1})
 ds["rule_severities"].update({"lib_footprint_mismatch": "ignore", "annular_width": "warning", "courtyards_overlap": "error",
                               "missing_courtyard": "ignore", "footprint_symbol_field_mismatch": "ignore", "silk_over_copper": "ignore",
                               "silk_edge_clearance": "ignore", "silk_overlap": "warning"})
@@ -640,6 +640,15 @@ open(f"{PROJ}/{NAME}.kicad_dru", "w").write('''(version 1)
 (rule MAINS_min_track
 	(condition "A.Type == 'Track' && (A.NetName == '/L_IN' || A.NetName == '/L_SW' || A.NetName == '/E')")
 	(constraint track_width (min 1.0mm)))
+# Hand-soldered through-hole pads next to signal tracks (solder bridges): J7 (OLED port) pins and the four USB-C shield pegs
+# of J1 keep tracks and vias of other nets >= 0.4 mm away; board-wide the DRC hole clearance is 0.35 mm (JLC recommendation).
+# J8 (DNP) stays at the class clearance.
+(rule J7_pad_to_track
+	(condition "A.memberOfFootprint('J7') && (B.Type == 'Track' || B.Type == 'Via') && A.NetName != B.NetName")
+	(constraint clearance (min 0.4mm)))
+(rule J1_peg_to_track
+	(condition "A.memberOfFootprint('J1') && A.Pad_Type == 'Through-hole' && (B.Type == 'Track' || B.Type == 'Via') && A.NetName != B.NetName")
+	(constraint clearance (min 0.4mm)))
 # the 5 x 470k divider: ~34 V between neighbours, so a relaxed clearance within the chain (still 6.4 mm to LV, 1.5 mm to the island)
 (rule DIV_to_ISLAND
 	(condition "A.NetClass == 'DIV' && B.NetClass == 'ISLAND'")

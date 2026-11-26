@@ -395,14 +395,55 @@ if "--post" in sys.argv:
 if "--one" in sys.argv:                       # one routing attempt -> <out path>, prints the unconnected count
     out_path = sys.argv[sys.argv.index("--one") + 1]
     import shutil; shutil.copy(SRC, f"{WORK}/src_base.kicad_pcb")      # what this attempt starts from (the final step rebuilds on a fresh SRC)
-    final = pcbnew.LoadBoard(SRC)
-    b_lv, new_lv = run_pass("lv", lv_ok, LV_KEEP, set(), set())
-    print("LV pass: new tracks/vias", len(new_lv), "->", transplant(final, new_lv))
+    base = os.environ.get("FR_BASE") or SRC          # FR_RIPUP: a previous attempt minus the ripped-up nets, everything else fixed
+    final = pcbnew.LoadBoard(base)
+    b_lv, new_lv = run_pass("lv", lv_ok, LV_KEEP, set(), set(), src_path=base)
+    print("LV pass: new tracks/vias", len(new_lv), "->", transplant(final, new_lv), flush=True)
     pcbnew.ZONE_FILLER(final).Fill(final.Zones()); pcbnew.SaveBoard(out_path, final, True)
-    print("UNCONNECTED", drc_unconnected(out_path)); sys.exit(0)
+    print("UNCONNECTED", drc_unconnected(out_path), flush=True); sys.exit(0)     # flush: the binding may crash at interpreter exit
 
 # ----------------------------------------------------------------------------- orchestrator
 best = None
+ripup = [n for n in os.environ.get("FR_RIPUP", "").split(",") if n]
+if ripup and os.environ.get("FR_REUSE"):
+    # partial re-route: take the routed board, drop the router's tracks/vias of the listed nets (only those inside FR_RIPUP_BOX
+    # when given; hand-routed copper from the fresh SRC stays), lock everything else and let Freerouting redo just those nets
+    box = [float(v) for v in os.environ["FR_RIPUP_BOX"].split(",")] if os.environ.get("FR_RIPUP_BOX") else None   # x0,y0,x1,y1 (mm)
+    routed = f"{WORK}/best_tidy.kicad_pcb"                   # the post-processed routing the committed board was built from
+    if not os.path.exists(routed): routed = BOARD            # (build_pcb.py has just overwritten BOARD with the unrouted build, so
+    src_t = pcbnew.LoadBoard(routed)                         #  BOARD only works when autoroute runs before a rebuild)
+    _hk = lambda t: ("V", t.GetPosition().x, t.GetPosition().y) if isinstance(t, pcbnew.PCB_VIA) else _key(t)
+    hand = set(_hk(t) for t in pcbnew.LoadBoard(SRC).GetTracks())
+    old_src = f"{WORK}/src_base.kicad_pcb"                   # the SRC of the previous run: hand copper it had that the fresh build no longer
+    old_hand = set(_hk(t) for t in pcbnew.LoadBoard(old_src).GetTracks()) if os.path.exists(old_src) else set()   # has (moved parts) is stale
+    # start from a fresh build (new hand copper), then copy over every router item of the other nets from the best attempt
+    base_b = pcbnew.LoadBoard(SRC); kept = dropped = stale = 0
+    for t in src_t.GetTracks():
+        k = _hk(t)
+        if k in hand:
+            continue
+        if t.GetNetname() in LV_EXCLUDE or k in old_hand:    # never routed by Freerouting (plane stitching, mains): SRC is authoritative
+            stale += 1; continue
+        if t.GetNetname() in ripup and (box is None or all(box[0] <= q.x / 1e6 <= box[2] and box[1] <= q.y / 1e6 <= box[3]
+                                                            for q in ([t.GetPosition()] if isinstance(t, pcbnew.PCB_VIA) else [t.GetStart(), t.GetEnd()]))):
+            dropped += 1; continue
+        net = base_b.FindNet(t.GetNetname())
+        if net is None:
+            continue
+        if isinstance(t, pcbnew.PCB_VIA):
+            v = pcbnew.PCB_VIA(base_b); v.SetPosition(t.GetPosition()); v.SetWidth(t.GetWidth()); v.SetDrill(t.GetDrillValue())
+            v.SetLayerPair(pcbnew.F_Cu, pcbnew.B_Cu); v.SetNet(net); base_b.Add(v)
+        else:
+            s_ = pcbnew.PCB_TRACK(base_b); s_.SetStart(t.GetStart()); s_.SetEnd(t.GetEnd()); s_.SetWidth(t.GetWidth()); s_.SetLayer(t.GetLayer()); s_.SetNet(net); base_b.Add(s_)
+        kept += 1
+    ripup_base = f"{WORK}/ripup_base.kicad_pcb"; pcbnew.SaveBoard(ripup_base, base_b, True)
+    print(f"ripup {ripup}: dropped {dropped} router items, {stale} stale hand items, kept {kept} from the routed board -> {os.path.basename(ripup_base)}", flush=True)
+    for a in range(1, 4):                                    # the old attempts are stale now
+        if os.path.exists(f"{WORK}/attempt{a}.kicad_pcb"): os.remove(f"{WORK}/attempt{a}.kicad_pcb")
+    if box:        # box mode: the dropped segments are replaced by hand-routed copper in SRC, nothing to route -> straight to post-processing
+        shutil.copy(ripup_base, f"{WORK}/attempt1.kicad_pcb"); shutil.copy(SRC, f"{WORK}/src_base.kicad_pcb")
+    else:
+        os.environ["FR_BASE"] = ripup_base; os.environ.pop("FR_REUSE", None)
 for attempt in range(1, 4):
     tmp = f"{WORK}/attempt{attempt}.kicad_pcb"
     if os.environ.get("FR_REUSE") and os.path.exists(tmp):          # re-use earlier attempts (post-processing only)
@@ -412,7 +453,7 @@ for attempt in range(1, 4):
         lines = [ln for ln in (r.stdout + r.stderr).splitlines() if ln.startswith(("LV pass", "UNCONNECTED", "Traceback", "   WARNING lv", "   note"))]
         print(f"attempt {attempt}:", " | ".join(lines)[:300], flush=True)
         m = [ln for ln in lines if ln.startswith("UNCONNECTED")]
-        n = int(m[0].split()[1]) if m else 999
+        n = int(m[0].split()[1]) if m else (drc_unconnected(tmp) if os.path.exists(tmp) else 999)   # child may die at exit
     if best is None or n < best[0]:
         best = (n, tmp)
     if n == 0:
