@@ -159,6 +159,14 @@ Regenerate order: `gen_sch.py` → `build_pcb.py` → `autoroute.py` → `make_o
 
 ## Bill of materials (new / changed parts; the rest carries the rev A LCSC numbers)
 
+Order lists for 5 hand-assembled boards (prices checked on 2026-11-26): `bom/LCSC-order-5boards.csv` (43 lines, ≈ $119,
+upload as-is to LCSC's BOM tool: first two columns are LCSC part number and quantity) and `bom/DigiKey-order-5boards.csv`
+(2 lines). Rule: LCSC is the default; a line moves to DigiKey when LCSC has no stock or its minimum order would leave more
+than about $1 of unused parts. The 0603 passives stay at LCSC in 100-piece packs because the whole pack costs less than
+DigiKey cut tape for the quantity needed. Quantities include spares (10 %, at least 1; 15 %, at least 2 for 0603 parts;
+none for the module, PSU and relay) rounded up to LCSC's pack multiple. DNP parts (snubber, JP1, RTC, coin cell, J8)
+are not on the lists. CD1 is now SRD MP2474K27D3X8LC (LCSC C135702); the Dongtong MKP62 it replaces is no longer listed.
+
 | Ref | Part | Source |
 |---|---|---|
 | U1 | ESP32-S3-WROOM-1-N16R8 | LCSC C2913202 |

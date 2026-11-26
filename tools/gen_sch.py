@@ -294,7 +294,7 @@ PARTS = [
  R("R21", "470R", {"1": "CF1_HV", "2": "CF1_LED"}, "C23179", ""),
  R("R24", "4.7kΩ", {"1": "SEL_HV", "2": "HV_3V3"}, "C23162", "SEL pull-up (BL0937 internal pull-down)"),
  R("RD1", "470R 1W", {"1": "L_FUSED", "2": "DRP1"}, "C24919", "Dropper inrush limiter 2512 1 W", fp=R2512),
- P("CD1", "Device:C", "470nF X2 275VAC", "Capacitor_THT:C_Rect_L18.0mm_W9.0mm_P15.00mm_FKS3_FKP3", {"1": "DRP1", "2": "DRP2"}, "C22371566",
+ P("CD1", "Device:C", "470nF X2 275VAC", "Capacitor_THT:C_Rect_L18.0mm_W9.0mm_P15.00mm_FKS3_FKP3", {"1": "DRP1", "2": "DRP2"}, "C135702",
    "Dropper cap X2 0.47 uF (~21 mA rms at 120 V). DigiKey alt Kemet R46KN347000M1M"),
  R("RD2", "1MΩ", {"1": "DRP1", "2": "DRP2"}, "C17927", "Bleeder across the X2 cap", fp=R1206),
  P("D3", "Diode:1N4007", "1N4007 (M7)", "Diode_SMD:D_SMA", {"K": "HV_5V", "A": "DRP2"}, "C727081", "Dropper rectifier"),

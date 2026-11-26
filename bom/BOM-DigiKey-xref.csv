@@ -7,7 +7,7 @@ C2,1,C85713,10uF 0603 10V,same part,Samsung CL10A106MP8NNNC,,
 C14,1,C3342,220uF 16V SMD electrolytic 6.3x7.7,equivalent,Panasonic EEE-FK1C221P,,check 6.3 mm can footprint
 C18,1,C5673,1uF 0603 25V,same part,Samsung CL10A105KA8NNNC,,
 Card1,1,C393941,TF-PUSH microSD push-push,LCSC ONLY,Hirose DM3AT-SF-PEJM5 (push-push) has a different footprint,,keep LCSC or change the footprint
-CD1,1,C22371566,MKP62 0.47uF 275V X2 P15,equivalent,Kemet R46KN347000M1M or TDK B32922C3474M,,15 mm pitch; check body width vs footprint
+CD1,1,C135702,SRD MP2474K27D3X8LC 0.47uF 275V X2 P15 (was C22371566 Dongtong MKP62; listing gone from LCSC),equivalent,Kemet R46KN347000M1M or TDK B32922C3474M,,15 mm pitch; check body width vs footprint
 CD2,1,C37308,100uF 16V SMD electrolytic 6.3x5.4,equivalent,Panasonic EEE-FK1C101P,,check can size
 D1,1,C2480,SS14,same part,SS14 (onsemi / SMC / Vishay),,SMA
 "D2,PWRLED1,SLED1",3,C22371298,0603 green LED,equivalent,Lite-On LTST-C190GKT,,
