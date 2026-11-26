@@ -18,3 +18,6 @@ case/esp32_relay_b_case.3dm
 tools/freerouting/*.jar
 tools/freerouting/*.tar.gz
 tools/freerouting/cli/
+
+# macOS / Google Drive folder icons
+Icon?

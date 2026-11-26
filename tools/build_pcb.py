@@ -45,9 +45,9 @@ POS = {
  "C1": (37.3, 6.3, 90), "C2": (37.3, 10.3, 90), "R3": (37.3, 14.3, 90), "C4": (37.3, 18.3, 90),
  "U1": (49.0, 8.0, 0),                                                 # WROOM, antenna overhangs the top edge by 4.8 mm
  "J1": (66.0, 4.2, 180),                                               # USB-C, opening at the top edge (1 mm overhang)
- "U3": (66.0, 11.0, 0), "R1": (71.6, 5.0, 270), "R2": (71.6, 9.5, 270),             # CC pull-downs: pin 1 (CC) toward the connector
+ "U3": (66.0, 11.0, 0), "R1": (75.8, 6.3, 180), "R2": (78.9, 6.3, 0),               # CC pull-downs side by side under button A: GND | CC1 CC2 | GND
  "BA1": (76.5, 2.4, 0), "BB1": (86.0, 2.4, 0), "BC1": (95.5, 2.4, 0),  # side-actuated buttons, tips 1 mm past the edge
- "SLED1": (100.4, 3.0, 90), "R8": (100.4, 7.0, 90), "NP1": (100.4, 11.0, 0), "C19": (100.4, 15.0, 90), "R9": (100.4, 19.0, 90),
+ "SLED1": (100.4, 3.0, 270), "R8": (100.4, 7.0, 90), "NP1": (100.4, 11.0, 0), "C19": (100.4, 15.0, 90), "R9": (100.4, 19.0, 90),   # LED anode faces R8
  "Card1": (110.0, 9.82, 180),                                          # microSD, card opening flush with the top edge
  "U4": (109.0, 22.5, 0), "C5": (114.0, 22.5, 90), "R5": (116.5, 22.5, 90),
  "R10": (108.0, 26.8, 90), "C8": (110.5, 26.8, 90),
@@ -72,6 +72,7 @@ POS = {
  "RV1": (20.5, 52.0, 270),     # MOV: pad1 (19.5,54) L_FUSED, pad2 (17.3,61.5) N_IN
  "PS1": (31.0, 44.0, 0),       # IRM-10-5: AC/N (31,44) AC/L (31,54.75) | +Vo (69.5,46.75) -Vo (69.5,54.75)
  "RS1": (89.0, 45.0, 0), "RS2": (96.5, 49.5, 0), "CS1": (104.0, 51.5, 90),   # snubber, B.Cu under the relay (DNP), strung along the L_IN | L_SW split so it does not choke the live column
+ "JP1": (82.6, 50.0, 0),       # snubber enable link (1206 0R / solder bridge, DNP), B.Cu, in the L_IN feed of the snubber
  "CD1": (86.5, 59.0, 0),       # X2 cap: pad1 (86.5,59) DRP1, pad2 (101.5,59) DRP2
  "RD1": (88.5, 66.0, 0), "RD2": (94.8, 66.0, 0), "D3": (102.7, 68.5, 90), "D4": (99.0, 67.5, 270),   # anodes of D4/ZD1 face the open pour; D3 next to U12
  "ZD1": (89.5, 71.5, 180), "CD2": (119.5, 74.2, 0), "CD3": (106.5, 70.5, 0), "U12": (109.0, 67.0, 0),
@@ -99,7 +100,7 @@ def net(name):
         n = pcbnew.NETINFO_ITEM(board, name); board.Add(n); netinfo[name] = n
     return netinfo[name]
 pin_net = {(ref, pin): nname for nname, nodes in nets.items() for ref, pin in nodes}
-BOTTOM = {"RS1", "RS2", "CS1"}
+BOTTOM = {"RS1", "RS2", "CS1", "JP1"}
 
 fps = {}
 for ref, c in comps.items():
@@ -249,7 +250,8 @@ mains_zone("/L_SW", B, [(LSPLIT + 1.5, MY0), (MX1, MY0), (MX1, 54.2), (130.0, 54
 mains_zone("/N_OUT", B, [(123.0, 51.5), (128.5, 51.5), (128.5, 55.7), (MX1, 55.7), (MX1, MY1), (123.0, MY1)], "N_OUT_B")
 # L_IN: J3.1, F1.1 and the relay contact are THT -> plane; fuse feed stays as a short F.Cu link too; snubber tap on B.Cu
 track("/L_IN", F, 1.5, [j3l, (12.5, j3l[1]), (12.5, f1[1]), f1])
-track("/L_IN", B, 1.0, [k2, (k2[0], P("RS1", 1)[1]), P("RS1", 1)])
+track("/L_IN", B, 1.0, [k2, (k2[0], P("JP1", 1)[1]), P("JP1", 1)])
+track("/SNUB0", B, 1.0, [P("JP1", 2), (P("RS1", 1)[0], P("JP1", 2)[1]), P("RS1", 1)])   # JP1 (enable link) -> RS1
 # L_FUSED: fuse -> MOV -> PSU AC/L -> F.Cu run along the bottom -> dropper RD1, divider R13, ZCD RZ1
 track("/L_FUSED", F, 1.5, [f2, mv1])
 track("/L_FUSED", F, 1.5, [mv1, (29.0, mv1[1]), psl])
@@ -351,21 +353,28 @@ track("/USB_DN", F, 0.25, [dn, (38.3, dn[1]), (38.3, 22.25), (65.5, 22.25), (69.
 track("/USB_DP", F, 0.25, [dp, (38.9, dp[1]), (38.9, 21.8), (65.0, 21.8), (u3[4][0], 19.65), u3[4]])
 # USB-C shield pegs (through-hole, soldered from the back): the router ran CC2 past the lower-right peg at 0.29 mm and
 # BTN_B past the lower-left one at 0.49 mm. CC1 / CC2 and the BTN_A / BTN_B segments around the connector are hand-routed
-# instead, >= 0.8 mm from every peg: the CC tracks leave the pad row under the connector body, pass between the upper and lower
-# pegs on the gap centre line (y = 3.87) and reach the pull-downs R1 / R2, whose CC pads face the connector. The button
-# tracks keep their old corridor (B.Cu under the connector, F.Cu right of R1) but shifted off the pegs. Re-applied with
+# instead, >= 0.8 mm from every peg: the CC tracks leave the pad row under the connector body, pass between the upper and
+# lower pegs on the gap centre line (y = 3.87) and run on B.Cu to the pull-downs R1 / R2, which sit side by side in the
+# free strip under button A (the user wanted them away from the connector). Re-applied with
 # FR_RIPUP="/CC1,/CC2,/BTN_A,/BTN_B" FR_RIPUP_BOX="59.9,2.5,74.5,10.8" (drops the router copper of those nets in the box).
 a5, b5, r1_cc, r2_cc = P("J1", "A5"), P("J1", "B5"), P("R1", "1"), P("R2", "1")
 GAP_Y = 3.87                                                                      # centre line between the upper and lower pegs
+# CC2: up out of B5, via, B.Cu through the gap at y = 4.0 (0.45 mm below button A's mounting holes) to under button A, via, into R2
 track("/CC2", F, 0.2, [b5, (b5[0], 4.075), (b5[0] + 0.475, 3.6), (66.5, 3.6)], mitred=False); via("/CC2", 66.5, 3.6, 0.6, 0.3)
-track("/CC2", B, 0.2, [(66.5, 3.6), (66.77, GAP_Y), (72.7, GAP_Y), (72.7, r2_cc[1])], mitred=False); via("/CC2", 72.7, r2_cc[1], 0.6, 0.3)
-track("/CC2", F, 0.2, [(72.7, r2_cc[1]), r2_cc], mitred=False)
-track("/CC1", F, 0.2, [a5, (a5[0], 4.45), (a5[0] + 0.58, GAP_Y), (r1_cc[0], GAP_Y), r1_cc], mitred=False)
+track("/CC2", B, 0.2, [(66.5, 3.6), (66.9, 4.0), (r2_cc[0], 4.0), (r2_cc[0], 5.2)], mitred=False); via("/CC2", r2_cc[0], 5.2, 0.6, 0.3)
+track("/CC2", F, 0.2, [(r2_cc[0], 5.2), r2_cc], mitred=False)
+# CC1: up out of A5 and through the gap on F.Cu, via right of the pegs, B.Cu 0.7 mm below the CC2 run, via, into R1
+track("/CC1", F, 0.2, [a5, (a5[0], 4.45), (a5[0] + 0.58, GAP_Y), (71.07, GAP_Y), (71.9, 4.7)], mitred=False); via("/CC1", 71.9, 4.7, 0.6, 0.3)
+track("/CC1", B, 0.2, [(71.9, 4.7), (r1_cc[0] - 0.55, 4.7), (r1_cc[0], 5.25)], mitred=False); via("/CC1", r1_cc[0], 5.25, 0.6, 0.3)
+track("/CC1", F, 0.2, [(r1_cc[0], 5.25), r1_cc], mitred=False)
+# status LED: anode straight down into R8 (the router looped around the LED's ground via when the LED faced the other way);
+# re-applied with FR_RIPUP="/SLED_A" FR_RIPUP_BOX="99.9,1.8,101.6,6.4"
+track("/SLED_A", F, 0.2, [P("SLED1", "2"), P("R8", "2")], mitred=False)
 # BTN_B: B.Cu from the module along y = 4.12 (0.8 mm above the lower-left peg), then the same 45 deg run as before to the right
 BB_Y, BB_C = 4.12, 61.8175                                                        # diagonal x - y = BB_C: 0.8 mm to the peg, 0.3 mm to the BTN_A via
 track("/BTN_B", B, 0.2, [(60.191, 9.09), (60.191, BB_Y), (BB_C + BB_Y, BB_Y), (BB_C + 10.209, 10.209), (74.31, 10.209)], mitred=False); via("/BTN_B", 60.191, 9.09, 0.6, 0.3)
-# BTN_A: from the button pad down the right of R1 / R2, then between the R1 ground via and the CC2 track to its B.Cu via
-track("/BTN_A", F, 0.2, [P("BA1", "1"), (74.15, 7.85), (71.0, 7.85), (69.939, 8.911), (69.736, 8.911)], mitred=False); via("/BTN_A", 69.736, 8.911, 0.6, 0.3)
+# BTN_A: straight down from the button pad, then 45 deg past the lower-right peg (1.0 mm) to its B.Cu via
+track("/BTN_A", F, 0.2, [P("BA1", "1"), (74.15, 5.0), (70.239, 8.911), (69.736, 8.911)], mitred=False); via("/BTN_A", 69.736, 8.911, 0.6, 0.3)
 track("/BTN_A", B, 0.2, [(69.736, 8.911), (69.736, 10.546)], mitred=False)
 
 # ----------------------------------------------------------------------------- NPTH keepouts + zones
@@ -499,7 +508,69 @@ text("LIVE METER ISLAND", 118, 84.2, size=0.8)
 text("A", 76.5, 7.5, size=1.0); text("B", 86, 7.5, size=1.0); text("C", 95.5, 7.5, size=1.0)
 text("OLED  G 3 C D", 29.75, 10.2, size=0.8); text("QWIIC", 15.55, 9.5, size=0.8)
 text("RST", 123.0, 6.3, size=0.8); text("BOOT", 132.0, 6.3, size=0.8)
-text(f"{NAME} rev B - 6 layer, 2 oz outer - snubber RS1/RS2/CS1 motor loads only", 60, 60.0, layer=pcbnew.B_SilkS, size=1.0)
+text(f"{NAME} rev B - 6 layer, 2 oz outer", 52, 63.5, layer=pcbnew.B_SilkS, size=1.0)
+# the only bottom-side parts are the (DNP) snubber: print what to order and when to fit it next to them
+for i_, t_ in enumerate(("SNUBBER (DNP): MOTOR LOADS", "JP1 0R 1206 C17888 = ON", "RS1 RS2 47R 1W 2512 C15261", "CS1 100nF 630V 1812 C304034")):
+    text(t_, 91.5, 52.9 + 1.25 * i_, layer=pcbnew.B_SilkS, size=0.8)
+# functional blocks of the top side, bracketed and labelled on the back (mirrored): an L-shaped mark at each corner of the
+# block's footprint envelope and the description at its centre, nudged only where the centre lands on a back-side pad,
+# the slot or another mark. Vias are tented on both sides, so silk may cross them.
+def _back_obstacles():
+    obs = []
+    for fp_ in fps.values():
+        if fp_.GetLayer() == pcbnew.B_Cu:
+            bb = fp_.GetBoundingBox(False, False); obs.append((bb.GetLeft() / 1e6 - 0.3, bb.GetTop() / 1e6 - 0.3, bb.GetRight() / 1e6 + 0.3, bb.GetBottom() / 1e6 + 0.3))
+        for pad in fp_.Pads():
+            if pad.IsOnLayer(pcbnew.B_Cu) or pad.GetAttribute() == pcbnew.PAD_ATTRIB_NPTH:
+                bb = pad.GetBoundingBox(); obs.append((bb.GetLeft() / 1e6 - 0.3, bb.GetTop() / 1e6 - 0.3, bb.GetRight() / 1e6 + 0.3, bb.GetBottom() / 1e6 + 0.3))
+    for d_ in board.GetDrawings():
+        if d_.GetLayer() == pcbnew.B_SilkS and isinstance(d_, (pcbnew.PCB_TEXT, pcbnew.PCB_SHAPE)):
+            bb = d_.GetBoundingBox(); obs.append((bb.GetLeft() / 1e6 - 0.2, bb.GetTop() / 1e6 - 0.2, bb.GetRight() / 1e6 + 0.2, bb.GetBottom() / 1e6 + 0.2))
+    obs.append((-1.0, YB - SLOT_W / 2 - 0.6, W + 1.0, YB + SLOT_W / 2 + 0.6))       # the isolation slot
+    return obs
+def _hits(box_, obs):
+    return [o for o in obs if o[0] < box_[2] and o[2] > box_[0] and o[1] < box_[3] and o[3] > box_[1]]
+def block(label, x0, y0, x1, y1, size=0.9):
+    obs = _back_obstacles()
+    leg = min(3.0, 0.25 * min(x1 - x0, y1 - y0))
+    for (cx, cy, sx, sy) in ((x0, y0, 1, 1), (x1, y0, -1, 1), (x0, y1, 1, -1), (x1, y1, -1, -1)):
+        for (ax, ay, bx, by) in ((cx, cy, cx + sx * leg, cy), (cx, cy, cx, cy + sy * leg)):
+            if _hits((min(ax, bx) + 0.2, min(ay, by) + 0.2, max(ax, bx) - 0.2, max(ay, by) - 0.2), obs[:-1]):   # (obstacles already carry 0.3 mm)
+                print(f"WARNING: block {label.splitlines()[0]!r}: corner mark at ({cx},{cy}) touches a back-side pad/part/mark")
+            line(ax, ay, bx, by, pcbnew.B_SilkS, 0.15)
+    obs = _back_obstacles()                                                           # the marks are obstacles for the label
+    cx, cy = (x0 + x1) / 2, (y0 + y1) / 2
+    tx = text(label, cx, cy, layer=pcbnew.B_SilkS, size=size, rot=90 if (y1 - y0) > (x1 - x0) else 0)
+    def ok(x, y):
+        tx.SetPosition(MM(x, y)); bb = tx.GetBoundingBox()
+        t = (bb.GetLeft() / 1e6, bb.GetTop() / 1e6, bb.GetRight() / 1e6, bb.GetBottom() / 1e6)
+        if t[0] < max(x0, 1.0) + 0.4 or t[2] > min(x1, W - 1.0) - 0.4 or t[1] < max(y0, 1.0) + 0.4 or t[3] > min(y1, H - 1.0) - 0.4:
+            return False
+        return not _hits(t, obs)
+    for dx, dy in sorted(((dx, dy) for dx in range(-40, 41) for dy in range(-40, 41)), key=lambda d: d[0] ** 2 + d[1] ** 2):
+        if ok(cx + dx * 0.5, cy + dy * 0.5):
+            if dx or dy:
+                print(f"block label {label.splitlines()[0]!r} nudged {dx * 0.5:+.1f}, {dy * 0.5:+.1f} mm off centre")
+            break
+    else:
+        tx.SetPosition(MM(cx, cy)); print(f"WARNING: no free spot for block label {label!r}")
+for args_ in (("ESP32-S3-WROOM-1 + USB-C / ESD\n(U1 J1 U3)", 36.0, 0.8, 69.2, 21.6),
+              ("QWIIC x2 + OLED PORT (I2C)\nPWR LEDS", 8.0, 0.8, 35.5, 21.6),
+              ("BUTTONS A B C + STATUS / RGB LED", 72.4, 0.8, 102.2, 21.6),
+              ("microSD +\nRTC U4 (DNP)", 102.7, 0.8, 118.4, 24.6),
+              ("RESET / BOOT\nCR1220 B1 (DNP)", 118.8, 0.8, 137.5, 21.6),
+              ("EEPROM U6", 134.5, 25.0, 145.2, 33.6),
+              ("OPTOS U8 U9 U10", 104.2, 25.2, 123.8, 42.8),
+              ("ZCD ZC1", 124.2, 25.2, 134.0, 47.6),
+              ("LDO U2 3V3 + ORING D5 D6 + Q1 RELAY DRIVER\nEXP HEADER J8 (DNP)", 26.0, 22.0, 74.8, 33.6),
+              ("AC IN: FUSE 1A T, MOV", 1.0, 38.2, 25.5, 72.2),
+              ("IRM-10-5 AC/DC 5V PSU", 26.5, 38.0, 73.8, 59.0),
+              ("RELAY K1 HF105F-1\n30A, LINE ONLY", 75.3, 22.0, 103.4, 42.6),
+              ("CAP DROPPER\nCD1 RD1 ZD1 D3 D4", 81.8, 57.9, 99.6, 73.8),
+              ("METER ISLAND (LIVE)\nBL0937B U7 + SHUNT RSH1", 106.8, 48.0, 128.5, 60.3),
+              ("ISLAND 3V3 LDO U12 + CD2\nDIVIDER R13-R17 5x470k", 100.4, 61.0, 125.7, 80.6),
+              ("AC OUT L N E", 132.5, 38.2, 145.2, 72.2)):
+    block(*args_)
 
 # ----------------------------------------------------------------------------- reference labels: auto-placed clear of parts, texts, edges and each other
 def _bb(b_): return (b_.GetLeft() / 1e6, b_.GetTop() / 1e6, b_.GetRight() / 1e6, b_.GetBottom() / 1e6)

@@ -119,6 +119,12 @@ Regenerate order: `gen_sch.py` → `build_pcb.py` → `autoroute.py` → `make_o
   rise with both layers, versus 4–7 A on the inner planes alone. Earth stays a 2 mm B.Cu track. The planes keep 6.4 mm
   from the PSU DC-pin bay and 2.5 mm from the board edges. The RC snubber (2 × 47 Ω 1 W 2512 + 0.1 µF 630 V 1812, DNP)
   sits on the bottom side under the relay, strung along the L_IN | L_SW split so it does not narrow the live path.
+  JP1 (1206 pads, 1.8 mm gap) is in series with it: fit a 0 Ω link (C17888) or a solder bridge to enable the snubber,
+  remove it to disable without touching the 2512 / 1812 parts. The snubber only helps inductive loads (motors,
+  transformers): it absorbs the contact-opening spike. Resistive loads gain nothing, and with a switch-mode AC/DC
+  supply or LED driver the ~4.5 mA that leaks through the capacitor when the relay is off keeps the load half alive.
+* Bottom silkscreen: the snubber parts carry their value and LCSC number (they are not populated by default), and each
+  functional block of the top side is labelled on the back, mirrored, so the board can be read from either side.
 * Low-voltage side: every GND / 3V3 pad is stitched to its inner plane by the build script; the WROOM sits at the
   board edge with its antenna 4.8 mm over the edge, and both LV planes are cut back 4.5 mm under the antenna.
 * DS3231MZ RTC + coin cell remain as unpopulated footprints.
@@ -132,8 +138,8 @@ Regenerate order: `gen_sch.py` → `build_pcb.py` → `autoroute.py` → `make_o
   recommended PTH-to-track), and tracks and vias of other nets stay ≥ 0.4 mm (DRC rule; ≥ 0.8 mm as routed) from the
   hand-soldered through-hole pads of J7 (OLED port) and the four USB-C shield pegs of J1. The copper next to them is
   hand-routed in `build_pcb.py` instead of autorouted (the router hugged the J7 pads at 0.3 mm and a J1 peg at 0.29 mm):
-  the I2C tracks around J7, and CC1 / CC2 plus the BTN_A / BTN_B segments around J1 (the CC pull-downs R1 / R2 face the
-  connector with their CC pads so the tracks run straight between the pegs). They are re-applied with
+  the I2C tracks around J7, and CC1 / CC2 plus the BTN_A / BTN_B segments around J1 (the CC pull-downs R1 / R2 sit in
+  the free strip under button A, the CC tracks run through the gap between the pegs). They are re-applied with
   `FR_REUSE=1 FR_RIPUP="<nets>" FR_RIPUP_BOX="x0,y0,x1,y1"` (J7: `"/SDA,/SCL"`, box `23.4,1.5,33.6,8.2`; J1:
   `"/CC1,/CC2,/BTN_A,/BTN_B"`, box `59.9,2.5,74.5,10.8`), which drops the router's copper of those nets inside the box and
   keeps every other route. `FR_RIPUP` without a box re-routes the listed nets from scratch with everything else fixed.
@@ -171,6 +177,7 @@ Regenerate order: `gen_sch.py` → `build_pcb.py` → `autoroute.py` → `make_o
 | RZ1, RZ2 | 47 kΩ 1206 | LCSC C25833 |
 | F1 | Littelfuse 37211000001 TR5 1 A T (hand solder) | DigiKey |
 | RV1 | FTR10D201K | LCSC C5380832 |
+| JP1 (DNP) | 0 Ω 1206 link, snubber enable (or solder bridge) | LCSC C17888 |
 | RS1, RS2 (DNP) | 47 Ω 1 W 2512 | LCSC C15261 |
 | CS1 (DNP) | 100 nF 630 V 1812 | LCSC C304034 |
 | C2 | 10 µF 0603 | LCSC C85713 |
