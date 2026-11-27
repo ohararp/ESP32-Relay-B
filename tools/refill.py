@@ -18,3 +18,7 @@ print("refill: rules hole clearance %.2f mm, clearance %.2f mm, zones %d" % (ds.
 pcbnew.ZONE_FILLER(b).Fill(b.Zones())
 pcbnew.SaveBoard(board_path, b, True)
 print("refill: saved", os.path.basename(board_path))
+try:
+    sm.UnloadProject(sm.GetProject(pro), False)     # do not re-save .kicad_pro/.kicad_prl (the manager reorders them on save)
+except Exception as e:
+    print("refill: project unload:", e)
