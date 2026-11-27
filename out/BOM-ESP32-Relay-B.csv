@@ -7,7 +7,7 @@
 "33nF","C9-C11","Capacitor_SMD:C_0603_1608Metric","C21117","3",""
 "10uF","C13,C16,C17","Capacitor_SMD:C_0805_2012Metric","C15850","3",""
 "220uF 16V","C14","Capacitor_SMD:CP_Elec_6.3x7.7","C3342","1",""
-"1uF","C18","Capacitor_SMD:C_0603_1608Metric","C5673","1",""
+"1uF","C18","Capacitor_SMD:C_0603_1608Metric","C15849","1",""
 "microSD push-push","Card1","ESP32-Relay-B:TF-SMD_TF-PUSH","C393941","1",""
 "470nF X2 275VAC","CD1","Capacitor_THT:C_Rect_L18.0mm_W9.0mm_P15.00mm_FKS3_FKP3","C135702","1",""
 "100uF 16V","CD2","Capacitor_SMD:CP_Elec_6.3x5.4","C37308","1",""

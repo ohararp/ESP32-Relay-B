@@ -159,9 +159,10 @@ Regenerate order: `gen_sch.py` → `build_pcb.py` → `autoroute.py` → `make_o
 
 ## Bill of materials (new / changed parts; the rest carries the rev A LCSC numbers)
 
-Order lists for 5 hand-assembled boards (prices checked on 2026-11-26): `bom/LCSC-order-5boards.csv` (43 lines, ≈ $119,
+Order lists for 5 hand-assembled boards (prices checked on 2026-11-27): `bom/LCSC-order-5boards.csv` (45 lines, ≈ $120,
 upload as-is to LCSC's BOM tool: first two columns are LCSC part number and quantity) and `bom/DigiKey-order-5boards.csv`
-(2 lines). Rule: LCSC is the default; a line moves to DigiKey when LCSC has no stock or its minimum order would leave more
+(currently empty: C18 uses the 50 V sibling C15849 whose 50-pack is cheaper than DigiKey cut tape, and NP1 SK6805-EC15 is
+back in stock at LCSC as C2890035; the DigiKey fallbacks are noted in the file). Rule: LCSC is the default; a line moves to DigiKey when LCSC has no stock or its minimum order would leave more
 than about $1 of unused parts. The 0603 passives stay at LCSC in 100-piece packs because the whole pack costs less than
 DigiKey cut tape for the quantity needed. Quantities include spares (10 %, at least 1; 15 %, at least 2 for 0603 parts;
 none for the module, PSU and relay) rounded up to LCSC's pack multiple. DNP parts (snubber, JP1, RTC, coin cell, J8)

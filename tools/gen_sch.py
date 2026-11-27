@@ -179,7 +179,7 @@ PARTS = [
    {"VI": "VIN", "GND": "GND", "VO": "+3V3"}, "C500795", "3.3 V 1 A LDO, 360 mV dropout (SOT-223: 1 IN, 2 GND/tab, 3 OUT)"),
  C("C16", "10uF", {"1": "VIN", "2": "GND"}, "C15850", "LDO input", fp=C0805),
  C("C17", "10uF", {"1": "+3V3", "2": "GND"}, "C15850", "LDO output", fp=C0805),
- C("C18", "1uF", {"1": "+3V3", "2": "GND"}, "C5673", ""),
+ C("C18", "1uF", {"1": "+3V3", "2": "GND"}, "C15849", "1uF 50V X5R (was C5673 25V; 50V sibling is cheaper at LCSC)"),
  P("#FLG03", "power:PWR_FLAG", "PWR_FLAG", "", {"1": "VIN"}, "", "ERC: VIN is fed through diodes"),
  # ---- row 2: LEDs, buttons, I2C
  R("R4", "1kΩ", {"1": "+3V3", "2": "PWRLED_A"}, "C21190", "Power LED series"),

@@ -1,3 +1,2 @@
 Digi-Key Part Number,Quantity,Customer Reference,Manufacturer Part Number,Description,Per board,Need (5 boards + spares),Why not LCSC
-1276-1102-1-ND,10,C18,CL10A105KA8NNNC,1uF 25V X5R 0603 (cut tape),1,6,LCSC MOQ 50 for 6 needed ($1.29 of unused parts)
-1528-4492-ND,1,NP1,Adafruit 4492,"SK6805-EC15 RGB LED, pack of 10 (LCSC stock 0; or adafruit.com product 4492)",1,6,LCSC stock 0
+,,,,"No DigiKey lines as of 2026-11-27: C18 moved to LCSC C15849 (1uF 50V, 50-pack) and NP1 to LCSC C2890035 (10 in stock). Fallbacks if LCSC runs out: 587-1248-1-ND (qty 10) and 1528-4492-ND (qty 1).",,,

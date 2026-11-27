@@ -5,7 +5,7 @@ C2,1,C85713,10uF 0603 10V,same part,Samsung CL10A106MP8NNNC,,
 "C9,C10,C11",3,C21117,33nF 0603,same part,Samsung CL10B333KB8NNNC,,
 "C13,C16,C17",3,C15850,10uF 0805 25V,same part,Samsung CL21A106KAYNNNE,,
 C14,1,C3342,220uF 16V SMD electrolytic 6.3x7.7,equivalent,Panasonic EEE-FK1C221P,,check 6.3 mm can footprint
-C18,1,C5673,1uF 0603 25V,same part,Samsung CL10A105KA8NNNC,,
+C18,1,C15849,1uF 0603 50V X5R (Samsung CL10A105KB8NNNC; was C5673 25V),equivalent,Taiyo Yuden TMK107BJ105KA-T (Samsung CL10A105KA8NNNC out of stock at DigiKey),587-1248-1-ND,LCSC 50-pack $0.69 is cheaper than DigiKey cut tape
 Card1,1,C393941,TF-PUSH microSD push-push,LCSC ONLY,Hirose DM3AT-SF-PEJM5 (push-push) has a different footprint,,keep LCSC or change the footprint
 CD1,1,C135702,SRD MP2474K27D3X8LC 0.47uF 275V X2 P15 (was C22371566 Dongtong MKP62; listing gone from LCSC),equivalent,Kemet R46KN347000M1M or TDK B32922C3474M,,15 mm pitch; check body width vs footprint
 CD2,1,C37308,100uF 16V SMD electrolytic 6.3x5.4,equivalent,Panasonic EEE-FK1C101P,,check can size
@@ -18,7 +18,7 @@ J1,1,C2927039,DEALON USB-TYPE-C-019 (HX 16-pin),LCSC ONLY,GCT USB4105-GF-A is th
 "J5,J6",2,C160404,JST SM04B-SRSS-TB (Qwiic),same part,JST SM04B-SRSS-TB(LF)(SN),,
 J7,1,C144395,JST B4B-XH-A,same part,JST B4B-XH-A(LF)(SN),,
 K1,1,C2976768,Hongfa HF105F-1/005D-1HST 30 A 5 V,substitute (DigiKey forum: drop-in),TE P&B T9AS1D12-5 or American Zettler AZ2250-1A-5DE,PB1014-ND (T9AS1D12-5),$8.29 vs $3.34 at LCSC; compare the PCB pattern to the HF105F footprint before ordering
-NP1,1,C2890035,SK6805-EC15 RGB 1.5 mm,same part (pack),Adafruit 4492 (10 pcs SK6805-EC15),1528-4492-ND,or Inolux IN-PI15TAT5R5G5B on reel (verify protocol/pads)
+NP1,1,C2890035,SK6805-EC15 RGB 1.5 mm,same part (pack),Adafruit 4492 (10 pcs SK6805-EC15),1528-4492-ND,LCSC stock only 10 on 2026-11-27 (ordered 10); DigiKey pack is the fallback; or Inolux IN-PI15TAT5R5G5B on reel (verify protocol/pads)
 Q1,1,C20917,AO3400A,same part,Alpha & Omega AO3400A,,SOT-23
 "R1,R2",2,C23186,5.1k 0603,same value,Yageo RC0603FR-075K1L,,
 "R3,R9,R10,R26,RZ3",5,C98220,10k 0603,same part,Yageo RC0603FR-0710KL,,
