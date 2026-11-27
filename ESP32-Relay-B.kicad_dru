@@ -25,6 +25,11 @@
 (rule J1_peg_to_track
 	(condition "A.memberOfFootprint('J1') && A.Pad_Type == 'Through-hole' && (B.Type == 'Track' || B.Type == 'Via') && A.NetName != B.NetName")
 	(constraint clearance (min 0.4mm)))
+# mains-corner mounting holes H3/H4 take metal lid screws that are touchable from outside: no copper within 3 mm of the
+# hole on any layer except protective earth (the mains planes used to run 0.33 mm from the hole wall)
+(rule mount_hole_mains_keepout
+	(condition "(A.memberOfFootprint('H3') || A.memberOfFootprint('H4')) && B.NetName != '/E'")
+	(constraint hole_clearance (min 3.0mm)))
 # the 5 x 470k divider: ~34 V between neighbours, so a relaxed clearance within the chain (still 6.4 mm to LV, 1.5 mm to the island)
 (rule DIV_to_ISLAND
 	(condition "A.NetClass == 'DIV' && B.NetClass == 'ISLAND'")

@@ -10,7 +10,9 @@ setopt null_glob; rm -f out/gerber/*
 $KC sch erc --severity-all --format json -o out/erc.json $P.kicad_sch >/dev/null
 $KC sch export pdf -o out/$P-sch.pdf $P.kicad_sch >/dev/null
 $KC sch export netlist --format kicadsexpr -o out/$P.net $P.kicad_sch >/dev/null
-$KC pcb drc --schematic-parity --severity-all --refill-zones --format json -o out/drc.json $P.kicad_pcb >/dev/null || true
+KPY=/Applications/KiCad/KiCad.app/Contents/Frameworks/Python.framework/Versions/Current/bin/python3
+$KPY tools/refill.py $P.kicad_pcb 2>/dev/null | grep '^refill' || true      # zone fill with the PROJECT rules: DRC below checks what ships
+$KC pcb drc --schematic-parity --severity-all --format json -o out/drc.json $P.kicad_pcb >/dev/null || true
 $KC pcb export pdf --layers F.Cu,In1.Cu,In2.Cu,In3.Cu,In4.Cu,B.Cu,Edge.Cuts,F.SilkS,B.SilkS --mode-multipage -o out/$P-pcb.pdf $P.kicad_pcb >/dev/null
 $KC pcb export svg --layers F.Cu,B.Cu,Edge.Cuts,F.SilkS,F.CrtYd --page-size-mode 2 --mode-single -o out/pcb_all.svg $P.kicad_pcb >/dev/null
 $KC pcb export svg --layers F.Cu,Edge.Cuts,F.SilkS,F.Fab --page-size-mode 2 --mode-single -o out/pcb_top.svg $P.kicad_pcb >/dev/null

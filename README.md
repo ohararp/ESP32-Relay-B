@@ -94,7 +94,7 @@ on), `../YD_ESP32_S3/YD_ESP32_S3_BREAKOUT` (logger carrier and the `attic_logger
 | `tools/gen_sch.py` | Regenerates the schematic, project file, DRC rules and lib tables from the `PARTS` table. Plain `python3`. |
 | `tools/build_pcb.py` | Regenerates the PCB (placement, outline/slot, mains copper, dropper, zones, silkscreen). KiCad's python: `/Applications/KiCad/KiCad.app/Contents/Frameworks/Python.framework/Versions/Current/bin/python3 tools/build_pcb.py` |
 | `tools/autoroute.py` | Routes the LV signals with Freerouting (Homebrew `openjdk` + `tools/freerouting/freerouting-2.5.0.jar`): mains, island and power are fixed; the router only sees the signal nets. Transplants the result into the board and runs DRC. |
-| `tools/make_outputs.sh` | ERC, DRC, PDFs, renders, STEP, JLCPCB Gerbers/drill/CPL/BOM into `out/`. |
+| `tools/make_outputs.sh` | ERC, zone refill with the project rules (`tools/refill.py`), DRC, PDFs, renders, STEP, JLCPCB Gerbers/drill/CPL/BOM into `out/`. |
 | `firmware/` | ESPHome YAML (OLED pages, ZCD monitor, metering) and the pin map / zero-cross recipe. |
 | `case/esp32_relay_b_case.py`, `case/board_geometry.json`, `case/stl/` | Rhino 8 Python enclosure (reads the geometry JSON written by `build_pcb.py`) and the printable STLs it writes. |
 | `out/` | Generated outputs (not hand-edited). `out/autoroute/` holds the router's work files. |
@@ -143,6 +143,15 @@ Regenerate order: `gen_sch.py` → `build_pcb.py` → `autoroute.py` → `make_o
   `FR_REUSE=1 FR_RIPUP="<nets>" FR_RIPUP_BOX="x0,y0,x1,y1"` (J7: `"/SDA,/SCL"`, box `23.4,1.5,33.6,8.2`; J1:
   `"/CC1,/CC2,/BTN_A,/BTN_B"`, box `59.9,2.5,74.5,10.8`), which drops the router's copper of those nets inside the box and
   keeps every other route. `FR_RIPUP` without a box re-routes the listed nets from scratch with everything else fixed.
+* Fab release checks (2026-11-27): `make_outputs.sh` now refills the zones with the project rules (`tools/refill.py`)
+  before DRC and the Gerber export, so DRC checks the fill that ships (the scripted fills ignored the 0.35 mm hole
+  clearance and ran 0.33 mm from the H3/H4 holes). H3/H4 carry a 3 mm copper keepout on every layer except earth (DRC
+  rule `mount_hole_mains_keepout`), the microSD locating pegs are non-plated holes (the LCSC footprint had plated pads
+  with no ring), the 12 WROOM thermal-pad holes are 0.3 mm like every other via, silk text is ≥ 0.8 mm, and the back
+  silk carries a `JLCJLCJLCJLC` marker (choose "specify a location" for the order number). DRC at JLCPCB's 2 oz limits
+  (0.2 mm track and space) passes; smallest pad gap is the USB-C at 0.2 mm; CD1 (18 x 7.5 x 13.5 mm, P 15, 0.8 mm
+  leads) fits its 18 x 9 mm footprint. Order: 6 layers, 1.6 mm, 2 oz outer copper (JLC06161H-3313), tented vias, no
+  impedance control.
 
 ## Safety notes (unchanged from rev A)
 
@@ -153,8 +162,9 @@ Regenerate order: `gen_sch.py` → `build_pcb.py` → `autoroute.py` → `make_o
 * F1 (1 A T) protects only the PSU, metering and ZCD branch. **The 20 A load path is unfused on the board**: the
   branch breaker is the protection. 14 AWG SJT cord.
 * MOV across L–N behind the fuse. Snubber DNP by default (leaks ~4 mA into the load when off).
-* H1/H2 are grounded (LV corners), H3/H4 are plain holes (mains corners). The lid screws go through the board holes
-  into the standoff inserts: use nylon screws at H3/H4 or keep the screw heads well clear of the mains copper.
+* H1/H2 are grounded (LV corners), H3/H4 are plain holes (mains corners) with no copper but earth within 3 mm of the
+  hole on any layer. The lid screws go through the board holes into the standoff inserts and their heads are touchable
+  from outside: still use nylon screws at H3/H4.
 * Follows IEC 62368-1 spacing practice; not lab evaluated.
 
 ## Bill of materials (new / changed parts; the rest carries the rev A LCSC numbers)

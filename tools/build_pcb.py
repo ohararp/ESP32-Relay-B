@@ -144,6 +144,14 @@ for ref, c in comps.items():
         if nn:
             pad.SetNet(net(nn))
     fps[ref] = fp
+    if ref == "Card1":                      # LCSC footprint: 1.2 mm locating pegs drawn as plated pads with no ring -> plain holes
+        for pad_ in fp.Pads():
+            if not pad_.GetNumber() and pad_.GetAttribute() == pcbnew.PAD_ATTRIB_PTH:
+                pad_.SetAttribute(pcbnew.PAD_ATTRIB_NPTH)
+    if ref == "U1":                         # WROOM thermal pad: 12 x 0.2 mm holes -> 0.3 mm like every other via (0.6 mm pad keeps a 0.15 ring)
+        for pad_ in fp.Pads():
+            if pad_.GetNumber() == "41" and pad_.GetDrillSize().x == FromMM(0.2):
+                pad_.SetDrillSize(pcbnew.VECTOR2I(FromMM(0.3), FromMM(0.3)))
 
 def P(ref, num):
     for p in fps[ref].Pads():
@@ -514,6 +522,7 @@ text("A", 76.5, 7.5, size=1.0); text("B", 86, 7.5, size=1.0); text("C", 95.5, 7.
 text("OLED  G 3 C D", 29.75, 10.2, size=0.8); text("QWIIC", 15.55, 9.5, size=0.8)
 text("RST", 123.0, 6.3, size=0.8); text("BOOT", 132.0, 6.3, size=0.8)
 text(f"{NAME} rev B - 6 layer, 2 oz outer", 52, 63.5, layer=pcbnew.B_SilkS, size=1.0)
+text("JLCJLCJLCJLC", 52, 65.3, layer=pcbnew.B_SilkS, size=1.0)         # JLCPCB order-number marker ('specify a location' option)
 # the only bottom-side parts are the (DNP) snubber: print what to order and when to fit it next to them
 for i_, t_ in enumerate(("SNUBBER (DNP): MOTOR LOADS", "JP1 0R 1206 C17888 = ON", "RS1 RS2 47R 1W 2512 C15261", "CS1 100nF 630V 1812 C304034")):
     text(t_, 91.5, 52.9 + 1.25 * i_, layer=pcbnew.B_SilkS, size=0.8)
@@ -610,7 +619,7 @@ def _place_text(fp_, lab, centre_first=False):
     lab.SetKeepUpright(True)
     x0_, y0_, x1_, y1_ = _prect[ref]; cx_, cy_ = (x0_ + x1_) / 2, (y0_ + y1_) / 2
     cands = []
-    for size_ in (0.8, 0.7, 0.6):
+    for size_ in (0.8,):                  # JLC prints 0.8 mm silk text; smaller labels used to be allowed here
         lab.SetTextSize(pcbnew.VECTOR2I(FromMM(size_), FromMM(size_))); lab.SetTextThickness(FromMM(round(size_ * 0.16, 2)))
         lab.SetTextAngleDegrees(0); lab.SetPosition(MM(cx_, cy_)); lb_ = _bb(lab.GetBoundingBox()); lw_, lh_ = lb_[2] - lb_[0], lb_[3] - lb_[1]
         if centre_first:                      # a value may sit on its own body (fab layer convention) if it fits between the pads
