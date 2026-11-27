@@ -2,7 +2,7 @@
 	(version "E")
 	(design
 		(source "/Users/ohararp/My Drive/OHARARP/KiCad/ESP32-Relay-B/ESP32-Relay-B.kicad_sch")
-		(date "2026-11-27T12:08:59")
+		(date "2026-11-27T18:08:46")
 		(tool "Eeschema 10.0.1")
 		(textvar
 			(name "BOARD_NAME") "ESP32-Relay-B")

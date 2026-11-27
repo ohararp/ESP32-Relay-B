@@ -16,7 +16,8 @@ It reads board_geometry.json (written by tools/build_pcb.py next to this script)
              under the HV/LV slot line (stops 2.5 mm below the board so clipped THT leads clear it).
   * LID    - plate with a window + 4 posts for a 0.96" I2C OLED module, light-pipe holes over the status / RGB LEDs,
              vents, 4 screw holes.
-  * CLAMP  - two strain-relief clamp bars (M3 screws) for 14/3 SJT cord (OD ~8.6 mm).
+  * CLAMP  - two strain-relief clamp bars (M3 x 10 screws) for 14/3 SJT cord (OD ~8.6 mm); pockets on the flat face
+             drop over the two insert posts of the boss, which locate the bar.
   * BOARD  - 1.6 mm board placeholder.
   * PCB    - the real board with all 3D models, imported from out/ESP32-Relay-B.wrl (set IMPORT_BOARD below; the VRML
              export carries the LCSC .wrl models that the STEP export leaves out: PSU, relay, terminal blocks, USB-C,
@@ -56,6 +57,9 @@ RIB_T = 1.6
 CORD_OD = 8.6              # 14/3 SJT
 CORD_Z = 9.0               # cord axis above the board top (terminal screw level)
 CLAMP_LEN, CLAMP_W, CLAMP_SCREW_SPACING = 16.0, 24.0, 17.0
+POST_H, POST_R = 4.0, 3.3             # insert posts standing proud of the boss top face: they locate the clamp bar
+CLAMP_T, CLAMP_BAR_W = 8.0, 27.0      # clamp bar thickness / width (overhangs the 24 mm boss 1.5 mm per side)
+POCKET_CLR = 0.3                      # radial + depth clearance of the clamp-bar pockets around the posts
 
 USB_W, USB_H, USB_Z = 12.0, 7.0, 1.7          # opening in the interface wall, centre above the board top
 SD_W, SD_H, SD_Z = 16.0, 3.4, 1.4              # card slot
@@ -190,7 +194,7 @@ for ref, side in (("J3", -1), ("J4", +1)):
     x1 = OX0 + 0.1 if side < 0 else OX1 + CLAMP_LEN
     adds.append(box(x0, jy - CLAMP_W / 2, 0, x1, jy + CLAMP_W / 2, cz))
     for s in (-1, +1):
-        adds.append(cyl((x0 + x1) / 2, jy + s * CLAMP_SCREW_SPACING / 2, 0, cz + 4.0, 3.3))
+        adds.append(cyl((x0 + x1) / 2, jy + s * CLAMP_SCREW_SPACING / 2, 0, cz + POST_H, POST_R))
     cord_entries.append((side, jx, jy, cz, x0, x1))
 base = union([base] + adds)
 
@@ -204,7 +208,7 @@ for (side, jx, jy, cz, x0, x1) in cord_entries:
     cuts.append(cyl_x(jy, cz, xa, xb, CORD_OD / 2 + 0.2))
     cuts.append(box(x0 - 1, jy - CORD_OD / 2 - 0.2, cz, x1 + 1, jy + CORD_OD / 2 + 0.2, cz + 20))
     for s in (-1, +1):
-        cuts.append(cyl((x0 + x1) / 2, jy + s * CLAMP_SCREW_SPACING / 2, cz + 4.0 - INSERT_DEPTH, cz + 5, INSERT_D / 2))
+        cuts.append(cyl((x0 + x1) / 2, jy + s * CLAMP_SCREW_SPACING / 2, cz + POST_H - INSERT_DEPTH, cz + POST_H + 1, INSERT_D / 2))
 # interface wall openings (Y+): USB-C, microSD slot + finger notch, five button holes (A B C, RESET, BOOT)
 ux = X(EP["usb_c"]["x"])
 cuts.append(box(ux - USB_W / 2, IY1 - 1, Z_TOP + USB_Z - USB_H / 2, ux + USB_W / 2, OY1 + 1, Z_TOP + USB_Z + USB_H / 2))
@@ -261,10 +265,14 @@ add(lid, "CASE::LID", (170, 190, 230))
 # ----------------------------------------------------------------------------- CLAMP bars (laid out beside the case for printing)
 for i, (side, jx, jy, cz, x0, x1) in enumerate(cord_entries):
     px = OX0 - CLAMP_LEN + i * (CLAMP_LEN + 10); py = OY0 - 30
-    bar = box(px, py - CLAMP_W / 2, 0, px + CLAMP_LEN, py + CLAMP_W / 2, 6.0)
+    # flat face (Z = 0) goes against the boss top: cord groove, two pockets that swallow the boss posts (so the bar
+    # seats on the boss face and the groove actually squeezes the cord), screw clearance holes, grip ribs in the groove
+    bar = box(px, py - CLAMP_BAR_W / 2, 0, px + CLAMP_LEN, py + CLAMP_BAR_W / 2, CLAMP_T)
     bcuts = [cyl_x(py, 0, px - 1, px + CLAMP_LEN + 1, CORD_OD / 2 - 0.6)]
     for s in (-1, +1):
-        bcuts.append(cyl(px + CLAMP_LEN / 2, py + s * CLAMP_SCREW_SPACING / 2, -1, 7, SCREW_CLEAR_D / 2))
+        sy = py + s * CLAMP_SCREW_SPACING / 2
+        bcuts.append(cyl(px + CLAMP_LEN / 2, sy, -1, CLAMP_T + 1, SCREW_CLEAR_D / 2))
+        bcuts.append(cyl(px + CLAMP_LEN / 2, sy, -1, POST_H + POCKET_CLR, POST_R + POCKET_CLR))
     bar = cut(bar, bcuts)
     for k in range(3):
         bar = union([bar, box(px + 2 + k * 5, py - CORD_OD / 2, 0, px + 3 + k * 5, py + CORD_OD / 2, 1.0)])
@@ -327,7 +335,7 @@ if EXPORT_STL:
     print("STL export -> " + STL_DIR)
     export_stl(base, "esp32_relay_b_base")                   # floor already on Z = 0
     export_stl(lid, "esp32_relay_b_lid", flip=True)          # outer face down, lip + OLED posts up
-    export_stl(clamp_bar, "esp32_relay_b_clamp_bar_x2", flip=True)  # flat back down, cord groove + ribs up
+    export_stl(clamp_bar, "esp32_relay_b_clamp_bar_x2", flip=True)  # flat back down, cord groove + ribs + post pockets up
 
 # ----------------------------------------------------------------------------- real board model
 # KiCad exports (--user-origin 0x0mm) have x = board x, y = -board y; the STEP has the board TOP face at z = 0, the VRML

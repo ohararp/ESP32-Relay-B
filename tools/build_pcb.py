@@ -47,7 +47,9 @@ POS = {
  "J1": (66.0, 4.2, 180),                                               # USB-C, opening at the top edge (1 mm overhang)
  "U3": (66.0, 11.0, 0), "R1": (75.8, 6.3, 180), "R2": (78.9, 6.3, 0),               # CC pull-downs side by side under button A: GND | CC1 CC2 | GND
  "BA1": (76.5, 2.4, 0), "BB1": (86.0, 2.4, 0), "BC1": (95.5, 2.4, 0),  # side-actuated buttons, tips 1 mm past the edge
- "SLED1": (100.4, 3.0, 270), "R8": (100.4, 7.0, 90), "NP1": (100.4, 11.0, 0), "C19": (100.4, 15.0, 90), "R9": (100.4, 19.0, 90),   # LED anode faces R8
+ "SLED1": (89.5, 6.9, 0), "R8": (93.97, 6.9, 180),                 # status LED + series R in the open band under buttons B/C (anode faces R8;
+                                                                     #  R8 pin 1 sits over the STATUS_LED via at x = 94.79; y keeps the LED's GND via off the EN track)
+ "NP1": (100.4, 11.0, 0), "C19": (100.4, 15.0, 90), "R9": (100.4, 19.0, 90),
  "Card1": (110.0, 9.82, 180),                                          # microSD, card opening flush with the top edge
  "U4": (109.0, 22.5, 0), "C5": (114.0, 22.5, 90), "R5": (116.5, 22.5, 90),
  "R10": (108.0, 26.8, 90), "C8": (110.5, 26.8, 90),
@@ -368,8 +370,11 @@ track("/CC1", F, 0.2, [a5, (a5[0], 4.45), (a5[0] + 0.58, GAP_Y), (71.07, GAP_Y),
 track("/CC1", B, 0.2, [(71.9, 4.7), (r1_cc[0] - 0.55, 4.7), (r1_cc[0], 5.25)], mitred=False); via("/CC1", r1_cc[0], 5.25, 0.6, 0.3)
 track("/CC1", F, 0.2, [(r1_cc[0], 5.25), r1_cc], mitred=False)
 # status LED: anode straight down into R8 (the router looped around the LED's ground via when the LED faced the other way);
-# re-applied with FR_RIPUP="/SLED_A" FR_RIPUP_BOX="99.9,1.8,101.6,6.4"
+# LED pair moved under buttons B/C (2026-11-27): the router's STATUS_LED run (B.Cu diagonal to its via at 94.79,7.83) is kept and
+# the last stub is hand-routed; re-applied with FR_REUSE=1 FR_RIPUP="/STATUS_LED,/SLED_A" FR_RIPUP_BOX="94.5,1.5,101.0,8.2"
 track("/SLED_A", F, 0.2, [P("SLED1", "2"), P("R8", "2")], mitred=False)
+via("/STATUS_LED", 94.79, 7.83, 0.6, 0.3)
+track("/STATUS_LED", F, 0.2, [(94.79, 7.83), P("R8", "1")], mitred=False)
 # BTN_B: B.Cu from the module along y = 4.12 (0.8 mm above the lower-left peg), then the same 45 deg run as before to the right
 BB_Y, BB_C = 4.12, 61.8175                                                        # diagonal x - y = BB_C: 0.8 mm to the peg, 0.3 mm to the BTN_A via
 track("/BTN_B", B, 0.2, [(60.191, 9.09), (60.191, BB_Y), (BB_C + BB_Y, BB_Y), (BB_C + 10.209, 10.209), (74.31, 10.209)], mitred=False); via("/BTN_B", 60.191, 9.09, 0.6, 0.3)

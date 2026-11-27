@@ -215,9 +215,11 @@ to `case/stl/`:
 |---|---|---|---|
 | `esp32_relay_b_base.stl` | 1 | 185.8 x 97.4 x 34.0 mm | floor down (as modelled) |
 | `esp32_relay_b_lid.stl` | 1 | 153.8 x 92.1 x 5.4 mm | upside down: outer face on the bed, lip and OLED posts up |
-| `esp32_relay_b_clamp_bar_x2.stl` | 2 | 16.0 x 24.0 x 6.0 mm | flat back on the bed, cord groove and ribs up |
+| `esp32_relay_b_clamp_bar_x2.stl` | 2 | 16.0 x 27.0 x 8.0 mm | flat back on the bed, cord groove, ribs and post pockets up |
 
 Bambu Studio / OrcaSlicer: import the three files, no supports, 3-4 walls, PETG or ABS (the mains side gets warm),
 0.2 mm layers. The base is 186 mm long, so it fits a 256 mm bed (X1 / P1 / A1) flat; on an A1 mini (180 mm) rotate it
-45 deg on the plate. Hardware: 4 + 4 M3 heat-set inserts (standoffs and the two bosses), 4 x M3 lid screws, 4 x M3
-clamp screws, 4 x M2 self-tapping screws for the OLED.
+45 deg on the plate. Hardware: 4 + 4 M3 heat-set inserts (standoffs and the two bosses), 4 x M3 lid screws, 4 x M3 x 10
+clamp screws, 4 x M2 self-tapping screws for the OLED. The two insert posts of each boss stand 4 mm proud of
+the boss face and drop into pockets in the clamp bar, so the bar seats on the boss and the groove grips the cord
+(the first clamp-bar print had no pockets and sat on the posts; the base is unchanged, only the bar was reprinted).
