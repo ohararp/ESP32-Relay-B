@@ -306,30 +306,33 @@ PARTS = [
  P("U12", f"{NAME}:HT7333-A", "HT7333-A", f"{NAME}:SOT-89-3_L4.5-W2.5-P1.50-LS4.2-BR", {"Vin": "HV_5V", "GND": "N_OUT", "Vout": "HV_3V3"}, "C21583", "3.3 V LDO for the metering island"),
 ]
 
-ROW_TITLES = {
- 0: "ESP32-S3-WROOM-1 (module pin numbers), native USB-C with ESD, 5 V ORing (USB / PSU) -> VIN -> AP7361C 3.3 V 1 A.  GPIO0/3/45/46 strapping and 35-37 (PSRAM) unused.  Relay coil runs from VIN so it clicks on USB power alone.",
- 2: "LEDs, side-actuated user buttons at the board edge (GPIO41/42/40, internal pull-ups), I2C bus: 2x Qwiic + JST-XH OLED port + EEPROM; DS3231MZ RTC footprint only (DNP).  microSD on SPI (GPIO10-13, CD 38).",
- 4: "RELAY DRIVER (GPIO1 -> Q1; pull-down keeps the relay off at boot), ISOLATION OPTOCOUPLERS (CF/CF1 island->ESP, SEL ESP->island) and ZERO-CROSSING DETECTOR ZC1 (L-N through 2x47k into an AC-input opto, GPIO18).",
- 6: "MAINS: L/N/E in (J3) -> F1 1 A T TR5 / RV1 MOV -> IRM-10-5 and relay K1 -> L/N/E out (J4).  Relay switches LINE only; shunt RSH1 in NEUTRAL.  Load path is NOT fused on-board (branch breaker).  RS1/CS1 = RC snubber, DNP for lamp loads.",
- 7: "METERING ISLAND (everything with N_OUT / HV_ nets is MAINS-REFERENCED): BL0937B (Vref 1.1 V), IP/IN across the 1 mR shunt, VP from 5x470k/1k (2351:1).  ESPHome hlw8012 model BL0937 with voltage_divider 2123 / current_resistor 0.001107 (corrects its 1.218 V assumption), sel_pin GPIO16 NOT inverted (U10 already inverts), cf GPIO14, cf1 GPIO15.",
- 9: "ISLAND SUPPLY: capacitive dropper from L_FUSED (RD1 470R 1W, CD1 0.47uF X2, RD2 bleeder, D3/D4, ZD1 5.6V) -> HV_5V -> HT7333 -> HV_3V3.  For 230 VAC: RD1 1k 2W, CD1 0.22uF.",
-}
 
-# cell grid
-COL0, ROW0, DX, DY, NCOL = 50.8, 45.72, 48.26, 35.56, 10
+# --------------------------------------------------------------------------- layout: functional blocks
+# One flat sheet.  Each block is a boxed region with a title / note, its parts at explicit positions (x, y, rot) and
+# an explicit wire list ("REF.pin" endpoints, optional waypoints, or bare (x, y) points for rails).  Pins that are
+# not wired get today's stub + label / power symbol, so PARTS stays the only source of pin -> net truth: every wire
+# is checked against it and every wired net must still carry a label (or power symbol) so KiCad never auto-names it.
 STUB = 2.54
-BIG = {"U1": (548.64, 91.44)}          # parts placed outside the grid (the module symbol is 56 mm tall)
+DIRS = {0: (-1, 0), 180: (1, 0), 90: (0, 1), 270: (0, -1)}      # pin angle -> outward direction on the sheet (y down)
 
 def snap(v):
     return round(round(v / 1.27) * 1.27, 2)
 
+def rot_xy(px, py, rot):
+    c, s = {0: (1, 0), 90: (0, 1), 180: (-1, 0), 270: (0, -1)}[rot]
+    return px * c - py * s, px * s + py * c
+
 power_ref = [1]
-def power_symbol(lib_id, value, x, y):
+def power_symbol(lib_id, value, x, y, rot=0):
+    """rot turns the symbol so its graphic points along the stub: GND 0=down 90=right 180=up 270=left; +3V3/VBUS 0=up"""
     ref = f"#PWR{power_ref[0]:03d}"; power_ref[0] += 1
+    ox, oy = (0, 3.81) if value == "GND" else (0, -3.81)
+    for _ in range(rot // 90):
+        ox, oy = oy, -ox
     return f'''
 	(symbol
 		(lib_id "{lib_id}")
-		(at {x} {y} 0)
+		(at {x} {y} {rot})
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -350,7 +353,7 @@ def power_symbol(lib_id, value, x, y):
 			)
 		)
 		(property "Value" "{value}"
-			(at {x} {snap(y + (3.81 if value == "GND" else -3.81))} 0)
+			(at {snap(x + ox)} {snap(y + oy)} 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -433,6 +436,54 @@ def wire(x1, y1, x2, y2):
 		(uuid "{U()}")
 	)'''
 
+def wire_path(pts):
+    out = []
+    for (x1, y1), (x2, y2) in zip(pts, pts[1:]):
+        if (x1, y1) == (x2, y2):
+            continue
+        if x1 != x2 and y1 != y2:
+            sys.exit(f"wire segment not axis-aligned: {(x1, y1)} -> {(x2, y2)}")
+        out.append(wire(x1, y1, x2, y2))
+    return "".join(out)
+
+def junction(x, y):
+    return f'''
+	(junction
+		(at {x} {y})
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "{U()}")
+	)'''
+
+def rect(x0, y0, x1, y1, width=0.25, kind="default"):
+    return f'''
+	(rectangle
+		(start {x0} {y0})
+		(end {x1} {y1})
+		(stroke
+			(width {width})
+			(type {kind})
+		)
+		(fill
+			(type none)
+		)
+		(uuid "{U()}")
+	)'''
+
+def polyline(pts, width=0.5, kind="dash"):
+    xy = " ".join(f"(xy {x} {y})" for x, y in pts)
+    return f'''
+	(polyline
+		(pts
+			{xy}
+		)
+		(stroke
+			(width {width})
+			(type {kind})
+		)
+		(uuid "{U()}")
+	)'''
+
 def label(text, x, y, rot, justify):
     return f'''
 	(label "{text}"
@@ -453,17 +504,18 @@ def no_connect(x, y):
 		(uuid "{U()}")
 	)'''
 
-def text_note(s, x, y, size=1.5):
+def text_note(s, x, y, size=1.5, bold=False, justify="left bottom"):
     s = s.replace('"', '\\"')
+    b = "\n\t\t\t\t(bold yes)" if bold else ""
     return f'''
 	(text "{s}"
 		(exclude_from_sim no)
 		(at {x} {y} 0)
 		(effects
 			(font
-				(size {size} {size})
+				(size {size} {size}){b}
 			)
-			(justify left bottom)
+			(justify {justify})
 		)
 		(uuid "{U()}")
 	)'''
@@ -471,13 +523,34 @@ def text_note(s, x, y, size=1.5):
 def esc(s):
     return s.replace("\\", "\\\\").replace('"', '\\"')
 
-def instance(part, x, y):
+def instance(part, x, y, rot=0, wired=(), text=None):
+    """Place one symbol.  Returns (sexpr, pins): pins maps pin number AND pin name -> (cx, cy, (dx, dy)) on the sheet.
+    Pins whose number is in `wired` (or that share a location with one) get no stub/label: the block wires them.
+    `text` = (rx, ry, vx, vy) offsets of the Reference / Value text from (x, y); default depends on the part's shape."""
     blk = lib_block(part["lib_id"])
     pins = lib_pins(blk)
+    geo = {}                                    # number -> (cx, cy, dir)
+    for num, name, px, py, ang, ln in pins:
+        rx, ry = rot_xy(px, py, rot)
+        geo[num] = (snap(x + rx), snap(y - ry), DIRS[(ang + rot) % 360], name)
+    if text:
+        rx_, ry_, vx_, vy_ = text
+    elif geo and len(pins) <= 2:
+        xs = {g[0] for g in geo.values()}; ys = {g[1] for g in geo.values()}
+        if len(xs) == 1:                        # vertical two-pin part: texts to the right of the body
+            rx_, ry_, vx_, vy_ = 2.54, -1.9, 2.54, 1.9
+        else:                                   # horizontal: reference above, value below
+            rx_, ry_, vx_, vy_ = -3.81, -3.3, -3.81, 3.3
+    elif geo:
+        wx = max(abs(g[0] - x) for g in geo.values()); hy = max(abs(g[1] - y) for g in geo.values())
+        rx_, ry_, vx_, vy_ = -wx + 1.27, -hy - 2.54, -wx + 1.27, hy + 3.81
+    else:
+        rx_, ry_, vx_, vy_ = -5.08, -5.08, -5.08, 5.08
     out = []
     pin_uuids = "".join(f'\n\t\t(pin "{num}"\n\t\t\t(uuid "{U()}")\n\t\t)' for num, *_ in pins)
-    props = prop("Reference", part["ref"], snap(x - 12.7), snap(y - 7.62), justify="left") \
-          + prop("Value", esc(part["value"]), snap(x - 12.7), snap(y + 8.89), justify="left") \
+    trot = 90 if rot in (90, 270) else 0
+    props = prop("Reference", part["ref"], snap(x + rx_), snap(y + ry_), rot=trot, justify="left") \
+          + prop("Value", esc(part["value"]), snap(x + vx_), snap(y + vy_), rot=trot, justify="left") \
           + prop("Footprint", esc(part["fp"]), x, y, hide=True) \
           + prop("Datasheet", esc(part["ds"]), x, y, hide=True) \
           + prop("Description", esc(part["desc"]), x, y, hide=True)
@@ -486,7 +559,7 @@ def instance(part, x, y):
     out.append(f'''
 	(symbol
 		(lib_id "{part["lib_id"]}")
-		(at {x} {y} 0)
+		(at {x} {y} {rot})
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -505,52 +578,221 @@ def instance(part, x, y):
 			)
 		)
 	)''')
-    byname = {}
-    for num, name, px, py, ang, ln in pins:
-        byname[num] = (px, py, ang); byname.setdefault(name, (px, py, ang))
+    bykey = {}
+    for num, (cx, cy, d, name) in geo.items():
+        bykey[num] = (cx, cy, d); bykey.setdefault(name, (cx, cy, d))
+    wired_pts = {geo[n][:2] for n in wired if n in geo}
     seen = set()
     for key, net in part["pins"].items():
-        if key not in byname:
+        if key not in bykey:
             sys.exit(f'{part["ref"]}: pin {key} not in {part["lib_id"]} pins {[(p[0], p[1]) for p in pins]}')
-        px, py, ang = byname[key]
-        if (px, py) in seen:        # several numbers at the same spot (stacked GND pins): one stub is enough
+        cx, cy, (dx, dy) = bykey[key]
+        if (cx, cy) in seen:        # several numbers at the same spot (stacked GND pins): one stub is enough
             continue
-        seen.add((px, py))
-        cx, cy = snap(x + px), snap(y - py)
-        dx, dy = {0: (-1, 0), 180: (1, 0), 90: (0, 1), 270: (0, -1)}[ang]
-        ex, ey = snap(cx + dx * STUB), snap(cy + dy * STUB)
+        seen.add((cx, cy))
         if net == "NC":
             out.append(no_connect(cx, cy)); continue
+        if (cx, cy) in wired_pts:   # the block draws the wire; the net name comes from the block's names / another pin
+            continue
+        ex, ey = snap(cx + dx * STUB), snap(cy + dy * STUB)
         out.append(wire(cx, cy, ex, ey))
         if net in POWER:
-            out.append(power_symbol(POWER[net], net, ex, ey))
+            prot = ({(0, 1): 0, (1, 0): 90, (0, -1): 180, (-1, 0): 270} if net == "GND" else
+                    {(0, -1): 0, (1, 0): 270, (0, 1): 180, (-1, 0): 90})[(dx, dy)]
+            out.append(power_symbol(POWER[net], net, ex, ey, prot))
         else:
-            rot, just = {(-1, 0): (180, "right bottom"), (1, 0): (0, "left bottom"),
-                         (0, -1): (90, "left bottom"), (0, 1): (270, "right bottom")}[(dx, dy)]
-            out.append(label(net, ex, ey, rot, just))
+            rot_, just = {(-1, 0): (180, "right bottom"), (1, 0): (0, "left bottom"),
+                          (0, -1): (90, "left bottom"), (0, 1): (270, "right bottom")}[(dx, dy)]
+            out.append(label(net, ex, ey, rot_, just))
     # unlisted pins get a no-connect so ERC stays quiet (must be a deliberate choice: check the PARTS table)
     for num, name, px, py, ang, ln in pins:
-        if num not in part["pins"] and name not in part["pins"] and (px, py) not in seen:
-            seen.add((px, py)); out.append(no_connect(snap(x + px), snap(y - py)))
+        if num not in part["pins"] and name not in part["pins"] and geo[num][:2] not in seen:
+            seen.add(geo[num][:2]); out.append(no_connect(*geo[num][:2]))
             print(f"note: {part['ref']} pin {num} ({name}) left unconnected")
+    return "".join(out), bykey
+
+PARTS_BY_REF = {p["ref"]: p for p in PARTS}
+def pin_net(ref, key):
+    p = PARTS_BY_REF[ref]
+    if key in p["pins"]:
+        return p["pins"][key]
+    # the wire may name the pin by name while PARTS uses the number (or vice versa)
+    for num, name, *_ in lib_pins(lib_block(p["lib_id"])):
+        if key in (num, name):
+            alt = name if key == num else num
+            if alt in p["pins"]:
+                return p["pins"][alt]
+    sys.exit(f"{ref}.{key}: pin not in PARTS")
+
+def render_block(blk):
+    """Place the block's parts, draw its wires / junctions / net names, its box, title and note."""
+    out = []; pinpos = {}
+    key = blk["key"]
+    # which pins are wired (by ref -> set of pin numbers)
+    ends = []
+    for w in blk.get("wires", []):
+        for e in w[:2]:
+            if isinstance(e, str):
+                ends.append(e)
+    wired = {}
+    for e in ends:
+        ref, pin = e.split(".", 1)
+        wired.setdefault(ref, set()).add(pin)
+    for ref, spec in blk["place"].items():
+        if ref not in PARTS_BY_REF:
+            sys.exit(f"{key}: unknown ref {ref}")
+        x, y, rot = spec[:3]; opts = spec[3] if len(spec) > 3 else {}
+        part = PARTS_BY_REF[ref]
+        bk = {}
+        for num, name, *_ in lib_pins(lib_block(part["lib_id"])):
+            bk[num] = num; bk.setdefault(name, num)
+        wnums = {bk[p] for p in wired.get(ref, ()) if p in bk}
+        for p in wired.get(ref, ()):
+            if p not in bk:
+                sys.exit(f"{key}: {ref}.{p} is not a pin of {part['lib_id']}")
+        txt, pins = instance(part, snap(x), snap(y), rot, wired=wnums, text=opts.get("text"))
+        out.append(txt)
+        for k, v in pins.items():
+            pinpos[f"{ref}.{k}"] = v[:2]
+    # wires
+    segs = []                                   # ((x1,y1),(x2,y2))
+    pin_pts = {}                                # (x,y) -> net (from PARTS) for wired pin ends
+    for w in blk.get("wires", []):
+        a, b = w[0], w[1]; way = list(w[2]) if len(w) > 2 else []
+        pts = []
+        for e in (a, b):
+            if isinstance(e, str):
+                if e not in pinpos:
+                    sys.exit(f"{key}: wire endpoint {e} not placed in this block")
+                pts.append(pinpos[e]); ref, pin = e.split(".", 1)
+                net = pin_net(ref, pin)
+                if pin_pts.get(pinpos[e], net) != net:
+                    sys.exit(f"{key}: {e} ({net}) shares a point with net {pin_pts[pinpos[e]]}")
+                pin_pts[pinpos[e]] = net
+            else:
+                pts.append((snap(e[0]), snap(e[1])))
+        if isinstance(a, str) and isinstance(b, str):
+            na, nb = pin_net(*a.split(".", 1)), pin_net(*b.split(".", 1))
+            if na != nb:
+                sys.exit(f"{key}: wire {a} ({na}) -> {b} ({nb}) joins different nets")
+        path = [pts[0]] + [(snap(px), snap(py)) for px, py in way] + [pts[1]]
+        out.append(wire_path(path))
+        for p1, p2 in zip(path, path[1:]):
+            if p1 != p2:
+                segs.append((p1, p2))
+    # connectivity: union-find over segment ends, T-junctions and pin points
+    parent = {}
+    def find(p):
+        parent.setdefault(p, p)
+        while parent[p] != p:
+            parent[p] = parent[parent[p]]; p = parent[p]
+        return p
+    def union(a, b):
+        parent[find(a)] = find(b)
+    def on_seg(p, s):
+        (x1, y1), (x2, y2) = s
+        if x1 == x2:
+            return p[0] == x1 and min(y1, y2) < p[1] < max(y1, y2)
+        return p[1] == y1 and min(x1, x2) < p[0] < max(x1, x2)
+    endcount = {}
+    for s in segs:
+        union(s[0], s[1])
+        for p in s:
+            endcount[p] = endcount.get(p, 0) + 1
+    for p in pin_pts:
+        endcount[p] = endcount.get(p, 0) + 1
+    tjunc = set()
+    for p in list(endcount):
+        for s in segs:
+            if on_seg(p, s):
+                union(p, s[0]); tjunc.add(p)
+    for p, n in endcount.items():
+        if n >= 3 or p in tjunc:
+            out.append(junction(*p))
+    # nets of each connected component, from PARTS
+    comp_net = {}
+    for p, net in pin_pts.items():
+        r = find(p)
+        if comp_net.get(r, net) != net:
+            sys.exit(f"{key}: wires join {comp_net[r]} and {net} at {p}")
+        comp_net[r] = net
+    # explicit net names / power symbols on wire points
+    named = set()
+    for net, spots in blk.get("names", {}).items():
+        if isinstance(spots, tuple) and spots and not isinstance(spots[0], tuple):
+            spots = [spots]
+        for spot in spots:
+            p = (snap(spot[0]), snap(spot[1]))
+            on_wire = p in endcount
+            for s in segs:                      # a name in the middle of a run belongs to that run
+                if on_seg(p, s):
+                    union(p, s[0]); on_wire = True
+            if not on_wire:
+                sys.exit(f"{key}: name {net} at {p} is not on a wire")
+            r = find(p)
+            if r in comp_net and comp_net[r] != net:
+                sys.exit(f"{key}: name {net} at {p} sits on net {comp_net[r]}")
+            if r not in comp_net:
+                sys.exit(f"{key}: name {net} at {p}: no pin on that wire run")
+            if net in POWER:
+                out.append(power_symbol(POWER[net], net, p[0], p[1], spot[2] if len(spot) > 2 else 0))
+                if p not in endcount:
+                    out.append(junction(*p))
+            else:
+                ori = spot[2] if len(spot) > 2 else 0
+                just = spot[3] if len(spot) > 3 else {0: "left bottom", 180: "right bottom", 90: "left bottom", 270: "right bottom"}[ori]
+                out.append(label(net, p[0], p[1], ori, just))
+            named.add(r)
+    # every wired run must be named somewhere: by a names entry, or by an unwired pin of the same net in this block
+    unwired_nets = set()
+    for ref in blk["place"]:
+        part = PARTS_BY_REF[ref]
+        for k, net in part["pins"].items():
+            if f"{ref}.{k}" in pinpos and pinpos[f"{ref}.{k}"] not in pin_pts:
+                unwired_nets.add(net)
+    for r, net in comp_net.items():
+        if r not in named and net not in unwired_nets:
+            sys.exit(f"{key}: wired net {net} has no label / power symbol (add it to names)")
+    # box, title, note
+    x0, y0, x1, y1 = blk["box"]
+    out.append(rect(x0, y0, x1, y1))
+    out.append(text_note(blk["title"], snap(x0 + 1.27), snap(y0 - 1.27), 2.0, bold=True))
+    if blk.get("note"):
+        import textwrap
+        width = max(20, int((x1 - x0 - 2.54) / 1.05))        # ~1.05 mm per character at 1.27 mm text
+        lines = textwrap.wrap(blk["note"], width)
+        out.append(text_note("\\n".join(lines), snap(x0 + 1.27), snap(y0 + 1.27), 1.27, justify="left top"))
     return "".join(out)
+
+BLOCKS = []
+exec(open(f"{HERE}/sch_layout.py", encoding="utf-8").read())      # defines BLOCKS, BARRIER_Y, PAPER, SHEET_NOTES
 
 for _lid in POWER.values():      # power symbols are instantiated by power_symbol(), not via PARTS: embed their lib symbols
     lib_block(_lid)
 new_text = []
-i = 0
-for part in PARTS:
-    if part["ref"] in BIG:
-        new_text.append(instance(part, *BIG[part["ref"]])); continue
-    r, c = divmod(i, NCOL); i += 1
-    x, y = snap(COL0 + c * DX), snap(ROW0 + r * DY)
-    new_text.append(instance(part, x, y))
-for r, t in ROW_TITLES.items():
-    new_text.append(text_note(t, snap(COL0 - 15.24), snap(ROW0 + r * DY - 14.0), 1.4))
-new_text.append(text_note(f"{NAME}: compact ESP32-S3-WROOM-1 carrier with isolated 20 A mains relay, BL0937B metering, zero-cross detect, edge-mounted microSD / buttons, Qwiic + OLED ports.  "
-                          "GPIO map: 1 relay, 8/9 I2C, 10-13 SD, 14/15/16 CF/CF1/SEL, 17 RTC INT, 18 ZCD, 19/20 USB, 21 LED, 38 SD_CD, 40/41/42 buttons C/A/B, 43/44 UART pads, 48 RGB.",
-                          33.02, 22.86, 2.0))
-new_text.append(text_note("Mains-referenced nets (N_OUT, HV_*, IP_F, IN_F, VP_F, CF_HV, CF1_HV, SEL_HV, CF_LED, CF1_LED, DRP*, VDIV*) and L/N/E stay in the HV strip (board y >= 63.5 mm); LV copper stays y <= 57 mm.", 33.02, 27.94, 1.4))
+placed = {}
+for blk in BLOCKS:
+    for ref in blk["place"]:
+        if ref in placed:
+            sys.exit(f"{ref} placed twice ({placed[ref]} and {blk['key']})")
+        placed[ref] = blk["key"]
+    new_text.append(render_block(blk))
+unplaced = [p for p in PARTS if p["ref"] not in placed]
+if unplaced:
+    if "--allow-unplaced" not in sys.argv:
+        sys.exit(f"{len(unplaced)} parts not in any block: {[p['ref'] for p in unplaced]} (run with --allow-unplaced while migrating)")
+    gy = snap(max(b["box"][3] for b in BLOCKS) + 30) if BLOCKS else 45.72
+    new_text.append(text_note(f"UNPLACED ({len(unplaced)} parts not yet in a block)", 50.8 - 15.24, gy - 14.0, 2.0, bold=True))
+    for i, part in enumerate(unplaced):
+        r, c = divmod(i, 10)
+        new_text.append(instance(part, snap(50.8 + c * 50.8), snap(gy + r * 50.8), 0)[0])   # loose pitch: no stub may touch a neighbour
+    print(f"UNPLACED: {[p['ref'] for p in unplaced]}")
+new_text.append(polyline([(10.16, BARRIER_Y), (PAPER_W - 10.16, BARRIER_Y)], 0.5, "dash"))
+new_text.append(text_note("ISOLATION BARRIER: everything below is mains-referenced (6.4 mm clearance and creepage on the board, 1.6 mm slot).  Signals cross it only through U8 / U9 / U10 / ZC1 and the relay K1.",
+                          12.7, snap(BARRIER_Y - 1.27), 1.6, bold=True))
+for s, x, y, size in SHEET_NOTES:
+    new_text.append(text_note(s, x, y, size))
+
 
 # --------------------------------------------------------------------------- assemble
 lib_symbols_out = "\n\t(lib_symbols" + "".join("\n" + embedded[k] for k in sorted(embedded)) + "\n\t)"
@@ -559,7 +801,7 @@ header = f'''(kicad_sch
 	(generator "eeschema")
 	(generator_version "10.0")
 	(uuid "{ROOT_UUID}")
-	(paper "A2")
+	(paper "{PAPER}")
 	(title_block
 		(title "{NAME}")
 		(date "2026-11-21")
@@ -677,12 +919,34 @@ open(f"{PROJ}/fp-lib-table", "w").write(f'''(fp_lib_table
 # --------------------------------------------------------------------------- validate
 if "--no-check" not in sys.argv:
     os.makedirs(f"{PROJ}/out", exist_ok=True)
-    r = subprocess.run([KICAD_CLI, "sch", "export", "netlist", "--format", "kicadsexpr", "-o", f"{PROJ}/out/{NAME}.net", sch_path],
+    sys.path.insert(0, HERE)
+    from netcheck import read_netlist
+    net_path = f"{PROJ}/out/{NAME}.net"
+    ref_path = sys.argv[sys.argv.index("--net-ref") + 1] if "--net-ref" in sys.argv else net_path
+    ref_nets = read_netlist(ref_path)[0] if os.path.exists(ref_path) else None
+    r = subprocess.run([KICAD_CLI, "sch", "export", "netlist", "--format", "kicadsexpr", "-o", net_path, sch_path],
                        capture_output=True, text=True)
     print("netlist:", r.returncode, (r.stdout + r.stderr).strip()[-400:])
+    if ref_nets is not None:                       # regression: every (ref, pin) must sit on the same-named net as before
+        def pinmap(nets):
+            return {(ref, pin): name for name, nodes in nets.items() for ref, pin in nodes}
+        before, after = pinmap(ref_nets), pinmap(read_netlist(net_path)[0])
+        diff = [(k, before.get(k), after.get(k)) for k in sorted(set(before) | set(after)) if before.get(k) != after.get(k)]
+        if diff:
+            for k, b_, a_ in diff[:40]:
+                print(f"NET CHANGE {k[0]}.{k[1]}: {b_} -> {a_}")
+            sys.exit(f"netlist differs from {os.path.basename(ref_path)} in {len(diff)} pins: not acceptable, fix the layout")
+        print(f"netlist: identical to {os.path.basename(ref_path)} ({len(after)} pins, {len(ref_nets)} nets)")
     r = subprocess.run([KICAD_CLI, "sch", "erc", "--severity-all", "--format", "json", "-o", f"{PROJ}/out/erc.json", sch_path],
                        capture_output=True, text=True)
-    print("erc:", r.returncode, (r.stdout + r.stderr).strip()[-300:])
+    erc = json.load(open(f"{PROJ}/out/erc.json")); viol = [v for sh in erc["sheets"] for v in sh["violations"]]
+    nerr = sum(1 for v in viol if v["severity"] == "error")
+    print(f"erc: {nerr} errors, {len(viol) - nerr} warnings")
+    if nerr:
+        for v in viol:
+            if v["severity"] == "error":
+                print("  ERC", v["type"], v["description"][:100], [i.get("description", "")[:40] for i in v["items"]])
+        sys.exit("ERC errors")
     for f in os.listdir(PROJ):
         if f.endswith(".lck"):
             os.remove(f"{PROJ}/{f}")

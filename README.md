@@ -91,7 +91,8 @@ on), `../YD_ESP32_S3/YD_ESP32_S3_BREAKOUT` (logger carrier and the `attic_logger
 |---|---|
 | `ESP32-Relay-B.kicad_pro/.kicad_sch/.kicad_pcb/.kicad_dru` | KiCad 10 project. Open the `.kicad_pro`. |
 | `libs/` | Project libraries: LCSC imports (relay, terminal block, BL0937(B), optos, HT7333, USB-C, SK6805, side switch) + a WROOM-1 footprint copy with a body-only courtyard, TR5 fuse footprint, 3D models. |
-| `tools/gen_sch.py` | Regenerates the schematic, project file, DRC rules and lib tables from the `PARTS` table. Plain `python3`. |
+| `tools/gen_sch.py` | Regenerates the schematic, project file, DRC rules and lib tables from the `PARTS` table (pin -> net) and `tools/sch_layout.py` (boxed functional blocks, part positions, wires). Plain `python3`; refuses to write a netlist that differs from the previous one. |
+| `tools/sch_layout.py` | Schematic layout: 12 functional blocks (box, title, note, parts with rotation, wire list, net-name labels) in 2.54 mm units. |
 | `tools/build_pcb.py` | Regenerates the PCB (placement, outline/slot, mains copper, dropper, zones, silkscreen). KiCad's python: `/Applications/KiCad/KiCad.app/Contents/Frameworks/Python.framework/Versions/Current/bin/python3 tools/build_pcb.py` |
 | `tools/autoroute.py` | Routes the LV signals with Freerouting (Homebrew `openjdk` + `tools/freerouting/freerouting-2.5.0.jar`): mains, island and power are fixed; the router only sees the signal nets. Transplants the result into the board and runs DRC. |
 | `tools/make_outputs.sh` | ERC, zone refill with the project rules (`tools/refill.py`), DRC, PDFs, renders, STEP, JLCPCB Gerbers/drill/CPL/BOM into `out/`. |
@@ -128,6 +129,18 @@ Regenerate order: `gen_sch.py` → `build_pcb.py` → `autoroute.py` → `make_o
 * Low-voltage side: every GND / 3V3 pad is stitched to its inner plane by the build script; the WROOM sits at the
   board edge with its antenna 4.8 mm over the edge, and both LV planes are cut back 4.5 mm under the antenna.
 * DS3231MZ RTC + coin cell remain as unpopulated footprints.
+
+## Schematic organisation
+
+One A2 sheet with twelve boxed functional blocks, LV in the upper half and mains in the lower half with the isolation
+barrier drawn between them (the optocouplers and the ZCD opto sit on the line). Inside a block the parts are placed in
+signal-flow order and wired pin to pin; nets that leave a block end at a net label (same name in the other block) and
+the rails use power symbols. Blocks: ESP32-S3 module (EN / BOOT / decoupling), 5 V ORing + 3.3 V LDO, USB-C + ESD,
+user interface (buttons, status LED, RGB LED), relay driver, I2C ports / EEPROM / RTC (DNP) / microSD, isolation
+(U8-U10, ZC1), AC in / protection / PSU, relay / shunt / AC out, island supply (cap dropper), metering island
+(BL0937B), mounting / flags. `gen_sch.py` derives every wire's net from `PARTS`, rejects wires that would join two nets,
+requires every wired net to carry a label, and after export compares the new netlist pin by pin with the previous one
+(`--net-ref <file>` to compare against another), so a layout edit can never change the connectivity.
 
 ## Design status
 

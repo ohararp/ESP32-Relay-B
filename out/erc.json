@@ -1,7 +1,7 @@
 {
     "$schema": "https://schemas.kicad.org/erc.v1.json",
     "coordinate_units": "mm",
-    "date": "2026-11-27T18:36:45",
+    "date": "2026-11-29T10:59:45",
     "ignored_checks": [
         {
             "description": "Global label only appears once in the schematic",
@@ -35,127 +35,20 @@
                     "description": "Pins of type Unspecified and Power input are connected",
                     "items": [
                         {
-                            "description": "Symbol PWRLED1 Pin 1 [K, Unspecified, Line]",
+                            "description": "Symbol SW1 Pin 3 [3, Unspecified, Line]",
                             "pos": {
-                                "x": 0.4572,
-                                "y": 1.1684
+                                "x": 0.3302,
+                                "y": 1.016
                             },
-                            "uuid": "2a6875ad-36cc-4de8-83bf-451c6839d36c"
+                            "uuid": "ecc3c112-ff35-40bf-90ea-bc0f4eaa9339"
                         },
                         {
-                            "description": "Symbol #PWR035 Pin 1 [Power input, Line]",
+                            "description": "Symbol #PWR009 Pin 1 [Power input, Line]",
                             "pos": {
-                                "x": 0.4318,
-                                "y": 1.1684
+                                "x": 0.3048,
+                                "y": 1.0922
                             },
-                            "uuid": "d21587a9-7f95-44e6-85aa-b76aa50f711a"
-                        }
-                    ],
-                    "severity": "warning",
-                    "type": "pin_to_pin"
-                },
-                {
-                    "description": "The current configuration does not include the symbol library 'easyeda2kicad'",
-                    "items": [
-                        {
-                            "description": "Symbol PWRLED1 [PSC-1608U50GC-G4]",
-                            "pos": {
-                                "x": 0.508,
-                                "y": 1.1684
-                            },
-                            "uuid": "6acbfd95-64ea-447d-a5e8-aac955455e2a"
-                        }
-                    ],
-                    "severity": "warning",
-                    "type": "lib_symbol_issues"
-                },
-                {
-                    "description": "Pins of type Unspecified and Passive are connected",
-                    "items": [
-                        {
-                            "description": "Symbol PWRLED1 Pin 2 [A, Unspecified, Line]",
-                            "pos": {
-                                "x": 0.5588,
-                                "y": 1.1684
-                            },
-                            "uuid": "80d829d5-083b-4ecc-bbb4-426f33b3f4d8"
-                        },
-                        {
-                            "description": "Symbol R4 Pin 2 [Passive, Line]",
-                            "pos": {
-                                "x": 4.8514,
-                                "y": 0.8509
-                            },
-                            "uuid": "b9f6c23e-ecca-4aa3-afaf-c74a4350cd98"
-                        }
-                    ],
-                    "severity": "warning",
-                    "type": "pin_to_pin"
-                },
-                {
-                    "description": "Pins of type Unspecified and Power input are connected",
-                    "items": [
-                        {
-                            "description": "Symbol J5 Pin 6 [6, Unspecified, Line]",
-                            "pos": {
-                                "x": 0.4191,
-                                "y": 1.4859
-                            },
-                            "uuid": "667432bd-23c3-4cfb-852c-472d3474a9a3"
-                        },
-                        {
-                            "description": "Symbol #PWR055 Pin 1 [Power input, Line]",
-                            "pos": {
-                                "x": 0.4191,
-                                "y": 1.4605
-                            },
-                            "uuid": "bcfad872-dc95-49ca-8c9d-eca7f8e20a69"
-                        }
-                    ],
-                    "severity": "warning",
-                    "type": "pin_to_pin"
-                },
-                {
-                    "description": "Pins of type Unspecified and Power input are connected",
-                    "items": [
-                        {
-                            "description": "Symbol J5 Pin 1 [1, Unspecified, Line]",
-                            "pos": {
-                                "x": 0.4699,
-                                "y": 1.4859
-                            },
-                            "uuid": "6491dac1-4caf-47b9-a90e-5d2b90ef5bc4"
-                        },
-                        {
-                            "description": "Symbol #PWR052 Pin 1 [Power input, Line]",
-                            "pos": {
-                                "x": 0.4699,
-                                "y": 1.4605
-                            },
-                            "uuid": "c5d4a7db-9a03-4793-911d-25d5e0d2cac7"
-                        }
-                    ],
-                    "severity": "warning",
-                    "type": "pin_to_pin"
-                },
-                {
-                    "description": "Pins of type Unspecified and Power input are connected",
-                    "items": [
-                        {
-                            "description": "Symbol J5 Pin 2 [2, Unspecified, Line]",
-                            "pos": {
-                                "x": 0.4953,
-                                "y": 1.4859
-                            },
-                            "uuid": "1a2478b7-d94b-4cc9-b5ee-36f62e0f1b2e"
-                        },
-                        {
-                            "description": "Symbol #PWR053 Pin 1 [Power input, Line]",
-                            "pos": {
-                                "x": 0.4953,
-                                "y": 1.4605
-                            },
-                            "uuid": "97f6633e-4d9a-405e-ab1a-6925151616b3"
+                            "uuid": "bc050834-7646-4479-a576-e924f6f138b4"
                         }
                     ],
                     "severity": "warning",
@@ -165,387 +58,20 @@
                     "description": "Pins of type Unspecified and Unspecified are connected",
                     "items": [
                         {
-                            "description": "Symbol J5 Pin 3 [3, Unspecified, Line]",
+                            "description": "Symbol SW1 Pin 2 [2, Unspecified, Line]",
                             "pos": {
-                                "x": 0.5207,
-                                "y": 1.4859
+                                "x": 0.3302,
+                                "y": 1.0414
                             },
-                            "uuid": "5b26a3f4-98dc-4a66-998a-8993c13bc134"
+                            "uuid": "3b1cd00f-b793-47c4-afef-d09399d60230"
                         },
                         {
-                            "description": "Symbol J6 Pin 3 [3, Unspecified, Line]",
+                            "description": "Symbol SW1 Pin 3 [3, Unspecified, Line]",
                             "pos": {
-                                "x": 1.0033,
-                                "y": 1.4859
+                                "x": 0.3302,
+                                "y": 1.016
                             },
-                            "uuid": "c09bfe54-36d6-4119-9625-f0b20acdc202"
-                        }
-                    ],
-                    "severity": "warning",
-                    "type": "pin_to_pin"
-                },
-                {
-                    "description": "Pins of type Unspecified and Unspecified are connected",
-                    "items": [
-                        {
-                            "description": "Symbol J5 Pin 4 [4, Unspecified, Line]",
-                            "pos": {
-                                "x": 0.5461,
-                                "y": 1.4859
-                            },
-                            "uuid": "a5a9d96c-7311-4c93-86a7-d7b9b8295785"
-                        },
-                        {
-                            "description": "Symbol J6 Pin 4 [4, Unspecified, Line]",
-                            "pos": {
-                                "x": 1.0287,
-                                "y": 1.4859
-                            },
-                            "uuid": "aefff5b9-93be-45d0-95b3-0285b0e09dee"
-                        }
-                    ],
-                    "severity": "warning",
-                    "type": "pin_to_pin"
-                },
-                {
-                    "description": "Pins of type Unspecified and Power input are connected",
-                    "items": [
-                        {
-                            "description": "Symbol J5 Pin 5 [5, Unspecified, Line]",
-                            "pos": {
-                                "x": 0.5969,
-                                "y": 1.4859
-                            },
-                            "uuid": "46078770-e67d-4519-abbd-b964c071a256"
-                        },
-                        {
-                            "description": "Symbol #PWR054 Pin 1 [Power input, Line]",
-                            "pos": {
-                                "x": 0.5969,
-                                "y": 1.4605
-                            },
-                            "uuid": "3b370ec1-80fd-4f6e-8e53-d44a69c04906"
-                        }
-                    ],
-                    "severity": "warning",
-                    "type": "pin_to_pin"
-                },
-                {
-                    "description": "The current configuration does not include the symbol library 'easyeda2kicad'",
-                    "items": [
-                        {
-                            "description": "Symbol J5 [SM04B-SRSS-TB(LF)(SN)]",
-                            "pos": {
-                                "x": 0.508,
-                                "y": 1.524
-                            },
-                            "uuid": "4c824bdb-cd9b-41d0-a044-cf8a6ef0e440"
-                        }
-                    ],
-                    "severity": "warning",
-                    "type": "lib_symbol_issues"
-                },
-                {
-                    "description": "Pins of type Unspecified and Power input are connected",
-                    "items": [
-                        {
-                            "description": "Symbol J6 Pin 6 [6, Unspecified, Line]",
-                            "pos": {
-                                "x": 0.9017,
-                                "y": 1.4859
-                            },
-                            "uuid": "f3f7064e-476d-4199-95f8-f4f16032b6a8"
-                        },
-                        {
-                            "description": "Symbol #PWR059 Pin 1 [Power input, Line]",
-                            "pos": {
-                                "x": 0.9017,
-                                "y": 1.4605
-                            },
-                            "uuid": "43e7237d-ecda-4cb4-b1fb-a11b389c4c2e"
-                        }
-                    ],
-                    "severity": "warning",
-                    "type": "pin_to_pin"
-                },
-                {
-                    "description": "Pins of type Unspecified and Power input are connected",
-                    "items": [
-                        {
-                            "description": "Symbol J6 Pin 1 [1, Unspecified, Line]",
-                            "pos": {
-                                "x": 0.9525,
-                                "y": 1.4859
-                            },
-                            "uuid": "5760ff32-51b0-4ecf-8f07-eac8f6a838d5"
-                        },
-                        {
-                            "description": "Symbol #PWR056 Pin 1 [Power input, Line]",
-                            "pos": {
-                                "x": 0.9525,
-                                "y": 1.4605
-                            },
-                            "uuid": "aca00604-b250-42b9-b796-23df42f11976"
-                        }
-                    ],
-                    "severity": "warning",
-                    "type": "pin_to_pin"
-                },
-                {
-                    "description": "Pins of type Unspecified and Power input are connected",
-                    "items": [
-                        {
-                            "description": "Symbol J6 Pin 2 [2, Unspecified, Line]",
-                            "pos": {
-                                "x": 0.9779,
-                                "y": 1.4859
-                            },
-                            "uuid": "a4a5178d-db09-448b-b0f4-800f0910c147"
-                        },
-                        {
-                            "description": "Symbol #PWR057 Pin 1 [Power input, Line]",
-                            "pos": {
-                                "x": 0.9779,
-                                "y": 1.4605
-                            },
-                            "uuid": "4643be4b-499b-416d-a8c4-68b685fe2e4c"
-                        }
-                    ],
-                    "severity": "warning",
-                    "type": "pin_to_pin"
-                },
-                {
-                    "description": "Pins of type Unspecified and Passive are connected",
-                    "items": [
-                        {
-                            "description": "Symbol J6 Pin 3 [3, Unspecified, Line]",
-                            "pos": {
-                                "x": 1.0033,
-                                "y": 1.4859
-                            },
-                            "uuid": "c09bfe54-36d6-4119-9625-f0b20acdc202"
-                        },
-                        {
-                            "description": "Symbol J7 Pin 4 [Pin_4, Passive, Line]",
-                            "pos": {
-                                "x": 1.4224,
-                                "y": 1.5748
-                            },
-                            "uuid": "993d57ac-d8ed-4d6e-894f-5c7ed1b38dbf"
-                        }
-                    ],
-                    "severity": "warning",
-                    "type": "pin_to_pin"
-                },
-                {
-                    "description": "Pins of type Unspecified and Passive are connected",
-                    "items": [
-                        {
-                            "description": "Symbol J6 Pin 4 [4, Unspecified, Line]",
-                            "pos": {
-                                "x": 1.0287,
-                                "y": 1.4859
-                            },
-                            "uuid": "aefff5b9-93be-45d0-95b3-0285b0e09dee"
-                        },
-                        {
-                            "description": "Symbol J7 Pin 3 [Pin_3, Passive, Line]",
-                            "pos": {
-                                "x": 1.4224,
-                                "y": 1.5494
-                            },
-                            "uuid": "73a23a43-e738-4e5b-a615-b35f8fcf3901"
-                        }
-                    ],
-                    "severity": "warning",
-                    "type": "pin_to_pin"
-                },
-                {
-                    "description": "The current configuration does not include the symbol library 'easyeda2kicad'",
-                    "items": [
-                        {
-                            "description": "Symbol J6 [SM04B-SRSS-TB(LF)(SN)]",
-                            "pos": {
-                                "x": 0.9906,
-                                "y": 1.524
-                            },
-                            "uuid": "c3b095f1-0e7c-4d63-a049-f92ff7567313"
-                        }
-                    ],
-                    "severity": "warning",
-                    "type": "lib_symbol_issues"
-                },
-                {
-                    "description": "Pins of type Unspecified and Power input are connected",
-                    "items": [
-                        {
-                            "description": "Symbol J6 Pin 5 [5, Unspecified, Line]",
-                            "pos": {
-                                "x": 1.0795,
-                                "y": 1.4859
-                            },
-                            "uuid": "11bd70d3-fd45-4573-963c-8cfc958c531a"
-                        },
-                        {
-                            "description": "Symbol #PWR058 Pin 1 [Power input, Line]",
-                            "pos": {
-                                "x": 1.0795,
-                                "y": 1.4605
-                            },
-                            "uuid": "e8d376e8-745d-456b-a395-b2c1c4c6caa5"
-                        }
-                    ],
-                    "severity": "warning",
-                    "type": "pin_to_pin"
-                },
-                {
-                    "description": "Pins of type Unspecified and Power input are connected",
-                    "items": [
-                        {
-                            "description": "Symbol SLED1 Pin 1 [K, Unspecified, Line]",
-                            "pos": {
-                                "x": 1.4224,
-                                "y": 1.1684
-                            },
-                            "uuid": "71cc4336-91de-4551-8c00-3de188d03ca6"
-                        },
-                        {
-                            "description": "Symbol #PWR036 Pin 1 [Power input, Line]",
-                            "pos": {
-                                "x": 1.397,
-                                "y": 1.1684
-                            },
-                            "uuid": "516d02bf-1fdb-45dc-9722-127dc9771922"
-                        }
-                    ],
-                    "severity": "warning",
-                    "type": "pin_to_pin"
-                },
-                {
-                    "description": "The current configuration does not include the symbol library 'easyeda2kicad'",
-                    "items": [
-                        {
-                            "description": "Symbol SLED1 [PSC-1608U50GC-G4]",
-                            "pos": {
-                                "x": 1.4732,
-                                "y": 1.1684
-                            },
-                            "uuid": "8b77a2c1-bd70-42af-9213-6dcff037c10a"
-                        }
-                    ],
-                    "severity": "warning",
-                    "type": "lib_symbol_issues"
-                },
-                {
-                    "description": "Pins of type Unspecified and Passive are connected",
-                    "items": [
-                        {
-                            "description": "Symbol SLED1 Pin 2 [A, Unspecified, Line]",
-                            "pos": {
-                                "x": 1.524,
-                                "y": 1.1684
-                            },
-                            "uuid": "bc4a834e-ba95-4a67-9adc-a46b9b88129b"
-                        },
-                        {
-                            "description": "Symbol R8 Pin 2 [Passive, Line]",
-                            "pos": {
-                                "x": 0.9906,
-                                "y": 1.2065
-                            },
-                            "uuid": "959fbc0e-0052-4db9-a2bb-992f3a5f8647"
-                        }
-                    ],
-                    "severity": "warning",
-                    "type": "pin_to_pin"
-                },
-                {
-                    "description": "Pins of type Unspecified and Bidirectional are connected",
-                    "items": [
-                        {
-                            "description": "Symbol NP1 Pin 1 [DIN, Unspecified, Line]",
-                            "pos": {
-                                "x": 1.8542,
-                                "y": 1.1557
-                            },
-                            "uuid": "47cda8fe-5d51-4f9a-bc41-dacfe8cb93fb"
-                        },
-                        {
-                            "description": "Symbol U1 Pin 25 [IO48, Bidirectional, Line]",
-                            "pos": {
-                                "x": 5.6388,
-                                "y": 1.143
-                            },
-                            "uuid": "7b7b73e9-3b01-492c-8d37-6b6a59b26d9e"
-                        }
-                    ],
-                    "severity": "warning",
-                    "type": "pin_to_pin"
-                },
-                {
-                    "description": "Pins of type Unspecified and Power input are connected",
-                    "items": [
-                        {
-                            "description": "Symbol NP1 Pin 2 [VDD, Unspecified, Line]",
-                            "pos": {
-                                "x": 1.8542,
-                                "y": 1.1811
-                            },
-                            "uuid": "836a0962-8239-42dc-a2d9-67c17c9d5a2a"
-                        },
-                        {
-                            "description": "Symbol #PWR037 Pin 1 [Power input, Line]",
-                            "pos": {
-                                "x": 1.8288,
-                                "y": 1.1811
-                            },
-                            "uuid": "36a93298-1d8e-4600-b1ec-07f305d8503a"
-                        }
-                    ],
-                    "severity": "warning",
-                    "type": "pin_to_pin"
-                },
-                {
-                    "description": "Pins of type Unspecified and Power input are connected",
-                    "items": [
-                        {
-                            "description": "Symbol NP1 Pin 4 [GND, Unspecified, Line]",
-                            "pos": {
-                                "x": 2.0574,
-                                "y": 1.1557
-                            },
-                            "uuid": "bd664cfe-8c56-44f4-b47e-2cbe70338064"
-                        },
-                        {
-                            "description": "Symbol #PWR038 Pin 1 [Power input, Line]",
-                            "pos": {
-                                "x": 2.0828,
-                                "y": 1.1557
-                            },
-                            "uuid": "5f070f58-0300-43ef-971e-0d992e214b00"
-                        }
-                    ],
-                    "severity": "warning",
-                    "type": "pin_to_pin"
-                },
-                {
-                    "description": "Pins of type Unspecified and Passive are connected",
-                    "items": [
-                        {
-                            "description": "Symbol SW1 Pin 1 [1, Unspecified, Line]",
-                            "pos": {
-                                "x": 2.3622,
-                                "y": 0.4572
-                            },
-                            "uuid": "790f7792-8f6d-4029-95a1-f0997ea6fa29"
-                        },
-                        {
-                            "description": "Symbol C4 Pin 1 [Passive, Line]",
-                            "pos": {
-                                "x": 1.9558,
-                                "y": 0.4191
-                            },
-                            "uuid": "caf7a4ba-632f-4912-9887-0c8c78d190f2"
+                            "uuid": "ecc3c112-ff35-40bf-90ea-bc0f4eaa9339"
                         }
                     ],
                     "severity": "warning",
@@ -557,64 +83,18 @@
                         {
                             "description": "Symbol SW1 Pin 4 [4, Unspecified, Line]",
                             "pos": {
-                                "x": 2.3622,
-                                "y": 0.4826
+                                "x": 0.4826,
+                                "y": 1.016
                             },
-                            "uuid": "a8e9efa9-b30e-4e0e-ad7d-5a321756ffbc"
-                        },
-                        {
-                            "description": "Symbol #PWR011 Pin 1 [Power input, Line]",
-                            "pos": {
-                                "x": 2.3368,
-                                "y": 0.4826
-                            },
-                            "uuid": "291d4c34-bd52-4d0a-a376-5c7d5e850338"
-                        }
-                    ],
-                    "severity": "warning",
-                    "type": "pin_to_pin"
-                },
-                {
-                    "description": "Pins of type Unspecified and Power input are connected",
-                    "items": [
-                        {
-                            "description": "Symbol SW1 Pin 2 [2, Unspecified, Line]",
-                            "pos": {
-                                "x": 2.5146,
-                                "y": 0.4572
-                            },
-                            "uuid": "7d0a6143-97ff-45e9-a61d-9ae53773c235"
-                        },
-                        {
-                            "description": "Symbol #PWR009 Pin 1 [Power input, Line]",
-                            "pos": {
-                                "x": 2.54,
-                                "y": 0.4572
-                            },
-                            "uuid": "544d5c6c-6805-4734-b68b-210b21da170a"
-                        }
-                    ],
-                    "severity": "warning",
-                    "type": "pin_to_pin"
-                },
-                {
-                    "description": "Pins of type Unspecified and Power input are connected",
-                    "items": [
-                        {
-                            "description": "Symbol SW1 Pin 3 [3, Unspecified, Line]",
-                            "pos": {
-                                "x": 2.5146,
-                                "y": 0.4826
-                            },
-                            "uuid": "44d53ea9-f074-4314-af02-9dfe15266fe8"
+                            "uuid": "9e53b0d9-d7e9-48ab-a971-075de5fd548d"
                         },
                         {
                             "description": "Symbol #PWR010 Pin 1 [Power input, Line]",
                             "pos": {
-                                "x": 2.54,
-                                "y": 0.4826
+                                "x": 0.508,
+                                "y": 0.9652
                             },
-                            "uuid": "f792f095-5ca2-4122-9a13-611783603d45"
+                            "uuid": "14958dc1-884b-4b99-92d6-20ad238e7feb"
                         }
                     ],
                     "severity": "warning",
@@ -624,196 +104,20 @@
                     "description": "Pins of type Unspecified and Passive are connected",
                     "items": [
                         {
-                            "description": "Symbol D2 Pin 1 [K, Unspecified, Line]",
+                            "description": "Symbol SW1 Pin 1 [1, Unspecified, Line]",
                             "pos": {
-                                "x": 1.4224,
-                                "y": 2.2352
+                                "x": 0.4826,
+                                "y": 1.0414
                             },
-                            "uuid": "99d88ccb-792b-4925-98c1-20a5e93820be"
+                            "uuid": "305e9067-e826-4e55-a365-a06ed6b3fe2b"
                         },
                         {
-                            "description": "Symbol D1 Pin 2 [A, Passive, Line]",
+                            "description": "Symbol C4 Pin 1 [Passive, Line]",
                             "pos": {
-                                "x": 0.5461,
-                                "y": 2.2352
+                                "x": 0.5842,
+                                "y": 1.0795
                             },
-                            "uuid": "7cfe02ab-6db0-4898-92d5-c1d30b98d6b9"
-                        }
-                    ],
-                    "severity": "warning",
-                    "type": "pin_to_pin"
-                },
-                {
-                    "description": "The current configuration does not include the symbol library 'easyeda2kicad'",
-                    "items": [
-                        {
-                            "description": "Symbol D2 [PSC-1608U50GC-G4]",
-                            "pos": {
-                                "x": 1.4732,
-                                "y": 2.2352
-                            },
-                            "uuid": "15739579-5f2e-40c7-9d77-794329e5591a"
-                        }
-                    ],
-                    "severity": "warning",
-                    "type": "lib_symbol_issues"
-                },
-                {
-                    "description": "Pins of type Unspecified and Passive are connected",
-                    "items": [
-                        {
-                            "description": "Symbol D2 Pin 2 [A, Unspecified, Line]",
-                            "pos": {
-                                "x": 1.524,
-                                "y": 2.2352
-                            },
-                            "uuid": "ea7f6c3e-1fd3-46a4-a553-2728269d81af"
-                        },
-                        {
-                            "description": "Symbol R27 Pin 2 [Passive, Line]",
-                            "pos": {
-                                "x": 0.9906,
-                                "y": 2.2733
-                            },
-                            "uuid": "eea434f1-8b47-4201-9f5b-74e4f56a6510"
-                        }
-                    ],
-                    "severity": "warning",
-                    "type": "pin_to_pin"
-                },
-                {
-                    "description": "Pins of type Unspecified and Passive are connected",
-                    "items": [
-                        {
-                            "description": "Symbol U8 Pin 1 [1, Unspecified, Line]",
-                            "pos": {
-                                "x": 1.8415,
-                                "y": 2.2098
-                            },
-                            "uuid": "328611ef-8b3c-4546-9ed4-fc2b331850d4"
-                        },
-                        {
-                            "description": "Symbol R19 Pin 2 [Passive, Line]",
-                            "pos": {
-                                "x": 3.8862,
-                                "y": 3.6957
-                            },
-                            "uuid": "18dbd6c2-1893-428f-9ca2-9f021a438db3"
-                        }
-                    ],
-                    "severity": "warning",
-                    "type": "pin_to_pin"
-                },
-                {
-                    "description": "Pins of type Unspecified and Bidirectional are connected",
-                    "items": [
-                        {
-                            "description": "Symbol SW2 Pin 1 [1, Unspecified, Line]",
-                            "pos": {
-                                "x": 2.8448,
-                                "y": 0.4572
-                            },
-                            "uuid": "c60008a8-da9c-4fe1-9af5-1143f7dee261"
-                        },
-                        {
-                            "description": "Symbol U1 Pin 27 [IO0, Bidirectional, Line]",
-                            "pos": {
-                                "x": 5.334,
-                                "y": 0.7366
-                            },
-                            "uuid": "01a601ba-27fb-439d-b6eb-5f9dd52b5706"
-                        }
-                    ],
-                    "severity": "warning",
-                    "type": "pin_to_pin"
-                },
-                {
-                    "description": "Pins of type Unspecified and Power input are connected",
-                    "items": [
-                        {
-                            "description": "Symbol SW2 Pin 4 [4, Unspecified, Line]",
-                            "pos": {
-                                "x": 2.8448,
-                                "y": 0.4826
-                            },
-                            "uuid": "e3ee4553-cb01-4dfa-bc9d-ed5cc35b47f4"
-                        },
-                        {
-                            "description": "Symbol #PWR014 Pin 1 [Power input, Line]",
-                            "pos": {
-                                "x": 2.8194,
-                                "y": 0.4826
-                            },
-                            "uuid": "ac615022-55dc-4d57-8729-14b05f951068"
-                        }
-                    ],
-                    "severity": "warning",
-                    "type": "pin_to_pin"
-                },
-                {
-                    "description": "Pins of type Unspecified and Passive are connected",
-                    "items": [
-                        {
-                            "description": "Symbol U8 Pin 2 [2, Unspecified, Line]",
-                            "pos": {
-                                "x": 1.8415,
-                                "y": 2.2606
-                            },
-                            "uuid": "46543ffa-c6fd-4da1-a451-f8f1c82becde"
-                        },
-                        {
-                            "description": "Symbol RSH1 Pin 2 [Passive, Line]",
-                            "pos": {
-                                "x": 1.9558,
-                                "y": 2.9845
-                            },
-                            "uuid": "a339a12f-708b-432e-a6fa-c7d2219c2b7f"
-                        }
-                    ],
-                    "severity": "warning",
-                    "type": "pin_to_pin"
-                },
-                {
-                    "description": "Pins of type Unspecified and Power input are connected",
-                    "items": [
-                        {
-                            "description": "Symbol U8 Pin 4 [4, Unspecified, Line]",
-                            "pos": {
-                                "x": 2.0701,
-                                "y": 2.2098
-                            },
-                            "uuid": "7140123e-e74c-4fbf-8f69-93a6d29d12ba"
-                        },
-                        {
-                            "description": "Symbol #PWR091 Pin 1 [Power input, Line]",
-                            "pos": {
-                                "x": 2.0955,
-                                "y": 2.2098
-                            },
-                            "uuid": "019fd419-c0cb-4139-9a07-aa104c6ac7cd"
-                        }
-                    ],
-                    "severity": "warning",
-                    "type": "pin_to_pin"
-                },
-                {
-                    "description": "Pins of type Unspecified and Power input are connected",
-                    "items": [
-                        {
-                            "description": "Symbol SW2 Pin 2 [2, Unspecified, Line]",
-                            "pos": {
-                                "x": 2.9972,
-                                "y": 0.4572
-                            },
-                            "uuid": "c8891d22-c738-47be-9f86-854bd8e22e0a"
-                        },
-                        {
-                            "description": "Symbol #PWR012 Pin 1 [Power input, Line]",
-                            "pos": {
-                                "x": 3.0226,
-                                "y": 0.4572
-                            },
-                            "uuid": "ce343b78-4324-42de-8f70-83cb6a5f7880"
+                            "uuid": "e9d102de-3c29-4e32-ad7b-c714b2647493"
                         }
                     ],
                     "severity": "warning",
@@ -825,41 +129,64 @@
                         {
                             "description": "Symbol SW2 Pin 3 [3, Unspecified, Line]",
                             "pos": {
-                                "x": 2.9972,
-                                "y": 0.4826
+                                "x": 0.3302,
+                                "y": 1.2954
                             },
-                            "uuid": "02300d04-4449-4e5e-a9b3-c42eeff7c64e"
+                            "uuid": "ab4cd23e-23ed-4957-af9c-a113d4754f16"
                         },
                         {
-                            "description": "Symbol #PWR013 Pin 1 [Power input, Line]",
+                            "description": "Symbol #PWR011 Pin 1 [Power input, Line]",
                             "pos": {
-                                "x": 3.0226,
-                                "y": 0.4826
+                                "x": 0.3048,
+                                "y": 1.3716
                             },
-                            "uuid": "07385558-aa60-497f-a789-5a36036ea225"
+                            "uuid": "b0c23089-39cf-4fbf-bdcf-d86e04b88ddc"
                         }
                     ],
                     "severity": "warning",
                     "type": "pin_to_pin"
                 },
                 {
-                    "description": "Pins of type Unspecified and Passive are connected",
+                    "description": "Pins of type Unspecified and Unspecified are connected",
                     "items": [
                         {
-                            "description": "Symbol U8 Pin 3 [3, Unspecified, Line]",
+                            "description": "Symbol SW2 Pin 2 [2, Unspecified, Line]",
                             "pos": {
-                                "x": 2.0701,
-                                "y": 2.2606
+                                "x": 0.3302,
+                                "y": 1.3208
                             },
-                            "uuid": "23ef5e97-72bc-49d6-8fc9-f8b9eb3fb740"
+                            "uuid": "148a7fcf-928f-4219-9b08-672c183663e7"
                         },
                         {
-                            "description": "Symbol R20 Pin 1 [Passive, Line]",
+                            "description": "Symbol SW2 Pin 3 [3, Unspecified, Line]",
                             "pos": {
-                                "x": 2.4384,
-                                "y": 2.1971
+                                "x": 0.3302,
+                                "y": 1.2954
                             },
-                            "uuid": "3aaa434b-9c2d-429d-9763-0809dcab97bd"
+                            "uuid": "ab4cd23e-23ed-4957-af9c-a113d4754f16"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "pin_to_pin"
+                },
+                {
+                    "description": "Pins of type Unspecified and Power input are connected",
+                    "items": [
+                        {
+                            "description": "Symbol SW2 Pin 4 [4, Unspecified, Line]",
+                            "pos": {
+                                "x": 0.4826,
+                                "y": 1.2954
+                            },
+                            "uuid": "8c49853a-d303-4100-95f8-7d309c7a607e"
+                        },
+                        {
+                            "description": "Symbol #PWR012 Pin 1 [Power input, Line]",
+                            "pos": {
+                                "x": 0.508,
+                                "y": 1.2446
+                            },
+                            "uuid": "cc57e0b3-4a04-4f18-b63e-6d90e4dc7381"
                         }
                     ],
                     "severity": "warning",
@@ -869,480 +196,20 @@
                     "description": "Pins of type Unspecified and Bidirectional are connected",
                     "items": [
                         {
-                            "description": "Symbol BA1 Pin 1 [1, Unspecified, Line]",
+                            "description": "Symbol SW2 Pin 1 [1, Unspecified, Line]",
                             "pos": {
-                                "x": 2.8448,
-                                "y": 1.1684
+                                "x": 0.4826,
+                                "y": 1.3208
                             },
-                            "uuid": "10cdbc01-b2f2-4e9f-832c-9585572aea58"
+                            "uuid": "ca95181b-7cb9-472a-836f-667ffc56afdd"
                         },
                         {
-                            "description": "Symbol U1 Pin 34 [IO41, Bidirectional, Line]",
+                            "description": "Symbol U1 Pin 27 [IO0, Bidirectional, Line]",
                             "pos": {
-                                "x": 5.6388,
-                                "y": 1.016
+                                "x": 0.8128,
+                                "y": 1.143
                             },
-                            "uuid": "6047605c-c42f-4d12-801b-573df5deb1a1"
-                        }
-                    ],
-                    "severity": "warning",
-                    "type": "pin_to_pin"
-                },
-                {
-                    "description": "Pins of type Unspecified and Power input are connected",
-                    "items": [
-                        {
-                            "description": "Symbol BA1 Pin 4 [4, Unspecified, Line]",
-                            "pos": {
-                                "x": 2.8448,
-                                "y": 1.1938
-                            },
-                            "uuid": "f9bf0095-e6db-45cb-b87b-3a72f6bdda1b"
-                        },
-                        {
-                            "description": "Symbol #PWR043 Pin 1 [Power input, Line]",
-                            "pos": {
-                                "x": 2.8194,
-                                "y": 1.1938
-                            },
-                            "uuid": "63c3a94e-c0fb-4c1b-a34c-cb4a731c08e1"
-                        }
-                    ],
-                    "severity": "warning",
-                    "type": "pin_to_pin"
-                },
-                {
-                    "description": "Pins of type Unspecified and Passive are connected",
-                    "items": [
-                        {
-                            "description": "Symbol J3 Pin 1 [1, Unspecified, Line]",
-                            "pos": {
-                                "x": 1.9177,
-                                "y": 2.5654
-                            },
-                            "uuid": "42c15b4a-c9ea-4a65-9e28-940cc063f464"
-                        },
-                        {
-                            "description": "Symbol F1 Pin 1 [Passive, Line]",
-                            "pos": {
-                                "x": 2.4384,
-                                "y": 2.5527
-                            },
-                            "uuid": "b8cb3991-1126-452d-a95d-9555547c617d"
-                        }
-                    ],
-                    "severity": "warning",
-                    "type": "pin_to_pin"
-                },
-                {
-                    "description": "Pins of type Unspecified and Power input are connected",
-                    "items": [
-                        {
-                            "description": "Symbol BA1 Pin 2 [2, Unspecified, Line]",
-                            "pos": {
-                                "x": 2.9972,
-                                "y": 1.1684
-                            },
-                            "uuid": "ade549e1-633a-40a5-a03f-50d7b46a7a83"
-                        },
-                        {
-                            "description": "Symbol #PWR041 Pin 1 [Power input, Line]",
-                            "pos": {
-                                "x": 3.0226,
-                                "y": 1.1684
-                            },
-                            "uuid": "5062ade8-a175-4525-9887-681a25e93b5a"
-                        }
-                    ],
-                    "severity": "warning",
-                    "type": "pin_to_pin"
-                },
-                {
-                    "description": "Pins of type Unspecified and Passive are connected",
-                    "items": [
-                        {
-                            "description": "Symbol J3 Pin 2 [2, Unspecified, Line]",
-                            "pos": {
-                                "x": 1.9177,
-                                "y": 2.5908
-                            },
-                            "uuid": "8fc1e841-34b2-4477-a4f2-886eec91e7b4"
-                        },
-                        {
-                            "description": "Symbol RSH1 Pin 1 [Passive, Line]",
-                            "pos": {
-                                "x": 1.9558,
-                                "y": 2.9083
-                            },
-                            "uuid": "255fdbe4-d986-4747-a954-433d67e16ae7"
-                        }
-                    ],
-                    "severity": "warning",
-                    "type": "pin_to_pin"
-                },
-                {
-                    "description": "Pins of type Unspecified and Power input are connected",
-                    "items": [
-                        {
-                            "description": "Symbol BA1 Pin 3 [3, Unspecified, Line]",
-                            "pos": {
-                                "x": 2.9972,
-                                "y": 1.1938
-                            },
-                            "uuid": "2b7264d8-166d-45b1-a167-2bc0bd690fe5"
-                        },
-                        {
-                            "description": "Symbol #PWR042 Pin 1 [Power input, Line]",
-                            "pos": {
-                                "x": 3.0226,
-                                "y": 1.1938
-                            },
-                            "uuid": "48a185f7-9e8d-4f9a-86dc-a351df57c1f1"
-                        }
-                    ],
-                    "severity": "warning",
-                    "type": "pin_to_pin"
-                },
-                {
-                    "description": "Pins of type Unspecified and Unspecified are connected",
-                    "items": [
-                        {
-                            "description": "Symbol J3 Pin 3 [3, Unspecified, Line]",
-                            "pos": {
-                                "x": 1.9177,
-                                "y": 2.6162
-                            },
-                            "uuid": "76ae0e33-4505-43c6-ab9c-1ffa4d69674c"
-                        },
-                        {
-                            "description": "Symbol J4 Pin 1 [1, Unspecified, Line]",
-                            "pos": {
-                                "x": 1.4351,
-                                "y": 2.921
-                            },
-                            "uuid": "5e9e44c5-0975-4ccb-9976-39bf2645b39f"
-                        }
-                    ],
-                    "severity": "warning",
-                    "type": "pin_to_pin"
-                },
-                {
-                    "description": "Pins of type Unspecified and Passive are connected",
-                    "items": [
-                        {
-                            "description": "Symbol J4 Pin 2 [2, Unspecified, Line]",
-                            "pos": {
-                                "x": 1.4351,
-                                "y": 2.9464
-                            },
-                            "uuid": "1e4d8dad-b5a0-4ebd-b40e-aaf93968b03f"
-                        },
-                        {
-                            "description": "Symbol RSH1 Pin 2 [Passive, Line]",
-                            "pos": {
-                                "x": 1.9558,
-                                "y": 2.9845
-                            },
-                            "uuid": "a339a12f-708b-432e-a6fa-c7d2219c2b7f"
-                        }
-                    ],
-                    "severity": "warning",
-                    "type": "pin_to_pin"
-                },
-                {
-                    "description": "Pins of type Unspecified and Power input are connected",
-                    "items": [
-                        {
-                            "description": "Symbol J1 Pin A1 [A1, Unspecified, Line]",
-                            "pos": {
-                                "x": 3.2639,
-                                "y": 0.4064
-                            },
-                            "uuid": "c8bfc91c-2193-46e1-8553-9b88a652dddf"
-                        },
-                        {
-                            "description": "Symbol #PWR015 Pin 1 [Power input, Line]",
-                            "pos": {
-                                "x": 3.2639,
-                                "y": 0.381
-                            },
-                            "uuid": "576901f0-922b-4e54-8cf9-e06ac0497318"
-                        }
-                    ],
-                    "severity": "warning",
-                    "type": "pin_to_pin"
-                },
-                {
-                    "description": "Pins of type Unspecified and Passive are connected",
-                    "items": [
-                        {
-                            "description": "Symbol J4 Pin 3 [3, Unspecified, Line]",
-                            "pos": {
-                                "x": 1.4351,
-                                "y": 2.9718
-                            },
-                            "uuid": "a20647d9-38ef-48e7-b6a5-e3892aabab8f"
-                        },
-                        {
-                            "description": "Symbol CS1 Pin 2 [Passive, Line]",
-                            "pos": {
-                                "x": 0.9906,
-                                "y": 2.9845
-                            },
-                            "uuid": "edeeba67-d7dd-47ce-9db6-fa40aa1cee06"
-                        }
-                    ],
-                    "severity": "warning",
-                    "type": "pin_to_pin"
-                },
-                {
-                    "description": "Pins of type Unspecified and Power input are connected",
-                    "items": [
-                        {
-                            "description": "Symbol J1 Pin A4 [A4, Unspecified, Line]",
-                            "pos": {
-                                "x": 3.2893,
-                                "y": 0.4064
-                            },
-                            "uuid": "139cfd11-a58f-41df-9e32-0ad4690d75ba"
-                        },
-                        {
-                            "description": "Symbol #PWR017 Pin 1 [Power input, Line]",
-                            "pos": {
-                                "x": 3.2893,
-                                "y": 0.381
-                            },
-                            "uuid": "5fe9135c-2567-497e-af2b-7f36e11d4f22"
-                        }
-                    ],
-                    "severity": "warning",
-                    "type": "pin_to_pin"
-                },
-                {
-                    "description": "Pins of type Unspecified and Passive are connected",
-                    "items": [
-                        {
-                            "description": "Symbol J1 Pin A5 [A5, Unspecified, Line]",
-                            "pos": {
-                                "x": 3.3401,
-                                "y": 0.4064
-                            },
-                            "uuid": "b099ad97-63e6-4420-8f15-255d340a1607"
-                        },
-                        {
-                            "description": "Symbol R1 Pin 1 [Passive, Line]",
-                            "pos": {
-                                "x": 3.8862,
-                                "y": 0.4191
-                            },
-                            "uuid": "e706c8b3-ea87-4939-bd25-e03ff0e117a2"
-                        }
-                    ],
-                    "severity": "warning",
-                    "type": "pin_to_pin"
-                },
-                {
-                    "description": "Pins of type Unspecified and Passive are connected",
-                    "items": [
-                        {
-                            "description": "Symbol J1 Pin B7 [B7, Unspecified, Line]",
-                            "pos": {
-                                "x": 3.3655,
-                                "y": 0.4064
-                            },
-                            "uuid": "f3be0698-8a4e-4859-9fd2-851e5cf13089"
-                        },
-                        {
-                            "description": "Symbol U3 Pin 1 [I/O1, Passive, Line]",
-                            "pos": {
-                                "x": 4.8006,
-                                "y": 0.4572
-                            },
-                            "uuid": "e70691ad-a1ac-4c26-9107-c7433edc8db7"
-                        }
-                    ],
-                    "severity": "warning",
-                    "type": "pin_to_pin"
-                },
-                {
-                    "description": "Pins of type Unspecified and Unspecified are connected",
-                    "items": [
-                        {
-                            "description": "Symbol J1 Pin A6 [A6, Unspecified, Line]",
-                            "pos": {
-                                "x": 3.3909,
-                                "y": 0.4064
-                            },
-                            "uuid": "d6a7c632-947f-4c8f-a4b7-2a442810511a"
-                        },
-                        {
-                            "description": "Symbol J1 Pin B6 [B6, Unspecified, Line]",
-                            "pos": {
-                                "x": 3.4417,
-                                "y": 0.4064
-                            },
-                            "uuid": "fed8d435-85ff-48df-9b0d-45e2cbb22d92"
-                        }
-                    ],
-                    "severity": "warning",
-                    "type": "pin_to_pin"
-                },
-                {
-                    "description": "Pins of type Unspecified and Unspecified are connected",
-                    "items": [
-                        {
-                            "description": "Symbol J1 Pin A7 [A7, Unspecified, Line]",
-                            "pos": {
-                                "x": 3.4163,
-                                "y": 0.4064
-                            },
-                            "uuid": "1753b12e-02f7-4ea4-90a8-02de6133a0a8"
-                        },
-                        {
-                            "description": "Symbol J1 Pin B7 [B7, Unspecified, Line]",
-                            "pos": {
-                                "x": 3.3655,
-                                "y": 0.4064
-                            },
-                            "uuid": "f3be0698-8a4e-4859-9fd2-851e5cf13089"
-                        }
-                    ],
-                    "severity": "warning",
-                    "type": "pin_to_pin"
-                },
-                {
-                    "description": "Pins of type Unspecified and Power input are connected",
-                    "items": [
-                        {
-                            "description": "Symbol J1 Pin 1 [1, Unspecified, Line]",
-                            "pos": {
-                                "x": 3.4036,
-                                "y": 0.5334
-                            },
-                            "uuid": "9215d612-2f73-4e2e-84ed-5a574a05d079"
-                        },
-                        {
-                            "description": "Symbol #PWR019 Pin 1 [Power input, Line]",
-                            "pos": {
-                                "x": 3.4036,
-                                "y": 0.5588
-                            },
-                            "uuid": "a81fdb41-d4f1-4313-8dbc-7d04e0217522"
-                        }
-                    ],
-                    "severity": "warning",
-                    "type": "pin_to_pin"
-                },
-                {
-                    "description": "Pins of type Unspecified and Passive are connected",
-                    "items": [
-                        {
-                            "description": "Symbol J1 Pin B6 [B6, Unspecified, Line]",
-                            "pos": {
-                                "x": 3.4417,
-                                "y": 0.4064
-                            },
-                            "uuid": "fed8d435-85ff-48df-9b0d-45e2cbb22d92"
-                        },
-                        {
-                            "description": "Symbol U3 Pin 3 [I/O2, Passive, Line]",
-                            "pos": {
-                                "x": 4.8006,
-                                "y": 0.4826
-                            },
-                            "uuid": "7e0089f7-b79c-4eec-9fa8-dea9e4705394"
-                        }
-                    ],
-                    "severity": "warning",
-                    "type": "pin_to_pin"
-                },
-                {
-                    "description": "Pins of type Unspecified and Passive are connected",
-                    "items": [
-                        {
-                            "description": "Symbol J1 Pin B5 [B5, Unspecified, Line]",
-                            "pos": {
-                                "x": 3.4925,
-                                "y": 0.4064
-                            },
-                            "uuid": "af22e2b8-a39e-45d7-b42c-49345a01fb93"
-                        },
-                        {
-                            "description": "Symbol R2 Pin 1 [Passive, Line]",
-                            "pos": {
-                                "x": 4.3688,
-                                "y": 0.4191
-                            },
-                            "uuid": "e320dc06-75db-48b3-8d04-8cd4d0c794fc"
-                        }
-                    ],
-                    "severity": "warning",
-                    "type": "pin_to_pin"
-                },
-                {
-                    "description": "Pins of type Unspecified and Bidirectional are connected",
-                    "items": [
-                        {
-                            "description": "Symbol BB1 Pin 1 [1, Unspecified, Line]",
-                            "pos": {
-                                "x": 3.3274,
-                                "y": 1.1684
-                            },
-                            "uuid": "37da62bc-9142-46a0-9818-108efd021833"
-                        },
-                        {
-                            "description": "Symbol U1 Pin 35 [IO42, Bidirectional, Line]",
-                            "pos": {
-                                "x": 5.6388,
-                                "y": 1.0414
-                            },
-                            "uuid": "e3d06277-63fc-4fae-b4a7-906555100b9d"
-                        }
-                    ],
-                    "severity": "warning",
-                    "type": "pin_to_pin"
-                },
-                {
-                    "description": "Pins of type Unspecified and Power input are connected",
-                    "items": [
-                        {
-                            "description": "Symbol BB1 Pin 4 [4, Unspecified, Line]",
-                            "pos": {
-                                "x": 3.3274,
-                                "y": 1.1938
-                            },
-                            "uuid": "b1e0ac3e-6e15-422c-a590-67c9028a3012"
-                        },
-                        {
-                            "description": "Symbol #PWR046 Pin 1 [Power input, Line]",
-                            "pos": {
-                                "x": 3.302,
-                                "y": 1.1938
-                            },
-                            "uuid": "de622988-3991-4361-8ee0-ac16dd747efd"
-                        }
-                    ],
-                    "severity": "warning",
-                    "type": "pin_to_pin"
-                },
-                {
-                    "description": "Pins of type Unspecified and Power input are connected",
-                    "items": [
-                        {
-                            "description": "Symbol J1 Pin A9 [A9, Unspecified, Line]",
-                            "pos": {
-                                "x": 3.5179,
-                                "y": 0.4064
-                            },
-                            "uuid": "8baa229c-d29e-4d2a-ba06-80e61bc86cf3"
-                        },
-                        {
-                            "description": "Symbol #PWR018 Pin 1 [Power input, Line]",
-                            "pos": {
-                                "x": 3.5179,
-                                "y": 0.381
-                            },
-                            "uuid": "202dffdc-4dc7-4d27-b2fb-da6d91aa3a60"
+                            "uuid": "d1a9acdb-9e15-4883-a8a3-1074e767c50f"
                         }
                     ],
                     "severity": "warning",
@@ -1354,64 +221,18 @@
                         {
                             "description": "Symbol J1 Pin A12 [A12, Unspecified, Line]",
                             "pos": {
-                                "x": 3.5433,
-                                "y": 0.4064
+                                "x": 2.0955,
+                                "y": 1.5748
                             },
-                            "uuid": "3269c4ad-cabf-41d8-8b64-c9b215f3dfb9"
+                            "uuid": "7fc39d90-e3d4-4608-9e5c-83873c18d407"
                         },
                         {
-                            "description": "Symbol #PWR016 Pin 1 [Power input, Line]",
+                            "description": "Symbol #PWR023 Pin 1 [Power input, Line]",
                             "pos": {
-                                "x": 3.5433,
-                                "y": 0.381
+                                "x": 2.0955,
+                                "y": 1.6002
                             },
-                            "uuid": "6648aa3e-4e2b-4bc5-b355-5bdc95cdb204"
-                        }
-                    ],
-                    "severity": "warning",
-                    "type": "pin_to_pin"
-                },
-                {
-                    "description": "Pins of type Unspecified and Passive are connected",
-                    "items": [
-                        {
-                            "description": "Symbol U9 Pin 1 [1, Unspecified, Line]",
-                            "pos": {
-                                "x": 2.8067,
-                                "y": 2.2098
-                            },
-                            "uuid": "06617aa8-23c3-4361-9a40-0d4a809d3e38"
-                        },
-                        {
-                            "description": "Symbol R21 Pin 2 [Passive, Line]",
-                            "pos": {
-                                "x": 4.3688,
-                                "y": 3.6957
-                            },
-                            "uuid": "8d770954-1642-4b0b-9d33-11e4ed55013b"
-                        }
-                    ],
-                    "severity": "warning",
-                    "type": "pin_to_pin"
-                },
-                {
-                    "description": "Pins of type Unspecified and Passive are connected",
-                    "items": [
-                        {
-                            "description": "Symbol U9 Pin 2 [2, Unspecified, Line]",
-                            "pos": {
-                                "x": 2.8067,
-                                "y": 2.2606
-                            },
-                            "uuid": "517e07ca-4360-47d5-8d4e-741810f16b2d"
-                        },
-                        {
-                            "description": "Symbol R12 Pin 1 [Passive, Line]",
-                            "pos": {
-                                "x": 2.921,
-                                "y": 3.2639
-                            },
-                            "uuid": "c2c32b02-a5ba-40ba-9355-65e56526e8db"
+                            "uuid": "b18af4ea-8b0a-4136-bfd3-54bccb4d1cd5"
                         }
                     ],
                     "severity": "warning",
@@ -1421,20 +242,43 @@
                     "description": "Pins of type Unspecified and Power input are connected",
                     "items": [
                         {
-                            "description": "Symbol BB1 Pin 2 [2, Unspecified, Line]",
+                            "description": "Symbol J1 Pin A9 [A9, Unspecified, Line]",
                             "pos": {
-                                "x": 3.4798,
-                                "y": 1.1684
+                                "x": 2.1209,
+                                "y": 1.5748
                             },
-                            "uuid": "5faa5abb-7d30-4bb2-9b2f-dd48808b0689"
+                            "uuid": "ded9e885-bca1-47b6-9df9-c5509ca1df63"
                         },
                         {
-                            "description": "Symbol #PWR044 Pin 1 [Power input, Line]",
+                            "description": "Symbol #PWR028 Pin 1 [Power input, Line]",
                             "pos": {
-                                "x": 3.5052,
-                                "y": 1.1684
+                                "x": 2.2352,
+                                "y": 1.397
                             },
-                            "uuid": "f7f24e05-d595-458f-a0dc-39417b90e314"
+                            "uuid": "770d52b5-17d4-4b35-a2cf-45cb564ed4c3"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "pin_to_pin"
+                },
+                {
+                    "description": "Pins of type Unspecified and Passive are connected",
+                    "items": [
+                        {
+                            "description": "Symbol J1 Pin B5 [B5, Unspecified, Line]",
+                            "pos": {
+                                "x": 2.1463,
+                                "y": 1.5748
+                            },
+                            "uuid": "00302fd2-3bbe-4cdf-8a4f-01d183d46c82"
+                        },
+                        {
+                            "description": "Symbol R2 Pin 1 [Passive, Line]",
+                            "pos": {
+                                "x": 2.1463,
+                                "y": 1.6891
+                            },
+                            "uuid": "7e319fe3-daf4-4e14-91b5-da4936ab381a"
                         }
                     ],
                     "severity": "warning",
@@ -1444,81 +288,20 @@
                     "description": "Pins of type Unspecified and Power input are connected",
                     "items": [
                         {
-                            "description": "Symbol BB1 Pin 3 [3, Unspecified, Line]",
+                            "description": "Symbol J1 Pin 1 [1, Unspecified, Line]",
                             "pos": {
-                                "x": 3.4798,
-                                "y": 1.1938
+                                "x": 2.2352,
+                                "y": 1.4478
                             },
-                            "uuid": "bc10f975-bd90-4043-b647-47fdc195dddd"
+                            "uuid": "72e7193a-b1f9-4c9f-b6b5-7f8e8a5eeb3a"
                         },
                         {
-                            "description": "Symbol #PWR045 Pin 1 [Power input, Line]",
+                            "description": "Symbol #PWR024 Pin 1 [Power input, Line]",
                             "pos": {
-                                "x": 3.5052,
-                                "y": 1.1938
+                                "x": 2.2352,
+                                "y": 1.4224
                             },
-                            "uuid": "3956d174-2491-40cf-87d0-f13d64fa93a4"
-                        }
-                    ],
-                    "severity": "warning",
-                    "type": "pin_to_pin"
-                },
-                {
-                    "description": "Symbol 'S8411-45R' doesn't match copy in library 'SamacSys_Parts'",
-                    "items": [
-                        {
-                            "description": "Symbol B1 [S8411-45R]",
-                            "pos": {
-                                "x": 3.4036,
-                                "y": 1.524
-                            },
-                            "uuid": "bacc0622-12ce-44ac-ad77-97d2b33a2f69"
-                        }
-                    ],
-                    "severity": "warning",
-                    "type": "lib_symbol_mismatch"
-                },
-                {
-                    "description": "Pins of type Unspecified and Passive are connected",
-                    "items": [
-                        {
-                            "description": "Symbol U7 Pin 1 [VDD, Unspecified, Line]",
-                            "pos": {
-                                "x": 1.8542,
-                                "y": 3.2639
-                            },
-                            "uuid": "c1ba367e-44bb-43be-82d6-3f567b6321e8"
-                        },
-                        {
-                            "description": "Symbol C12 Pin 1 [Passive, Line]",
-                            "pos": {
-                                "x": 2.921,
-                                "y": 3.6195
-                            },
-                            "uuid": "6f1bef94-36e9-4434-9b81-6a4316c20d0a"
-                        }
-                    ],
-                    "severity": "warning",
-                    "type": "pin_to_pin"
-                },
-                {
-                    "description": "Pins of type Unspecified and Power input are connected",
-                    "items": [
-                        {
-                            "description": "Symbol U9 Pin 4 [4, Unspecified, Line]",
-                            "pos": {
-                                "x": 3.0353,
-                                "y": 2.2098
-                            },
-                            "uuid": "03a29cb9-ac63-4837-824b-58f106a336c4"
-                        },
-                        {
-                            "description": "Symbol #PWR093 Pin 1 [Power input, Line]",
-                            "pos": {
-                                "x": 3.0607,
-                                "y": 2.2098
-                            },
-                            "uuid": "2b66ac23-921b-4a14-a088-afbb06af3f49"
+                            "uuid": "2d37758d-e2d3-4c47-8043-c2c69d874a3a"
                         }
                     ],
                     "severity": "warning",
@@ -1528,89 +311,20 @@
                     "description": "Pins of type Unspecified and Passive are connected",
                     "items": [
                         {
-                            "description": "Symbol U7 Pin 2 [IP, Unspecified, Line]",
+                            "description": "Symbol J1 Pin B6 [B6, Unspecified, Line]",
                             "pos": {
-                                "x": 1.8542,
-                                "y": 3.2893
+                                "x": 2.1971,
+                                "y": 1.5748
                             },
-                            "uuid": "ad63f526-3c97-4cb7-9d10-8ea3057fbf45"
+                            "uuid": "3af14cc8-c1c9-41d4-9078-1320f092225c"
                         },
                         {
-                            "description": "Symbol R11 Pin 2 [Passive, Line]",
+                            "description": "Symbol U3 Pin 3 [I/O2, Passive, Line]",
                             "pos": {
-                                "x": 2.4384,
-                                "y": 3.3401
+                                "x": 2.6416,
+                                "y": 1.7018
                             },
-                            "uuid": "3a96e188-7da4-46d5-a796-d51688c4102d"
-                        }
-                    ],
-                    "severity": "warning",
-                    "type": "pin_to_pin"
-                },
-                {
-                    "description": "Pins of type Unspecified and Passive are connected",
-                    "items": [
-                        {
-                            "description": "Symbol U9 Pin 3 [3, Unspecified, Line]",
-                            "pos": {
-                                "x": 3.0353,
-                                "y": 2.2606
-                            },
-                            "uuid": "9171708c-a261-499d-bc44-9c312d55427d"
-                        },
-                        {
-                            "description": "Symbol R22 Pin 1 [Passive, Line]",
-                            "pos": {
-                                "x": 3.4036,
-                                "y": 2.1971
-                            },
-                            "uuid": "5d7f1264-708f-43f9-94cd-54cdb09c03c4"
-                        }
-                    ],
-                    "severity": "warning",
-                    "type": "pin_to_pin"
-                },
-                {
-                    "description": "Pins of type Unspecified and Passive are connected",
-                    "items": [
-                        {
-                            "description": "Symbol U7 Pin 3 [IN, Unspecified, Line]",
-                            "pos": {
-                                "x": 1.8542,
-                                "y": 3.3147
-                            },
-                            "uuid": "de26d39f-6b97-43de-9511-3dcccc45dfb1"
-                        },
-                        {
-                            "description": "Symbol R12 Pin 2 [Passive, Line]",
-                            "pos": {
-                                "x": 2.921,
-                                "y": 3.3401
-                            },
-                            "uuid": "6a66d720-0b4b-4f89-9855-83f61b493db4"
-                        }
-                    ],
-                    "severity": "warning",
-                    "type": "pin_to_pin"
-                },
-                {
-                    "description": "Pins of type Unspecified and Passive are connected",
-                    "items": [
-                        {
-                            "description": "Symbol U7 Pin 4 [VP, Unspecified, Line]",
-                            "pos": {
-                                "x": 1.8542,
-                                "y": 3.3401
-                            },
-                            "uuid": "6864c271-da53-4120-82af-0ccc4bcf37e8"
-                        },
-                        {
-                            "description": "Symbol R18 Pin 1 [Passive, Line]",
-                            "pos": {
-                                "x": 1.9558,
-                                "y": 3.6195
-                            },
-                            "uuid": "88321f9b-ffd5-4d6b-b4bf-c58307f5f596"
+                            "uuid": "f7503873-6da5-49dc-8fc0-6cbc0c7f8d90"
                         }
                     ],
                     "severity": "warning",
@@ -1620,20 +334,20 @@
                     "description": "Pins of type Unspecified and Unspecified are connected",
                     "items": [
                         {
-                            "description": "Symbol U7 Pin 8 [SEL, Unspecified, Line]",
+                            "description": "Symbol J1 Pin A7 [A7, Unspecified, Line]",
                             "pos": {
-                                "x": 2.0574,
-                                "y": 3.2639
+                                "x": 2.2225,
+                                "y": 1.5748
                             },
-                            "uuid": "c07b6dac-0f6b-4d19-aa43-981688ea6790"
+                            "uuid": "e40ce263-972b-43c0-8e8f-29aa34e0261e"
                         },
                         {
-                            "description": "Symbol U10 Pin 4 [4, Unspecified, Line]",
+                            "description": "Symbol J1 Pin B7 [B7, Unspecified, Line]",
                             "pos": {
-                                "x": 4.0005,
-                                "y": 2.2098
+                                "x": 2.2733,
+                                "y": 1.5748
                             },
-                            "uuid": "af5a56f4-faa6-4dc1-876d-f323b9095248"
+                            "uuid": "f54d2d4b-9aa7-4571-a02c-f610d51aa0fb"
                         }
                     ],
                     "severity": "warning",
@@ -1643,204 +357,43 @@
                     "description": "Pins of type Unspecified and Passive are connected",
                     "items": [
                         {
-                            "description": "Symbol U7 Pin 7 [CF1, Unspecified, Line]",
+                            "description": "Symbol J3 Pin 1 [1, Unspecified, Line]",
                             "pos": {
-                                "x": 2.0574,
-                                "y": 3.2893
+                                "x": 0.3429,
+                                "y": 2.7178
                             },
-                            "uuid": "b23c2876-3a24-4d95-a0e0-fe9c55b6f850"
+                            "uuid": "1130bd7f-0e56-4f83-894a-193099475c90"
                         },
                         {
-                            "description": "Symbol R21 Pin 1 [Passive, Line]",
+                            "description": "Symbol F1 Pin 1 [Passive, Line]",
                             "pos": {
-                                "x": 4.3688,
-                                "y": 3.6195
+                                "x": 0.508,
+                                "y": 2.6543
                             },
-                            "uuid": "529fd10f-2c32-4241-851a-067f14692678"
+                            "uuid": "7959a938-c513-4b94-896f-5cb1cfe2d6be"
                         }
                     ],
                     "severity": "warning",
                     "type": "pin_to_pin"
                 },
                 {
-                    "description": "Pins of type Unspecified and Passive are connected",
+                    "description": "Pins of type Unspecified and Unspecified are connected",
                     "items": [
                         {
-                            "description": "Symbol U7 Pin 6 [CF, Unspecified, Line]",
+                            "description": "Symbol J1 Pin A6 [A6, Unspecified, Line]",
                             "pos": {
-                                "x": 2.0574,
-                                "y": 3.3147
+                                "x": 2.2479,
+                                "y": 1.5748
                             },
-                            "uuid": "9ebf6aa2-563b-45fb-bbbe-ef3a7db3fcae"
+                            "uuid": "377aaed2-ba9f-4ebc-86f3-5731a92576bb"
                         },
                         {
-                            "description": "Symbol R19 Pin 1 [Passive, Line]",
+                            "description": "Symbol J1 Pin B6 [B6, Unspecified, Line]",
                             "pos": {
-                                "x": 3.8862,
-                                "y": 3.6195
+                                "x": 2.1971,
+                                "y": 1.5748
                             },
-                            "uuid": "8bcee0b3-4ad2-4e9f-863a-ee1dcbc6c87e"
-                        }
-                    ],
-                    "severity": "warning",
-                    "type": "pin_to_pin"
-                },
-                {
-                    "description": "Pins of type Unspecified and Passive are connected",
-                    "items": [
-                        {
-                            "description": "Symbol U7 Pin 5 [GND, Unspecified, Line]",
-                            "pos": {
-                                "x": 2.0574,
-                                "y": 3.3401
-                            },
-                            "uuid": "9f723a1c-9a2c-4cff-9016-631cdc34cc86"
-                        },
-                        {
-                            "description": "Symbol R18 Pin 2 [Passive, Line]",
-                            "pos": {
-                                "x": 1.9558,
-                                "y": 3.6957
-                            },
-                            "uuid": "4adc1d45-7a1c-4eae-91fe-46ffd98afc1a"
-                        }
-                    ],
-                    "severity": "warning",
-                    "type": "pin_to_pin"
-                },
-                {
-                    "description": "Pins of type Unspecified and Bidirectional are connected",
-                    "items": [
-                        {
-                            "description": "Symbol BC1 Pin 1 [1, Unspecified, Line]",
-                            "pos": {
-                                "x": 3.81,
-                                "y": 1.1684
-                            },
-                            "uuid": "35639ca6-907d-4b0f-afe7-80141f2e6b35"
-                        },
-                        {
-                            "description": "Symbol U1 Pin 33 [IO40, Bidirectional, Line]",
-                            "pos": {
-                                "x": 5.6388,
-                                "y": 0.9906
-                            },
-                            "uuid": "1757ddaa-ec64-43bc-8b02-c950b23562eb"
-                        }
-                    ],
-                    "severity": "warning",
-                    "type": "pin_to_pin"
-                },
-                {
-                    "description": "Pins of type Unspecified and Power input are connected",
-                    "items": [
-                        {
-                            "description": "Symbol BC1 Pin 4 [4, Unspecified, Line]",
-                            "pos": {
-                                "x": 3.81,
-                                "y": 1.1938
-                            },
-                            "uuid": "282bf94d-63ce-4741-95ac-f12edf347ff2"
-                        },
-                        {
-                            "description": "Symbol #PWR049 Pin 1 [Power input, Line]",
-                            "pos": {
-                                "x": 3.7846,
-                                "y": 1.1938
-                            },
-                            "uuid": "2a56cd9c-fab6-4470-b412-e0840bec29b5"
-                        }
-                    ],
-                    "severity": "warning",
-                    "type": "pin_to_pin"
-                },
-                {
-                    "description": "Pins of type Unspecified and Power input are connected",
-                    "items": [
-                        {
-                            "description": "Symbol BC1 Pin 2 [2, Unspecified, Line]",
-                            "pos": {
-                                "x": 3.9624,
-                                "y": 1.1684
-                            },
-                            "uuid": "9b5c4147-7121-4146-a49f-b23598d9b288"
-                        },
-                        {
-                            "description": "Symbol #PWR047 Pin 1 [Power input, Line]",
-                            "pos": {
-                                "x": 3.9878,
-                                "y": 1.1684
-                            },
-                            "uuid": "ef562d72-58cf-497d-a625-dc9cf291f12d"
-                        }
-                    ],
-                    "severity": "warning",
-                    "type": "pin_to_pin"
-                },
-                {
-                    "description": "Pins of type Unspecified and Power input are connected",
-                    "items": [
-                        {
-                            "description": "Symbol BC1 Pin 3 [3, Unspecified, Line]",
-                            "pos": {
-                                "x": 3.9624,
-                                "y": 1.1938
-                            },
-                            "uuid": "b4ba9e8e-96ff-40ac-bfbb-772370bc8e5d"
-                        },
-                        {
-                            "description": "Symbol #PWR048 Pin 1 [Power input, Line]",
-                            "pos": {
-                                "x": 3.9878,
-                                "y": 1.1938
-                            },
-                            "uuid": "75407b6a-2565-4dc1-9d3e-a524712b17cb"
-                        }
-                    ],
-                    "severity": "warning",
-                    "type": "pin_to_pin"
-                },
-                {
-                    "description": "Pins of type Unspecified and Passive are connected",
-                    "items": [
-                        {
-                            "description": "Symbol U10 Pin 1 [1, Unspecified, Line]",
-                            "pos": {
-                                "x": 3.7719,
-                                "y": 2.2098
-                            },
-                            "uuid": "4261a30c-9642-4a39-af7e-dc80fe9034ed"
-                        },
-                        {
-                            "description": "Symbol R23 Pin 2 [Passive, Line]",
-                            "pos": {
-                                "x": 4.3688,
-                                "y": 2.2733
-                            },
-                            "uuid": "e4e4bc66-b178-4988-a0a7-ae8163910671"
-                        }
-                    ],
-                    "severity": "warning",
-                    "type": "pin_to_pin"
-                },
-                {
-                    "description": "Pins of type Unspecified and Power input are connected",
-                    "items": [
-                        {
-                            "description": "Symbol U10 Pin 2 [2, Unspecified, Line]",
-                            "pos": {
-                                "x": 3.7719,
-                                "y": 2.2606
-                            },
-                            "uuid": "dbc72f44-5fa0-45c7-9035-562a813333cf"
-                        },
-                        {
-                            "description": "Symbol #PWR095 Pin 1 [Power input, Line]",
-                            "pos": {
-                                "x": 3.7465,
-                                "y": 2.2606
-                            },
-                            "uuid": "8003d98e-d293-4ec8-a389-a2f6f728d00b"
+                            "uuid": "3af14cc8-c1c9-41d4-9078-1320f092225c"
                         }
                     ],
                     "severity": "warning",
@@ -1850,66 +403,219 @@
                     "description": "Pins of type Unspecified and Power output are connected",
                     "items": [
                         {
+                            "description": "Symbol J3 Pin 2 [2, Unspecified, Line]",
+                            "pos": {
+                                "x": 0.3429,
+                                "y": 2.7432
+                            },
+                            "uuid": "1180f1c5-c887-4fb9-bf9a-da41399abd3d"
+                        },
+                        {
+                            "description": "Symbol #FLG02 Pin 1 [Power output, Line]",
+                            "pos": {
+                                "x": 0.3556,
+                                "y": 2.9464
+                            },
+                            "uuid": "15cdfa97-7e95-45e7-8ab3-e82f560791c8"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "pin_to_pin"
+                },
+                {
+                    "description": "Pins of type Unspecified and Passive are connected",
+                    "items": [
+                        {
+                            "description": "Symbol J1 Pin B7 [B7, Unspecified, Line]",
+                            "pos": {
+                                "x": 2.2733,
+                                "y": 1.5748
+                            },
+                            "uuid": "f54d2d4b-9aa7-4571-a02c-f610d51aa0fb"
+                        },
+                        {
+                            "description": "Symbol U3 Pin 1 [I/O1, Passive, Line]",
+                            "pos": {
+                                "x": 2.6416,
+                                "y": 1.6764
+                            },
+                            "uuid": "59a66e67-6859-4852-b8ce-5d5515bca3db"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "pin_to_pin"
+                },
+                {
+                    "description": "Pins of type Unspecified and Passive are connected",
+                    "items": [
+                        {
+                            "description": "Symbol J1 Pin A5 [A5, Unspecified, Line]",
+                            "pos": {
+                                "x": 2.2987,
+                                "y": 1.5748
+                            },
+                            "uuid": "17589c2f-9626-4ec6-bcac-a455b55699d6"
+                        },
+                        {
+                            "description": "Symbol R1 Pin 1 [Passive, Line]",
+                            "pos": {
+                                "x": 2.3622,
+                                "y": 1.6891
+                            },
+                            "uuid": "bbc5f73d-97f0-4660-a4fc-92991a9bc640"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "pin_to_pin"
+                },
+                {
+                    "description": "Pins of type Unspecified and Unspecified are connected",
+                    "items": [
+                        {
+                            "description": "Symbol J3 Pin 3 [3, Unspecified, Line]",
+                            "pos": {
+                                "x": 0.3429,
+                                "y": 2.7686
+                            },
+                            "uuid": "ea580999-d334-4987-852a-7da83a2fe37b"
+                        },
+                        {
+                            "description": "Symbol J4 Pin 1 [1, Unspecified, Line]",
+                            "pos": {
+                                "x": 2.6035,
+                                "y": 2.8194
+                            },
+                            "uuid": "0e8ad0f2-fb4a-4c9e-9334-37053a7845e5"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "pin_to_pin"
+                },
+                {
+                    "description": "Pins of type Unspecified and Power input are connected",
+                    "items": [
+                        {
+                            "description": "Symbol J1 Pin A4 [A4, Unspecified, Line]",
+                            "pos": {
+                                "x": 2.3495,
+                                "y": 1.5748
+                            },
+                            "uuid": "dd02009f-4820-4240-ae7e-307802e67762"
+                        },
+                        {
+                            "description": "Symbol #PWR028 Pin 1 [Power input, Line]",
+                            "pos": {
+                                "x": 2.2352,
+                                "y": 1.397
+                            },
+                            "uuid": "770d52b5-17d4-4b35-a2cf-45cb564ed4c3"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "pin_to_pin"
+                },
+                {
+                    "description": "Pins of type Unspecified and Power input are connected",
+                    "items": [
+                        {
+                            "description": "Symbol J1 Pin A1 [A1, Unspecified, Line]",
+                            "pos": {
+                                "x": 2.3749,
+                                "y": 1.5748
+                            },
+                            "uuid": "3e9d20b0-bdba-40ca-b51b-657a751d56ce"
+                        },
+                        {
+                            "description": "Symbol #PWR022 Pin 1 [Power input, Line]",
+                            "pos": {
+                                "x": 2.3749,
+                                "y": 1.6002
+                            },
+                            "uuid": "2d0a2ca6-d6ab-4f23-876e-8e76810e7bc4"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "pin_to_pin"
+                },
+                {
+                    "description": "Pins of type Unspecified and Passive are connected",
+                    "items": [
+                        {
+                            "description": "Symbol PWRLED1 Pin 2 [A, Unspecified, Line]",
+                            "pos": {
+                                "x": 3.0226,
+                                "y": 0.8636
+                            },
+                            "uuid": "f29e9114-8799-4fb4-8dce-09a7a4bf7fb5"
+                        },
+                        {
+                            "description": "Symbol R4 Pin 2 [Passive, Line]",
+                            "pos": {
+                                "x": 3.0226,
+                                "y": 0.8255
+                            },
+                            "uuid": "f89ca187-bc1d-4258-a453-f3602d4ebd64"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "pin_to_pin"
+                },
+                {
+                    "description": "The current configuration does not include the symbol library 'easyeda2kicad'",
+                    "items": [
+                        {
+                            "description": "Symbol PWRLED1 [PSC-1608U50GC-G4]",
+                            "pos": {
+                                "x": 3.0226,
+                                "y": 0.9144
+                            },
+                            "uuid": "b660833f-0970-42ec-be23-2bd4117d4188"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "lib_symbol_issues"
+                },
+                {
+                    "description": "Pins of type Unspecified and Power input are connected",
+                    "items": [
+                        {
+                            "description": "Symbol PWRLED1 Pin 1 [K, Unspecified, Line]",
+                            "pos": {
+                                "x": 3.0226,
+                                "y": 0.9652
+                            },
+                            "uuid": "dde45e8c-8ad1-41df-af69-a2de5ab1c028"
+                        },
+                        {
+                            "description": "Symbol #PWR019 Pin 1 [Power input, Line]",
+                            "pos": {
+                                "x": 3.0226,
+                                "y": 0.9906
+                            },
+                            "uuid": "3b34be74-eb0a-4324-9f11-b5c1f055c5e1"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "pin_to_pin"
+                },
+                {
+                    "description": "Pins of type Unspecified and Passive are connected",
+                    "items": [
+                        {
                             "description": "Symbol K1 Pin 3 [3, Unspecified, Line]",
                             "pos": {
-                                "x": 3.7719,
-                                "y": 2.5273
+                                "x": 1.5113,
+                                "y": 2.8194
                             },
-                            "uuid": "4b96e8e0-2b02-43de-a9a5-9e81ced64480"
+                            "uuid": "f7fd1f71-20ce-47ba-bb94-2289acb42e11"
                         },
                         {
-                            "description": "Symbol #FLG03 Pin 1 [Power output, Line]",
+                            "description": "Symbol J8 Pin 10 [Pin_10, Passive, Line]",
                             "pos": {
-                                "x": 4.3688,
-                                "y": 0.8128
+                                "x": 1.5748,
+                                "y": 1.2446
                             },
-                            "uuid": "9ad38fc2-d877-4801-90dc-b91cb9c1358a"
-                        }
-                    ],
-                    "severity": "warning",
-                    "type": "pin_to_pin"
-                },
-                {
-                    "description": "Pins of type Unspecified and Passive are connected",
-                    "items": [
-                        {
-                            "description": "Symbol U10 Pin 4 [4, Unspecified, Line]",
-                            "pos": {
-                                "x": 4.0005,
-                                "y": 2.2098
-                            },
-                            "uuid": "af5a56f4-faa6-4dc1-876d-f323b9095248"
-                        },
-                        {
-                            "description": "Symbol R24 Pin 1 [Passive, Line]",
-                            "pos": {
-                                "x": 4.8514,
-                                "y": 3.6195
-                            },
-                            "uuid": "0717d899-35e2-4c0d-9e3d-a272ae645928"
-                        }
-                    ],
-                    "severity": "warning",
-                    "type": "pin_to_pin"
-                },
-                {
-                    "description": "Pins of type Unspecified and Passive are connected",
-                    "items": [
-                        {
-                            "description": "Symbol U10 Pin 3 [3, Unspecified, Line]",
-                            "pos": {
-                                "x": 4.0005,
-                                "y": 2.2606
-                            },
-                            "uuid": "f00c6bac-937a-4fb0-a364-a90149eaaa88"
-                        },
-                        {
-                            "description": "Symbol C10 Pin 2 [Passive, Line]",
-                            "pos": {
-                                "x": 3.8862,
-                                "y": 3.3401
-                            },
-                            "uuid": "e34a5bdc-f760-43cc-a456-c41dbca4253e"
+                            "uuid": "15826231-5ab2-46d6-8bb5-c945abd8fdeb"
                         }
                     ],
                     "severity": "warning",
@@ -1921,18 +627,18 @@
                         {
                             "description": "Symbol K1 Pin 4 [4, Unspecified, Line]",
                             "pos": {
-                                "x": 3.7719,
-                                "y": 2.6543
+                                "x": 1.5113,
+                                "y": 2.9464
                             },
-                            "uuid": "fb852212-4420-4795-8218-0a908b393b48"
+                            "uuid": "22b0646f-f7f3-428d-9654-50f3c5d8ed08"
                         },
                         {
                             "description": "Symbol Q1 Pin 3 [D, Passive, Line]",
                             "pos": {
-                                "x": 3.9116,
-                                "y": 1.8288
+                                "x": 3.683,
+                                "y": 1.5748
                             },
-                            "uuid": "c7f8fa4e-e523-429e-a06d-bc17db46cb42"
+                            "uuid": "c8915874-da6c-4983-8268-b90a4134f62d"
                         }
                     ],
                     "severity": "warning",
@@ -1944,18 +650,18 @@
                         {
                             "description": "Symbol K1 Pin 5 [5, Unspecified, Line]",
                             "pos": {
-                                "x": 4.0005,
-                                "y": 2.5781
+                                "x": 1.7399,
+                                "y": 2.8702
                             },
-                            "uuid": "f3a30ebb-3f3c-479b-a191-6e31fdc01d4b"
+                            "uuid": "81d6eba0-44a0-4771-b911-1a976b9e6c20"
                         },
                         {
                             "description": "Symbol CS1 Pin 2 [Passive, Line]",
                             "pos": {
-                                "x": 0.9906,
-                                "y": 2.9845
+                                "x": 2.3495,
+                                "y": 3.048
                             },
-                            "uuid": "edeeba67-d7dd-47ce-9db6-fa40aa1cee06"
+                            "uuid": "b547d46b-809f-4b10-a52e-f9206b1f7c57"
                         }
                     ],
                     "severity": "warning",
@@ -1967,18 +673,18 @@
                         {
                             "description": "Symbol K1 Pin 2 [2, Unspecified, Line]",
                             "pos": {
-                                "x": 4.0005,
-                                "y": 2.6289
+                                "x": 1.7399,
+                                "y": 2.921
                             },
-                            "uuid": "2707e8a0-4993-4b31-b18f-f4ed4b700883"
+                            "uuid": "66efa03c-d9ba-4dea-9df5-15f2118968a6"
                         },
                         {
                             "description": "Symbol JP1 Pin 1 [Passive, Line]",
                             "pos": {
-                                "x": 4.3688,
-                                "y": 2.5527
+                                "x": 1.8923,
+                                "y": 3.048
                             },
-                            "uuid": "b3d36893-6078-45e0-a43d-b0faed15c439"
+                            "uuid": "8cf4012e-7be4-4011-8a7b-ebf8ae009add"
                         }
                     ],
                     "severity": "warning",
@@ -1988,20 +694,89 @@
                     "description": "Pins of type Unspecified and Bidirectional are connected",
                     "items": [
                         {
-                            "description": "Symbol Card1 Pin 2 [CD/DAT3, Unspecified, Line]",
+                            "description": "Symbol BA1 Pin 1 [1, Unspecified, Line]",
                             "pos": {
-                                "x": 4.7498,
+                                "x": 3.3782,
+                                "y": 0.5588
+                            },
+                            "uuid": "9666e84f-432b-499b-8a80-c16b625df08f"
+                        },
+                        {
+                            "description": "Symbol U1 Pin 34 [IO41, Bidirectional, Line]",
+                            "pos": {
+                                "x": 1.1176,
+                                "y": 1.4224
+                            },
+                            "uuid": "d6a7fa53-f6e9-4895-ba43-a32fe1176d8e"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "pin_to_pin"
+                },
+                {
+                    "description": "Pins of type Unspecified and Power input are connected",
+                    "items": [
+                        {
+                            "description": "Symbol BA1 Pin 4 [4, Unspecified, Line]",
+                            "pos": {
+                                "x": 3.3782,
+                                "y": 0.5842
+                            },
+                            "uuid": "838fb842-b86b-4c18-bb82-7954ddc417a1"
+                        },
+                        {
+                            "description": "Symbol #PWR029 Pin 1 [Power input, Line]",
+                            "pos": {
+                                "x": 3.3528,
+                                "y": 0.5842
+                            },
+                            "uuid": "9bed03bb-7eda-46d6-996e-916697a021ae"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "pin_to_pin"
+                },
+                {
+                    "description": "Pins of type Unspecified and Bidirectional are connected",
+                    "items": [
+                        {
+                            "description": "Symbol BB1 Pin 1 [1, Unspecified, Line]",
+                            "pos": {
+                                "x": 3.3782,
+                                "y": 0.7112
+                            },
+                            "uuid": "0cef2406-524b-4106-8c13-7a6b116dd990"
+                        },
+                        {
+                            "description": "Symbol U1 Pin 35 [IO42, Bidirectional, Line]",
+                            "pos": {
+                                "x": 1.1176,
                                 "y": 1.4478
                             },
-                            "uuid": "b8c5f4a1-c6ff-408f-91f5-6da35f4fa68d"
+                            "uuid": "e032bd3b-29cf-4fe0-bd39-63bc4bb4ea14"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "pin_to_pin"
+                },
+                {
+                    "description": "Pins of type Unspecified and Power input are connected",
+                    "items": [
+                        {
+                            "description": "Symbol BB1 Pin 4 [4, Unspecified, Line]",
+                            "pos": {
+                                "x": 3.3782,
+                                "y": 0.7366
+                            },
+                            "uuid": "81ff5a78-9f89-48f6-b28d-ff7a6ba1e7e5"
                         },
                         {
-                            "description": "Symbol U1 Pin 18 [IO10, Bidirectional, Line]",
+                            "description": "Symbol #PWR030 Pin 1 [Power input, Line]",
                             "pos": {
-                                "x": 5.334,
-                                "y": 0.9906
+                                "x": 3.3528,
+                                "y": 0.7366
                             },
-                            "uuid": "55d5a19e-6fe3-412c-acae-0e6cd26cb0e7"
+                            "uuid": "f056497d-1cf4-423d-9cec-55aa9e6302ff"
                         }
                     ],
                     "severity": "warning",
@@ -2011,135 +786,365 @@
                     "description": "Pins of type Unspecified and Bidirectional are connected",
                     "items": [
                         {
-                            "description": "Symbol Card1 Pin 3 [CMD, Unspecified, Line]",
+                            "description": "Symbol BC1 Pin 1 [1, Unspecified, Line]",
                             "pos": {
-                                "x": 4.7498,
+                                "x": 3.3782,
+                                "y": 0.8636
+                            },
+                            "uuid": "4af8402f-2dfd-4763-9128-09719078c846"
+                        },
+                        {
+                            "description": "Symbol U1 Pin 33 [IO40, Bidirectional, Line]",
+                            "pos": {
+                                "x": 1.1176,
+                                "y": 1.397
+                            },
+                            "uuid": "b09d4ee6-11c6-47bb-ba6c-413881ccd99e"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "pin_to_pin"
+                },
+                {
+                    "description": "Pins of type Unspecified and Power input are connected",
+                    "items": [
+                        {
+                            "description": "Symbol BC1 Pin 4 [4, Unspecified, Line]",
+                            "pos": {
+                                "x": 3.3782,
+                                "y": 0.889
+                            },
+                            "uuid": "4d878b8e-7277-44fb-b13d-24b86b9a606b"
+                        },
+                        {
+                            "description": "Symbol #PWR031 Pin 1 [Power input, Line]",
+                            "pos": {
+                                "x": 3.3528,
+                                "y": 0.889
+                            },
+                            "uuid": "24a063ae-54ae-48df-afd2-fcafb6a2037f"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "pin_to_pin"
+                },
+                {
+                    "description": "Pins of type Unspecified and Unspecified are connected",
+                    "items": [
+                        {
+                            "description": "Symbol BA1 Pin 2 [2, Unspecified, Line]",
+                            "pos": {
+                                "x": 3.5306,
+                                "y": 0.5588
+                            },
+                            "uuid": "77a14e7e-6c75-4baf-a5d0-28ee5b40a669"
+                        },
+                        {
+                            "description": "Symbol BA1 Pin 3 [3, Unspecified, Line]",
+                            "pos": {
+                                "x": 3.5306,
+                                "y": 0.5842
+                            },
+                            "uuid": "5db87bf3-66fa-4b5e-93da-dfb2cb088aef"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "pin_to_pin"
+                },
+                {
+                    "description": "Pins of type Unspecified and Power input are connected",
+                    "items": [
+                        {
+                            "description": "Symbol BA1 Pin 3 [3, Unspecified, Line]",
+                            "pos": {
+                                "x": 3.5306,
+                                "y": 0.5842
+                            },
+                            "uuid": "5db87bf3-66fa-4b5e-93da-dfb2cb088aef"
+                        },
+                        {
+                            "description": "Symbol #PWR033 Pin 1 [Power input, Line]",
+                            "pos": {
+                                "x": 3.556,
+                                "y": 0.6096
+                            },
+                            "uuid": "2d9bdd55-6f16-476f-b849-9cf3eacf13ca"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "pin_to_pin"
+                },
+                {
+                    "description": "Pins of type Unspecified and Unspecified are connected",
+                    "items": [
+                        {
+                            "description": "Symbol BB1 Pin 2 [2, Unspecified, Line]",
+                            "pos": {
+                                "x": 3.5306,
+                                "y": 0.7112
+                            },
+                            "uuid": "c2a07213-222b-43e8-8ded-dd97c7669709"
+                        },
+                        {
+                            "description": "Symbol BB1 Pin 3 [3, Unspecified, Line]",
+                            "pos": {
+                                "x": 3.5306,
+                                "y": 0.7366
+                            },
+                            "uuid": "2d6c6e60-964d-4d37-91a2-adf88fab09be"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "pin_to_pin"
+                },
+                {
+                    "description": "Pins of type Unspecified and Power input are connected",
+                    "items": [
+                        {
+                            "description": "Symbol BB1 Pin 3 [3, Unspecified, Line]",
+                            "pos": {
+                                "x": 3.5306,
+                                "y": 0.7366
+                            },
+                            "uuid": "2d6c6e60-964d-4d37-91a2-adf88fab09be"
+                        },
+                        {
+                            "description": "Symbol #PWR034 Pin 1 [Power input, Line]",
+                            "pos": {
+                                "x": 3.556,
+                                "y": 0.762
+                            },
+                            "uuid": "5a352cc2-b6fe-4e5b-9dd6-72bb6dad4e11"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "pin_to_pin"
+                },
+                {
+                    "description": "Pins of type Unspecified and Unspecified are connected",
+                    "items": [
+                        {
+                            "description": "Symbol BC1 Pin 2 [2, Unspecified, Line]",
+                            "pos": {
+                                "x": 3.5306,
+                                "y": 0.8636
+                            },
+                            "uuid": "ec6a37b2-12f2-4c68-9a3d-b88e4f22da86"
+                        },
+                        {
+                            "description": "Symbol BC1 Pin 3 [3, Unspecified, Line]",
+                            "pos": {
+                                "x": 3.5306,
+                                "y": 0.889
+                            },
+                            "uuid": "02af4133-ac6b-4fad-8188-534c19fd46f9"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "pin_to_pin"
+                },
+                {
+                    "description": "Pins of type Unspecified and Power input are connected",
+                    "items": [
+                        {
+                            "description": "Symbol BC1 Pin 3 [3, Unspecified, Line]",
+                            "pos": {
+                                "x": 3.5306,
+                                "y": 0.889
+                            },
+                            "uuid": "02af4133-ac6b-4fad-8188-534c19fd46f9"
+                        },
+                        {
+                            "description": "Symbol #PWR035 Pin 1 [Power input, Line]",
+                            "pos": {
+                                "x": 3.556,
+                                "y": 0.9144
+                            },
+                            "uuid": "f2164947-bb85-4a18-874b-bc4c6b020de1"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "pin_to_pin"
+                },
+                {
+                    "description": "Pins of type Unspecified and Passive are connected",
+                    "items": [
+                        {
+                            "description": "Symbol J4 Pin 2 [2, Unspecified, Line]",
+                            "pos": {
+                                "x": 2.6035,
+                                "y": 2.8448
+                            },
+                            "uuid": "92e901cc-003a-462c-893a-81b27cd53dd6"
+                        },
+                        {
+                            "description": "Symbol RSH1 Pin 2 [Passive, Line]",
+                            "pos": {
+                                "x": 2.4257,
+                                "y": 2.8448
+                            },
+                            "uuid": "21e6f93c-1f38-4cc3-a62b-eda3b46b844b"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "pin_to_pin"
+                },
+                {
+                    "description": "Pins of type Unspecified and Passive are connected",
+                    "items": [
+                        {
+                            "description": "Symbol J4 Pin 3 [3, Unspecified, Line]",
+                            "pos": {
+                                "x": 2.6035,
+                                "y": 2.8702
+                            },
+                            "uuid": "6cbb2845-3683-4b30-91ae-4af93709593a"
+                        },
+                        {
+                            "description": "Symbol CS1 Pin 2 [Passive, Line]",
+                            "pos": {
+                                "x": 2.3495,
+                                "y": 3.048
+                            },
+                            "uuid": "b547d46b-809f-4b10-a52e-f9206b1f7c57"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "pin_to_pin"
+                },
+                {
+                    "description": "Pins of type Unspecified and Bidirectional are connected",
+                    "items": [
+                        {
+                            "description": "Symbol NP1 Pin 1 [DIN, Unspecified, Line]",
+                            "pos": {
+                                "x": 3.9624,
+                                "y": 0.7493
+                            },
+                            "uuid": "4ed2940e-d212-4a15-8eb1-3db94b9a30c8"
+                        },
+                        {
+                            "description": "Symbol U1 Pin 25 [IO48, Bidirectional, Line]",
+                            "pos": {
+                                "x": 1.1176,
+                                "y": 1.5494
+                            },
+                            "uuid": "8fc7fdb4-5ee2-42ec-855d-0c09f3364563"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "pin_to_pin"
+                },
+                {
+                    "description": "Pins of type Unspecified and Power input are connected",
+                    "items": [
+                        {
+                            "description": "Symbol NP1 Pin 2 [VDD, Unspecified, Line]",
+                            "pos": {
+                                "x": 3.9624,
+                                "y": 0.7747
+                            },
+                            "uuid": "482db795-bfb3-4050-b18a-7413f4a74042"
+                        },
+                        {
+                            "description": "Symbol #PWR038 Pin 1 [Power input, Line]",
+                            "pos": {
+                                "x": 3.9116,
+                                "y": 0.8382
+                            },
+                            "uuid": "8e42c3b7-1853-4586-9254-c0bfbc0a0a8c"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "pin_to_pin"
+                },
+                {
+                    "description": "Pins of type Unspecified and Power input are connected",
+                    "items": [
+                        {
+                            "description": "Symbol U8 Pin 4 [4, Unspecified, Line]",
+                            "pos": {
+                                "x": 3.3782,
+                                "y": 2.2352
+                            },
+                            "uuid": "e37302cb-01ba-4dc0-a6f3-d7d4670a3eb6"
+                        },
+                        {
+                            "description": "Symbol #PWR075 Pin 1 [Power input, Line]",
+                            "pos": {
+                                "x": 3.3782,
+                                "y": 2.2098
+                            },
+                            "uuid": "9f980859-c7d6-47bc-b778-029092d6ae1d"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "pin_to_pin"
+                },
+                {
+                    "description": "Pins of type Unspecified and Passive are connected",
+                    "items": [
+                        {
+                            "description": "Symbol D2 Pin 2 [A, Unspecified, Line]",
+                            "pos": {
+                                "x": 3.81,
                                 "y": 1.4732
                             },
-                            "uuid": "b4b2500b-350b-4538-b5ff-dcb0f98eca17"
+                            "uuid": "a07dcee8-ca59-4b77-ae79-923278a5e055"
                         },
                         {
-                            "description": "Symbol U1 Pin 19 [IO11, Bidirectional, Line]",
+                            "description": "Symbol R27 Pin 2 [Passive, Line]",
                             "pos": {
-                                "x": 5.334,
-                                "y": 1.016
+                                "x": 3.81,
+                                "y": 1.4605
                             },
-                            "uuid": "c3ba72d5-d7e1-44ca-b116-b70758327c86"
+                            "uuid": "71ccac3b-efd5-4040-a7b7-ef45e4d9489e"
                         }
                     ],
                     "severity": "warning",
                     "type": "pin_to_pin"
                 },
                 {
-                    "description": "Pins of type Unspecified and Power input are connected",
+                    "description": "Pins of type Unspecified and Passive are connected",
                     "items": [
                         {
-                            "description": "Symbol Card1 Pin 4 [VDD, Unspecified, Line]",
+                            "description": "Symbol U8 Pin 3 [3, Unspecified, Line]",
                             "pos": {
-                                "x": 4.7498,
-                                "y": 1.4986
+                                "x": 3.429,
+                                "y": 2.2352
                             },
-                            "uuid": "a90a5a34-e74a-4318-bc1a-d3424fd83273"
+                            "uuid": "996fc85c-6060-44ce-9da5-45bbafdac54f"
                         },
                         {
-                            "description": "Symbol #PWR076 Pin 1 [Power input, Line]",
+                            "description": "Symbol R20 Pin 1 [Passive, Line]",
                             "pos": {
-                                "x": 4.7244,
-                                "y": 1.4986
+                                "x": 3.4798,
+                                "y": 2.1336
                             },
-                            "uuid": "f44b7198-98bd-4eb7-b731-a0f73444d25d"
+                            "uuid": "70d29d4d-8bb8-4f92-8a87-523745712cf1"
                         }
                     ],
                     "severity": "warning",
                     "type": "pin_to_pin"
                 },
                 {
-                    "description": "Pins of type Unspecified and Bidirectional are connected",
+                    "description": "Pins of type Unspecified and Passive are connected",
                     "items": [
                         {
-                            "description": "Symbol Card1 Pin 5 [CLX, Unspecified, Line]",
+                            "description": "Symbol SLED1 Pin 2 [A, Unspecified, Line]",
                             "pos": {
-                                "x": 4.7498,
-                                "y": 1.524
+                                "x": 4.064,
+                                "y": 0.5588
                             },
-                            "uuid": "982a322e-5011-4beb-8027-23dba098309e"
+                            "uuid": "a68e3025-573c-44ac-b8bd-e77f86f25b95"
                         },
                         {
-                            "description": "Symbol U1 Pin 20 [IO12, Bidirectional, Line]",
+                            "description": "Symbol R8 Pin 2 [Passive, Line]",
                             "pos": {
-                                "x": 5.334,
-                                "y": 1.0414
+                                "x": 3.9497,
+                                "y": 0.5588
                             },
-                            "uuid": "c276c635-e174-425f-85ca-1600b723e495"
-                        }
-                    ],
-                    "severity": "warning",
-                    "type": "pin_to_pin"
-                },
-                {
-                    "description": "Pins of type Unspecified and Power input are connected",
-                    "items": [
-                        {
-                            "description": "Symbol Card1 Pin 6 [VSS, Unspecified, Line]",
-                            "pos": {
-                                "x": 4.7498,
-                                "y": 1.5494
-                            },
-                            "uuid": "7f0e5ad0-aa94-48ac-8195-087d6469e254"
-                        },
-                        {
-                            "description": "Symbol #PWR077 Pin 1 [Power input, Line]",
-                            "pos": {
-                                "x": 4.7244,
-                                "y": 1.5494
-                            },
-                            "uuid": "7b83678a-28be-4b58-a646-868aca5f303f"
-                        }
-                    ],
-                    "severity": "warning",
-                    "type": "pin_to_pin"
-                },
-                {
-                    "description": "Pins of type Unspecified and Bidirectional are connected",
-                    "items": [
-                        {
-                            "description": "Symbol Card1 Pin 7 [DAT0, Unspecified, Line]",
-                            "pos": {
-                                "x": 4.7498,
-                                "y": 1.5748
-                            },
-                            "uuid": "40f4d09e-7259-41a2-91d0-ee431681cea0"
-                        },
-                        {
-                            "description": "Symbol U1 Pin 21 [IO13, Bidirectional, Line]",
-                            "pos": {
-                                "x": 5.334,
-                                "y": 1.0668
-                            },
-                            "uuid": "a796d466-ea95-4b1c-8eb0-77ab55e31f33"
-                        }
-                    ],
-                    "severity": "warning",
-                    "type": "pin_to_pin"
-                },
-                {
-                    "description": "Pins of type Unspecified and Bidirectional are connected",
-                    "items": [
-                        {
-                            "description": "Symbol Card1 Pin 9 [CD, Unspecified, Line]",
-                            "pos": {
-                                "x": 4.7498,
-                                "y": 1.6256
-                            },
-                            "uuid": "6f6a954b-1389-421b-ad4b-b11215e1689d"
-                        },
-                        {
-                            "description": "Symbol U1 Pin 31 [IO38, Bidirectional, Line]",
-                            "pos": {
-                                "x": 5.6388,
-                                "y": 0.9398
-                            },
-                            "uuid": "12bac5c0-efd0-447f-ada9-531117aa90ec"
+                            "uuid": "37cee444-9be3-4c15-9436-9e5ae898ed06"
                         }
                     ],
                     "severity": "warning",
@@ -2149,35 +1154,73 @@
                     "description": "The current configuration does not include the symbol library 'easyeda2kicad'",
                     "items": [
                         {
-                            "description": "Symbol Card1 [TFPUSH]",
+                            "description": "Symbol D2 [PSC-1608U50GC-G4]",
                             "pos": {
-                                "x": 4.8514,
+                                "x": 3.81,
                                 "y": 1.524
                             },
-                            "uuid": "4dab69bb-3bdb-4572-b288-d3b785df456b"
+                            "uuid": "b4e3fd51-b127-4405-b895-460a9f1a521c"
                         }
                     ],
                     "severity": "warning",
                     "type": "lib_symbol_issues"
                 },
                 {
-                    "description": "Pins of type Unspecified and Power input are connected",
+                    "description": "Pins of type Unspecified and Passive are connected",
                     "items": [
                         {
-                            "description": "Symbol Card1 Pin 13 [13, Unspecified, Line]",
+                            "description": "Symbol D2 Pin 1 [K, Unspecified, Line]",
                             "pos": {
-                                "x": 4.9022,
-                                "y": 1.3716
+                                "x": 3.81,
+                                "y": 1.5748
                             },
-                            "uuid": "e24a9d18-d798-44eb-bf1a-5f2e66d4cf9d"
+                            "uuid": "3bc5503f-392f-4eee-83d6-93c348c13ad3"
                         },
                         {
-                            "description": "Symbol #PWR081 Pin 1 [Power input, Line]",
+                            "description": "Symbol Q1 Pin 3 [D, Passive, Line]",
                             "pos": {
-                                "x": 4.9022,
-                                "y": 1.3462
+                                "x": 3.683,
+                                "y": 1.5748
                             },
-                            "uuid": "d5f94bc3-4c07-46b2-b283-523dd3218704"
+                            "uuid": "c8915874-da6c-4983-8268-b90a4134f62d"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "pin_to_pin"
+                },
+                {
+                    "description": "The current configuration does not include the symbol library 'easyeda2kicad'",
+                    "items": [
+                        {
+                            "description": "Symbol SLED1 [PSC-1608U50GC-G4]",
+                            "pos": {
+                                "x": 4.1148,
+                                "y": 0.5588
+                            },
+                            "uuid": "4e4bda82-94ea-4771-92f2-d96c84ed7184"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "lib_symbol_issues"
+                },
+                {
+                    "description": "Pins of type Unspecified and Passive are connected",
+                    "items": [
+                        {
+                            "description": "Symbol U8 Pin 1 [1, Unspecified, Line]",
+                            "pos": {
+                                "x": 3.3782,
+                                "y": 2.4638
+                            },
+                            "uuid": "304be6d4-baa4-422c-b750-7cb5d027c8b3"
+                        },
+                        {
+                            "description": "Symbol R19 Pin 2 [Passive, Line]",
+                            "pos": {
+                                "x": 3.3782,
+                                "y": 2.5019
+                            },
+                            "uuid": "e55539a4-0f36-4227-a366-bd9466ef65b9"
                         }
                     ],
                     "severity": "warning",
@@ -2187,20 +1230,43 @@
                     "description": "Pins of type Unspecified and Power input are connected",
                     "items": [
                         {
-                            "description": "Symbol Card1 Pin 12 [12, Unspecified, Line]",
+                            "description": "Symbol SLED1 Pin 1 [K, Unspecified, Line]",
                             "pos": {
-                                "x": 4.953,
-                                "y": 1.3716
+                                "x": 4.1656,
+                                "y": 0.5588
                             },
-                            "uuid": "11b8dd79-8bd3-4add-85db-592e709ddefc"
+                            "uuid": "874315d8-3045-4f17-b4c0-86542969c8df"
                         },
                         {
-                            "description": "Symbol #PWR080 Pin 1 [Power input, Line]",
+                            "description": "Symbol #PWR036 Pin 1 [Power input, Line]",
                             "pos": {
-                                "x": 4.953,
-                                "y": 1.3462
+                                "x": 4.191,
+                                "y": 0.6096
                             },
-                            "uuid": "58edc07b-8f51-454e-ae33-269a46cef6ce"
+                            "uuid": "99996b6c-7f2e-4cf8-a2b9-5faa14d6b9d6"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "pin_to_pin"
+                },
+                {
+                    "description": "Pins of type Unspecified and Unspecified are connected",
+                    "items": [
+                        {
+                            "description": "Symbol U8 Pin 2 [2, Unspecified, Line]",
+                            "pos": {
+                                "x": 3.429,
+                                "y": 2.4638
+                            },
+                            "uuid": "4d3c3387-e62f-4911-af6c-0d7d81c18a45"
+                        },
+                        {
+                            "description": "Symbol U9 Pin 2 [2, Unspecified, Line]",
+                            "pos": {
+                                "x": 3.7338,
+                                "y": 2.4638
+                            },
+                            "uuid": "f78d8279-5829-41e4-922b-3a06cf9519b4"
                         }
                     ],
                     "severity": "warning",
@@ -2210,20 +1276,20 @@
                     "description": "Pins of type Unspecified and Power input are connected",
                     "items": [
                         {
-                            "description": "Symbol Card1 Pin 10 [10, Unspecified, Line]",
+                            "description": "Symbol NP1 Pin 4 [GND, Unspecified, Line]",
                             "pos": {
-                                "x": 4.9022,
-                                "y": 1.6764
+                                "x": 4.1656,
+                                "y": 0.7493
                             },
-                            "uuid": "91af21ef-b322-49f1-a490-eed0ad15f81a"
+                            "uuid": "7fc6ed8a-a681-41fe-8a49-36af3efb7975"
                         },
                         {
-                            "description": "Symbol #PWR078 Pin 1 [Power input, Line]",
+                            "description": "Symbol #PWR037 Pin 1 [Power input, Line]",
                             "pos": {
-                                "x": 4.9022,
-                                "y": 1.7018
+                                "x": 4.191,
+                                "y": 0.8128
                             },
-                            "uuid": "4e8488ba-3051-41c4-aa9c-3d61693349bb"
+                            "uuid": "dd9e3338-dd4f-4594-8f2c-4d2a821bdb05"
                         }
                     ],
                     "severity": "warning",
@@ -2233,20 +1299,502 @@
                     "description": "Pins of type Unspecified and Power input are connected",
                     "items": [
                         {
-                            "description": "Symbol Card1 Pin 11 [11, Unspecified, Line]",
+                            "description": "Symbol U9 Pin 4 [4, Unspecified, Line]",
                             "pos": {
-                                "x": 4.953,
-                                "y": 1.6764
+                                "x": 3.683,
+                                "y": 2.2352
                             },
-                            "uuid": "4f71818f-4e3a-4e0d-96a6-132969c21639"
+                            "uuid": "ce90d695-880b-4f0d-9eb3-85b42b565600"
+                        },
+                        {
+                            "description": "Symbol #PWR077 Pin 1 [Power input, Line]",
+                            "pos": {
+                                "x": 3.683,
+                                "y": 2.2098
+                            },
+                            "uuid": "44093682-5966-4da1-9d25-cbdbdd09e680"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "pin_to_pin"
+                },
+                {
+                    "description": "Pins of type Unspecified and Passive are connected",
+                    "items": [
+                        {
+                            "description": "Symbol U9 Pin 3 [3, Unspecified, Line]",
+                            "pos": {
+                                "x": 3.7338,
+                                "y": 2.2352
+                            },
+                            "uuid": "5217aeba-f309-4865-be3b-923e342f6f4c"
+                        },
+                        {
+                            "description": "Symbol R22 Pin 1 [Passive, Line]",
+                            "pos": {
+                                "x": 3.7846,
+                                "y": 2.1336
+                            },
+                            "uuid": "afff8b5d-fcfc-4633-ae4e-76dc0f789fc2"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "pin_to_pin"
+                },
+                {
+                    "description": "Pins of type Unspecified and Passive are connected",
+                    "items": [
+                        {
+                            "description": "Symbol U9 Pin 1 [1, Unspecified, Line]",
+                            "pos": {
+                                "x": 3.683,
+                                "y": 2.4638
+                            },
+                            "uuid": "72174361-bb77-4081-ba67-688df9800fc5"
+                        },
+                        {
+                            "description": "Symbol R21 Pin 2 [Passive, Line]",
+                            "pos": {
+                                "x": 3.683,
+                                "y": 2.5019
+                            },
+                            "uuid": "3f182f4a-e8db-42bb-a6b3-78b1be5d120c"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "pin_to_pin"
+                },
+                {
+                    "description": "Pins of type Unspecified and Unspecified are connected",
+                    "items": [
+                        {
+                            "description": "Symbol U9 Pin 2 [2, Unspecified, Line]",
+                            "pos": {
+                                "x": 3.7338,
+                                "y": 2.4638
+                            },
+                            "uuid": "f78d8279-5829-41e4-922b-3a06cf9519b4"
+                        },
+                        {
+                            "description": "Symbol U10 Pin 3 [3, Unspecified, Line]",
+                            "pos": {
+                                "x": 3.9878,
+                                "y": 2.4638
+                            },
+                            "uuid": "fc23812b-d2f8-4b6d-8512-d6fb8eb09298"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "pin_to_pin"
+                },
+                {
+                    "description": "Pins of type Unspecified and Power input are connected",
+                    "items": [
+                        {
+                            "description": "Symbol U10 Pin 2 [2, Unspecified, Line]",
+                            "pos": {
+                                "x": 3.9878,
+                                "y": 2.2352
+                            },
+                            "uuid": "c27e478c-fa80-48b0-a3d6-d534bd62298c"
                         },
                         {
                             "description": "Symbol #PWR079 Pin 1 [Power input, Line]",
                             "pos": {
-                                "x": 4.953,
-                                "y": 1.7018
+                                "x": 3.9878,
+                                "y": 2.2098
                             },
-                            "uuid": "14412206-b8f6-42e7-bf96-4d3f729cdf19"
+                            "uuid": "e2643139-9967-44c9-a8c4-c379f4242793"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "pin_to_pin"
+                },
+                {
+                    "description": "Pins of type Unspecified and Passive are connected",
+                    "items": [
+                        {
+                            "description": "Symbol U10 Pin 1 [1, Unspecified, Line]",
+                            "pos": {
+                                "x": 4.0386,
+                                "y": 2.2352
+                            },
+                            "uuid": "48b6fb7c-b4df-49d7-811a-1b35311e0fba"
+                        },
+                        {
+                            "description": "Symbol R23 Pin 2 [Passive, Line]",
+                            "pos": {
+                                "x": 4.0386,
+                                "y": 2.1971
+                            },
+                            "uuid": "06114aee-d46b-444e-ae8c-1b7f226b7096"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "pin_to_pin"
+                },
+                {
+                    "description": "Pins of type Unspecified and Unspecified are connected",
+                    "items": [
+                        {
+                            "description": "Symbol U10 Pin 3 [3, Unspecified, Line]",
+                            "pos": {
+                                "x": 3.9878,
+                                "y": 2.4638
+                            },
+                            "uuid": "fc23812b-d2f8-4b6d-8512-d6fb8eb09298"
+                        },
+                        {
+                            "description": "Symbol U12 Pin 1 [GND, Unspecified, Line]",
+                            "pos": {
+                                "x": 4.3434,
+                                "y": 3.4798
+                            },
+                            "uuid": "3fe47d81-f478-4a90-8d81-f9eaf93c3fd7"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "pin_to_pin"
+                },
+                {
+                    "description": "Pins of type Unspecified and Passive are connected",
+                    "items": [
+                        {
+                            "description": "Symbol U10 Pin 4 [4, Unspecified, Line]",
+                            "pos": {
+                                "x": 4.0386,
+                                "y": 2.4638
+                            },
+                            "uuid": "2bee7205-155d-42df-aea2-6d25e107df4c"
+                        },
+                        {
+                            "description": "Symbol R24 Pin 1 [Passive, Line]",
+                            "pos": {
+                                "x": 5.7404,
+                                "y": 2.9337
+                            },
+                            "uuid": "f4eee27e-0702-4f20-a1bc-50ea90661d5e"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "pin_to_pin"
+                },
+                {
+                    "description": "Pins of type Unspecified and Power input are connected",
+                    "items": [
+                        {
+                            "description": "Symbol J5 Pin 6 [6, Unspecified, Line]",
+                            "pos": {
+                                "x": 4.7879,
+                                "y": 0.8255
+                            },
+                            "uuid": "a47b720d-a59a-42c2-aae2-5097aa1540d5"
+                        },
+                        {
+                            "description": "Symbol #PWR046 Pin 1 [Power input, Line]",
+                            "pos": {
+                                "x": 4.7879,
+                                "y": 0.8001
+                            },
+                            "uuid": "a70a35de-8213-47dd-a3d7-b1d74aac3947"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "pin_to_pin"
+                },
+                {
+                    "description": "Pins of type Unspecified and Power input are connected",
+                    "items": [
+                        {
+                            "description": "Symbol J5 Pin 1 [1, Unspecified, Line]",
+                            "pos": {
+                                "x": 4.8387,
+                                "y": 0.8255
+                            },
+                            "uuid": "72e51e98-75e3-4d9e-8c38-243f4815720d"
+                        },
+                        {
+                            "description": "Symbol #PWR043 Pin 1 [Power input, Line]",
+                            "pos": {
+                                "x": 4.8387,
+                                "y": 0.8001
+                            },
+                            "uuid": "0c0aca68-edca-4876-a4c6-9bee9eb3d43f"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "pin_to_pin"
+                },
+                {
+                    "description": "Pins of type Unspecified and Power input are connected",
+                    "items": [
+                        {
+                            "description": "Symbol J5 Pin 2 [2, Unspecified, Line]",
+                            "pos": {
+                                "x": 4.8641,
+                                "y": 0.8255
+                            },
+                            "uuid": "f773c846-bbaf-4a26-bea4-c6d4fde2d65b"
+                        },
+                        {
+                            "description": "Symbol #PWR044 Pin 1 [Power input, Line]",
+                            "pos": {
+                                "x": 4.8641,
+                                "y": 0.8001
+                            },
+                            "uuid": "bec13220-c337-4d66-9e54-896520932e04"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "pin_to_pin"
+                },
+                {
+                    "description": "Symbol 'S8411-45R' doesn't match copy in library 'SamacSys_Parts'",
+                    "items": [
+                        {
+                            "description": "Symbol B1 [S8411-45R]",
+                            "pos": {
+                                "x": 4.7244,
+                                "y": 1.4732
+                            },
+                            "uuid": "c98651bd-db45-414d-8e6f-a05661e6f095"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "lib_symbol_mismatch"
+                },
+                {
+                    "description": "The current configuration does not include the symbol library 'easyeda2kicad'",
+                    "items": [
+                        {
+                            "description": "Symbol J5 [SM04B-SRSS-TB(LF)(SN)]",
+                            "pos": {
+                                "x": 4.8768,
+                                "y": 0.8636
+                            },
+                            "uuid": "776c259e-ac21-44b9-bcbe-432d23dafd42"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "lib_symbol_issues"
+                },
+                {
+                    "description": "Pins of type Unspecified and Passive are connected",
+                    "items": [
+                        {
+                            "description": "Symbol J5 Pin 3 [3, Unspecified, Line]",
+                            "pos": {
+                                "x": 4.8895,
+                                "y": 0.8255
+                            },
+                            "uuid": "d9975c72-e00f-428c-93e9-e7ee81b734c4"
+                        },
+                        {
+                            "description": "Symbol R6 Pin 2 [Passive, Line]",
+                            "pos": {
+                                "x": 4.7879,
+                                "y": 0.635
+                            },
+                            "uuid": "3ae9433f-bbb3-45af-aa43-b2439273833d"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "pin_to_pin"
+                },
+                {
+                    "description": "Pins of type Unspecified and Passive are connected",
+                    "items": [
+                        {
+                            "description": "Symbol J5 Pin 4 [4, Unspecified, Line]",
+                            "pos": {
+                                "x": 4.9149,
+                                "y": 0.8255
+                            },
+                            "uuid": "7864445d-74b0-46b2-9d81-d4af58b79aae"
+                        },
+                        {
+                            "description": "Symbol R7 Pin 2 [Passive, Line]",
+                            "pos": {
+                                "x": 4.7371,
+                                "y": 0.7493
+                            },
+                            "uuid": "a3ef4f6d-bc55-4375-b244-17cf87025d39"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "pin_to_pin"
+                },
+                {
+                    "description": "Pins of type Unspecified and Power input are connected",
+                    "items": [
+                        {
+                            "description": "Symbol J5 Pin 5 [5, Unspecified, Line]",
+                            "pos": {
+                                "x": 4.9657,
+                                "y": 0.8255
+                            },
+                            "uuid": "f7d95155-357c-47a3-abb9-e495f3d9fe65"
+                        },
+                        {
+                            "description": "Symbol #PWR045 Pin 1 [Power input, Line]",
+                            "pos": {
+                                "x": 4.9657,
+                                "y": 0.8001
+                            },
+                            "uuid": "fd913d57-8d64-446a-994c-3647ce151eb1"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "pin_to_pin"
+                },
+                {
+                    "description": "Pins of type Unspecified and Power input are connected",
+                    "items": [
+                        {
+                            "description": "Symbol J6 Pin 6 [6, Unspecified, Line]",
+                            "pos": {
+                                "x": 5.0419,
+                                "y": 0.8255
+                            },
+                            "uuid": "edbd61de-bc55-4056-bf0e-4c4e1cc09dcf"
+                        },
+                        {
+                            "description": "Symbol #PWR050 Pin 1 [Power input, Line]",
+                            "pos": {
+                                "x": 5.0419,
+                                "y": 0.8001
+                            },
+                            "uuid": "b882b9c5-3c35-4f51-bafe-9957a04b0696"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "pin_to_pin"
+                },
+                {
+                    "description": "Pins of type Unspecified and Power input are connected",
+                    "items": [
+                        {
+                            "description": "Symbol J6 Pin 1 [1, Unspecified, Line]",
+                            "pos": {
+                                "x": 5.0927,
+                                "y": 0.8255
+                            },
+                            "uuid": "6b89a49d-4c86-4942-a25f-a31a21fda8c5"
+                        },
+                        {
+                            "description": "Symbol #PWR047 Pin 1 [Power input, Line]",
+                            "pos": {
+                                "x": 5.0927,
+                                "y": 0.8001
+                            },
+                            "uuid": "04c5178e-a0a0-4a1b-bfb5-a81336a3a1aa"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "pin_to_pin"
+                },
+                {
+                    "description": "Pins of type Unspecified and Power input are connected",
+                    "items": [
+                        {
+                            "description": "Symbol J6 Pin 2 [2, Unspecified, Line]",
+                            "pos": {
+                                "x": 5.1181,
+                                "y": 0.8255
+                            },
+                            "uuid": "e957154c-3cea-4381-a454-06367ee6a1d6"
+                        },
+                        {
+                            "description": "Symbol #PWR048 Pin 1 [Power input, Line]",
+                            "pos": {
+                                "x": 5.1181,
+                                "y": 0.8001
+                            },
+                            "uuid": "9ad0fbc6-c16f-4da1-bfb1-558170699519"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "pin_to_pin"
+                },
+                {
+                    "description": "The current configuration does not include the symbol library 'easyeda2kicad'",
+                    "items": [
+                        {
+                            "description": "Symbol J6 [SM04B-SRSS-TB(LF)(SN)]",
+                            "pos": {
+                                "x": 5.1308,
+                                "y": 0.8636
+                            },
+                            "uuid": "2c0d69ba-afe8-4820-a97f-e871833500d5"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "lib_symbol_issues"
+                },
+                {
+                    "description": "Pins of type Unspecified and Passive are connected",
+                    "items": [
+                        {
+                            "description": "Symbol J6 Pin 3 [3, Unspecified, Line]",
+                            "pos": {
+                                "x": 5.1435,
+                                "y": 0.8255
+                            },
+                            "uuid": "013c08fb-1003-4447-a157-150246a5ad06"
+                        },
+                        {
+                            "description": "Symbol J7 Pin 4 [Pin_4, Passive, Line]",
+                            "pos": {
+                                "x": 5.334,
+                                "y": 0.9652
+                            },
+                            "uuid": "f07a7c47-df7b-4c84-ba0e-59402b99b99d"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "pin_to_pin"
+                },
+                {
+                    "description": "Pins of type Unspecified and Passive are connected",
+                    "items": [
+                        {
+                            "description": "Symbol J6 Pin 4 [4, Unspecified, Line]",
+                            "pos": {
+                                "x": 5.1689,
+                                "y": 0.8255
+                            },
+                            "uuid": "ebad2613-b5a8-4b06-b107-36550b397db8"
+                        },
+                        {
+                            "description": "Symbol J7 Pin 3 [Pin_3, Passive, Line]",
+                            "pos": {
+                                "x": 5.334,
+                                "y": 0.9398
+                            },
+                            "uuid": "b4eddcd5-ef27-47eb-861a-435dd458aefb"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "pin_to_pin"
+                },
+                {
+                    "description": "Pins of type Unspecified and Power input are connected",
+                    "items": [
+                        {
+                            "description": "Symbol J6 Pin 5 [5, Unspecified, Line]",
+                            "pos": {
+                                "x": 5.2197,
+                                "y": 0.8255
+                            },
+                            "uuid": "63c7da4e-41e8-4ca6-aae2-1f6b38ddc3da"
+                        },
+                        {
+                            "description": "Symbol #PWR049 Pin 1 [Power input, Line]",
+                            "pos": {
+                                "x": 5.2197,
+                                "y": 0.8001
+                            },
+                            "uuid": "4a0af40b-198f-4c21-ae50-51fa73331da1"
                         }
                     ],
                     "severity": "warning",
@@ -2258,18 +1806,179 @@
                         {
                             "description": "Symbol U12 Pin 2 [Vin, Unspecified, Line]",
                             "pos": {
-                                "x": 4.2672,
-                                "y": 4.0132
+                                "x": 4.1402,
+                                "y": 3.429
                             },
-                            "uuid": "8f32c276-e9a9-485a-a25b-282067df0976"
+                            "uuid": "f9706249-cda6-40c9-b665-d0b73797f465"
                         },
                         {
                             "description": "Symbol CD3 Pin 1 [Passive, Line]",
                             "pos": {
-                                "x": 3.8862,
-                                "y": 3.9751
+                                "x": 4.0386,
+                                "y": 3.5179
                             },
-                            "uuid": "d89eb2eb-cc1f-4889-9a16-1e2e1ce093f3"
+                            "uuid": "03189e9c-ad06-4c86-89a4-edf1d167ae8a"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "pin_to_pin"
+                },
+                {
+                    "description": "Pins of type Unspecified and Passive are connected",
+                    "items": [
+                        {
+                            "description": "Symbol Card1 Pin 2 [CD/DAT3, Unspecified, Line]",
+                            "pos": {
+                                "x": 5.2832,
+                                "y": 1.3462
+                            },
+                            "uuid": "55a2a6e6-006f-4739-8e7c-1a5099ff704b"
+                        },
+                        {
+                            "description": "Symbol R9 Pin 2 [Passive, Line]",
+                            "pos": {
+                                "x": 5.1816,
+                                "y": 1.3081
+                            },
+                            "uuid": "4f7173e3-16f7-47ae-bc20-eb6afa17f62a"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "pin_to_pin"
+                },
+                {
+                    "description": "Pins of type Unspecified and Bidirectional are connected",
+                    "items": [
+                        {
+                            "description": "Symbol Card1 Pin 3 [CMD, Unspecified, Line]",
+                            "pos": {
+                                "x": 5.2832,
+                                "y": 1.3716
+                            },
+                            "uuid": "3416217b-d20d-4107-9750-3e1dbd189255"
+                        },
+                        {
+                            "description": "Symbol U1 Pin 19 [IO11, Bidirectional, Line]",
+                            "pos": {
+                                "x": 0.8128,
+                                "y": 1.4224
+                            },
+                            "uuid": "7095a8dd-ef1d-475e-885c-7822089bc57f"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "pin_to_pin"
+                },
+                {
+                    "description": "Pins of type Unspecified and Power input are connected",
+                    "items": [
+                        {
+                            "description": "Symbol Card1 Pin 4 [VDD, Unspecified, Line]",
+                            "pos": {
+                                "x": 5.2832,
+                                "y": 1.397
+                            },
+                            "uuid": "d84f0ca8-f3ab-4157-8894-fd7c2d62319a"
+                        },
+                        {
+                            "description": "Symbol #PWR074 Pin 1 [Power input, Line]",
+                            "pos": {
+                                "x": 5.1435,
+                                "y": 1.397
+                            },
+                            "uuid": "76246343-87a6-4b0d-b1ae-850e2e46edd2"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "pin_to_pin"
+                },
+                {
+                    "description": "Pins of type Unspecified and Bidirectional are connected",
+                    "items": [
+                        {
+                            "description": "Symbol Card1 Pin 5 [CLX, Unspecified, Line]",
+                            "pos": {
+                                "x": 5.2832,
+                                "y": 1.4224
+                            },
+                            "uuid": "4eb0e8f0-6f74-4617-afc1-2cb0a65db74d"
+                        },
+                        {
+                            "description": "Symbol U1 Pin 20 [IO12, Bidirectional, Line]",
+                            "pos": {
+                                "x": 0.8128,
+                                "y": 1.4478
+                            },
+                            "uuid": "bf3901d1-d058-43f2-a490-afee283c92aa"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "pin_to_pin"
+                },
+                {
+                    "description": "Pins of type Unspecified and Power input are connected",
+                    "items": [
+                        {
+                            "description": "Symbol Card1 Pin 6 [VSS, Unspecified, Line]",
+                            "pos": {
+                                "x": 5.2832,
+                                "y": 1.4478
+                            },
+                            "uuid": "74e9cf90-9d1f-4f08-bf50-ff3c3ce715b3"
+                        },
+                        {
+                            "description": "Symbol #PWR073 Pin 1 [Power input, Line]",
+                            "pos": {
+                                "x": 5.1435,
+                                "y": 1.4478
+                            },
+                            "uuid": "4cbcecba-6462-4d42-8ca0-d2280f64ff99"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "pin_to_pin"
+                },
+                {
+                    "description": "Pins of type Unspecified and Bidirectional are connected",
+                    "items": [
+                        {
+                            "description": "Symbol Card1 Pin 7 [DAT0, Unspecified, Line]",
+                            "pos": {
+                                "x": 5.2832,
+                                "y": 1.4732
+                            },
+                            "uuid": "3bf067f9-c8bc-4e87-a9d5-1e1ad13b0a43"
+                        },
+                        {
+                            "description": "Symbol U1 Pin 21 [IO13, Bidirectional, Line]",
+                            "pos": {
+                                "x": 0.8128,
+                                "y": 1.4732
+                            },
+                            "uuid": "f15b90dd-efc0-4ffb-9836-866639be4db1"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "pin_to_pin"
+                },
+                {
+                    "description": "Pins of type Unspecified and Passive are connected",
+                    "items": [
+                        {
+                            "description": "Symbol Card1 Pin 9 [CD, Unspecified, Line]",
+                            "pos": {
+                                "x": 5.2832,
+                                "y": 1.524
+                            },
+                            "uuid": "6093751c-6378-4ea6-9172-efbce0f346e2"
+                        },
+                        {
+                            "description": "Symbol R10 Pin 2 [Passive, Line]",
+                            "pos": {
+                                "x": 5.1816,
+                                "y": 1.5621
+                            },
+                            "uuid": "80684eb2-d6f4-4076-b668-6e67e7b972c0"
                         }
                     ],
                     "severity": "warning",
@@ -2281,18 +1990,18 @@
                         {
                             "description": "Symbol U12 Pin 3 [Vout, Unspecified, Line]",
                             "pos": {
-                                "x": 4.4704,
-                                "y": 3.9624
+                                "x": 4.3434,
+                                "y": 3.3782
                             },
-                            "uuid": "eb1c6f24-d391-4748-9cbb-e55c03a7c3bb"
+                            "uuid": "c642834f-b2c8-495e-a88a-f642daaf1cd1"
                         },
                         {
-                            "description": "Symbol R24 Pin 2 [Passive, Line]",
+                            "description": "Symbol C12 Pin 1 [Passive, Line]",
                             "pos": {
-                                "x": 4.8514,
-                                "y": 3.6957
+                                "x": 5.4737,
+                                "y": 2.8829
                             },
-                            "uuid": "a4438c93-1cdf-47f5-bc22-e37f655943a1"
+                            "uuid": "d23b7b31-c52f-4b5b-8bb1-81e85a548b9e"
                         }
                     ],
                     "severity": "warning",
@@ -2304,18 +2013,309 @@
                         {
                             "description": "Symbol U12 Pin 1 [GND, Unspecified, Line]",
                             "pos": {
-                                "x": 4.4704,
-                                "y": 4.064
+                                "x": 4.3434,
+                                "y": 3.4798
                             },
-                            "uuid": "d2f0de4a-5574-471c-82b8-b6adf7fc0c9c"
+                            "uuid": "3fe47d81-f478-4a90-8d81-f9eaf93c3fd7"
                         },
                         {
                             "description": "Symbol CD3 Pin 2 [Passive, Line]",
                             "pos": {
-                                "x": 3.8862,
-                                "y": 4.0513
+                                "x": 4.0386,
+                                "y": 3.5941
                             },
-                            "uuid": "56c8858a-5351-4941-a16e-f64c180cd390"
+                            "uuid": "7566a613-86c8-4023-9610-4bd6b86a656a"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "pin_to_pin"
+                },
+                {
+                    "description": "The current configuration does not include the symbol library 'easyeda2kicad'",
+                    "items": [
+                        {
+                            "description": "Symbol Card1 [TFPUSH]",
+                            "pos": {
+                                "x": 5.3848,
+                                "y": 1.4224
+                            },
+                            "uuid": "aad91208-30de-4e37-a54a-15a0f20a8ed4"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "lib_symbol_issues"
+                },
+                {
+                    "description": "Pins of type Unspecified and Power input are connected",
+                    "items": [
+                        {
+                            "description": "Symbol Card1 Pin 13 [13, Unspecified, Line]",
+                            "pos": {
+                                "x": 5.4356,
+                                "y": 1.27
+                            },
+                            "uuid": "6d3311f4-4bc2-42ef-a639-16d1ae13cbb9"
+                        },
+                        {
+                            "description": "Symbol #PWR065 Pin 1 [Power input, Line]",
+                            "pos": {
+                                "x": 5.4356,
+                                "y": 1.2446
+                            },
+                            "uuid": "ed64ae37-de9a-48ea-9f24-ad3890e47801"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "pin_to_pin"
+                },
+                {
+                    "description": "Pins of type Unspecified and Power input are connected",
+                    "items": [
+                        {
+                            "description": "Symbol Card1 Pin 12 [12, Unspecified, Line]",
+                            "pos": {
+                                "x": 5.4864,
+                                "y": 1.27
+                            },
+                            "uuid": "5ccea694-18fc-4930-92ed-6367df3e1303"
+                        },
+                        {
+                            "description": "Symbol #PWR064 Pin 1 [Power input, Line]",
+                            "pos": {
+                                "x": 5.4864,
+                                "y": 1.2446
+                            },
+                            "uuid": "5cd9ad10-ec65-4257-a09e-cc80f8188e42"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "pin_to_pin"
+                },
+                {
+                    "description": "Pins of type Unspecified and Power input are connected",
+                    "items": [
+                        {
+                            "description": "Symbol Card1 Pin 10 [10, Unspecified, Line]",
+                            "pos": {
+                                "x": 5.4356,
+                                "y": 1.5748
+                            },
+                            "uuid": "bf248bcb-a058-4991-9b18-3f2870765230"
+                        },
+                        {
+                            "description": "Symbol #PWR062 Pin 1 [Power input, Line]",
+                            "pos": {
+                                "x": 5.4356,
+                                "y": 1.6002
+                            },
+                            "uuid": "da71bf2b-b527-43d7-965b-ae9d9c488234"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "pin_to_pin"
+                },
+                {
+                    "description": "Pins of type Unspecified and Power input are connected",
+                    "items": [
+                        {
+                            "description": "Symbol Card1 Pin 11 [11, Unspecified, Line]",
+                            "pos": {
+                                "x": 5.4864,
+                                "y": 1.5748
+                            },
+                            "uuid": "6f9e2b37-c5d1-4565-83f6-824aa8cf1349"
+                        },
+                        {
+                            "description": "Symbol #PWR063 Pin 1 [Power input, Line]",
+                            "pos": {
+                                "x": 5.4864,
+                                "y": 1.6002
+                            },
+                            "uuid": "74e6400d-484a-4b6e-b740-f8dfe9cec6b3"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "pin_to_pin"
+                },
+                {
+                    "description": "Pins of type Unspecified and Passive are connected",
+                    "items": [
+                        {
+                            "description": "Symbol U7 Pin 1 [VDD, Unspecified, Line]",
+                            "pos": {
+                                "x": 5.4356,
+                                "y": 3.0099
+                            },
+                            "uuid": "63ea824a-be9b-4770-a736-f8c6823c2dd1"
+                        },
+                        {
+                            "description": "Symbol C12 Pin 1 [Passive, Line]",
+                            "pos": {
+                                "x": 5.4737,
+                                "y": 2.8829
+                            },
+                            "uuid": "d23b7b31-c52f-4b5b-8bb1-81e85a548b9e"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "pin_to_pin"
+                },
+                {
+                    "description": "Pins of type Unspecified and Passive are connected",
+                    "items": [
+                        {
+                            "description": "Symbol U7 Pin 2 [IP, Unspecified, Line]",
+                            "pos": {
+                                "x": 5.4356,
+                                "y": 3.0353
+                            },
+                            "uuid": "501317b3-4762-414c-952b-cf3f6dabafe5"
+                        },
+                        {
+                            "description": "Symbol C9 Pin 1 [Passive, Line]",
+                            "pos": {
+                                "x": 5.3467,
+                                "y": 3.0099
+                            },
+                            "uuid": "cbbeac4c-4d39-4df0-a393-110fdde2a537"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "pin_to_pin"
+                },
+                {
+                    "description": "Pins of type Unspecified and Passive are connected",
+                    "items": [
+                        {
+                            "description": "Symbol U7 Pin 3 [IN, Unspecified, Line]",
+                            "pos": {
+                                "x": 5.4356,
+                                "y": 3.0607
+                            },
+                            "uuid": "509a9908-cd4b-4625-bd70-bf9b8ce331d9"
+                        },
+                        {
+                            "description": "Symbol C10 Pin 1 [Passive, Line]",
+                            "pos": {
+                                "x": 5.1181,
+                                "y": 3.0099
+                            },
+                            "uuid": "9162eac1-268c-41ec-a4f2-b8b4ead5e9d0"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "pin_to_pin"
+                },
+                {
+                    "description": "Pins of type Unspecified and Passive are connected",
+                    "items": [
+                        {
+                            "description": "Symbol U7 Pin 4 [VP, Unspecified, Line]",
+                            "pos": {
+                                "x": 5.4356,
+                                "y": 3.0861
+                            },
+                            "uuid": "2bb05845-c75d-4a00-95e9-ee684c72b0c5"
+                        },
+                        {
+                            "description": "Symbol C11 Pin 1 [Passive, Line]",
+                            "pos": {
+                                "x": 4.9276,
+                                "y": 3.2639
+                            },
+                            "uuid": "1e23778a-04e8-4907-ac5c-025630f6d5c4"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "pin_to_pin"
+                },
+                {
+                    "description": "Pins of type Unspecified and Passive are connected",
+                    "items": [
+                        {
+                            "description": "Symbol U7 Pin 8 [SEL, Unspecified, Line]",
+                            "pos": {
+                                "x": 5.6388,
+                                "y": 3.0099
+                            },
+                            "uuid": "ae7f25a9-c6e3-49b7-981b-388f99680164"
+                        },
+                        {
+                            "description": "Symbol R24 Pin 1 [Passive, Line]",
+                            "pos": {
+                                "x": 5.7404,
+                                "y": 2.9337
+                            },
+                            "uuid": "f4eee27e-0702-4f20-a1bc-50ea90661d5e"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "pin_to_pin"
+                },
+                {
+                    "description": "Pins of type Unspecified and Passive are connected",
+                    "items": [
+                        {
+                            "description": "Symbol U7 Pin 7 [CF1, Unspecified, Line]",
+                            "pos": {
+                                "x": 5.6388,
+                                "y": 3.0353
+                            },
+                            "uuid": "76c8ba3d-7f64-416b-9db8-87df3adfecb5"
+                        },
+                        {
+                            "description": "Symbol R21 Pin 1 [Passive, Line]",
+                            "pos": {
+                                "x": 3.683,
+                                "y": 2.5781
+                            },
+                            "uuid": "9bea1c66-eead-4dac-8c2e-f30889b6ad30"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "pin_to_pin"
+                },
+                {
+                    "description": "Pins of type Unspecified and Passive are connected",
+                    "items": [
+                        {
+                            "description": "Symbol U7 Pin 6 [CF, Unspecified, Line]",
+                            "pos": {
+                                "x": 5.6388,
+                                "y": 3.0607
+                            },
+                            "uuid": "cca80309-a9c0-4373-bf12-d1e33dfefc38"
+                        },
+                        {
+                            "description": "Symbol R19 Pin 1 [Passive, Line]",
+                            "pos": {
+                                "x": 3.3782,
+                                "y": 2.5781
+                            },
+                            "uuid": "0f3bff49-e657-4bd4-adfe-e9052edfeac8"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "pin_to_pin"
+                },
+                {
+                    "description": "Pins of type Unspecified and Passive are connected",
+                    "items": [
+                        {
+                            "description": "Symbol U7 Pin 5 [GND, Unspecified, Line]",
+                            "pos": {
+                                "x": 5.6388,
+                                "y": 3.0861
+                            },
+                            "uuid": "ecf40f68-e48e-4ce4-9375-7d2678af7f6d"
+                        },
+                        {
+                            "description": "Symbol C12 Pin 2 [Passive, Line]",
+                            "pos": {
+                                "x": 5.5499,
+                                "y": 2.8829
+                            },
+                            "uuid": "f52b8a64-5974-4d49-b9e3-ae9be952174f"
                         }
                     ],
                     "severity": "warning",
