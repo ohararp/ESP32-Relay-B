@@ -10,6 +10,27 @@ Board: **146 × 86 mm** (12.6 k mm², 64 % of rev A), **6 layers** (2 oz outer c
 In2 +3V3 plane (low-voltage area only), In3 Line planes (L_IN | L_SW), In4 Neutral planes (N_IN | N_OUT) under the mains strip. Firmware: ESPHome
 (`firmware/esphome/esp32-relay-b.yaml`) or ESP-IDF (`attic_logger`, relay on GPIO1 as before).
 
+<p align="center">
+  <img src="docs/pcb-iso.png" alt="ESP32-Relay-B rev B, rendered from the KiCad 3D models" width="900">
+</p>
+
+<table align="center">
+  <tr>
+    <td align="center"><img src="docs/pcb-top.png" alt="PCB top" width="440"><br><sub>Top: LV half above the slot, mains strip below</sub></td>
+    <td align="center"><img src="docs/pcb-bottom.png" alt="PCB bottom" width="440"><br><sub>Bottom: mains pours, snubber pads and the functional-block legend</sub></td>
+  </tr>
+  <tr>
+    <td align="center"><img src="docs/case-open.png" alt="Board in the printed case" width="440"><br><sub>Board in the 3D-printed base (Rhino model)</sub></td>
+    <td align="center"><img src="docs/case-closed.png" alt="Closed case" width="440"><br><sub>Lid on: OLED window, vents, light pipes, cord bosses</sub></td>
+  </tr>
+</table>
+
+<p align="center">
+  <a href="docs/schematic.pdf"><img src="docs/schematic.png" alt="Schematic, one A2 sheet of boxed functional blocks" width="900"></a><br>
+  <sub>Schematic: one A2 sheet of twelve boxed functional blocks, LV above the isolation barrier, mains below.
+  <a href="docs/schematic.pdf">Open the PDF</a> &middot; fab files in <a href="production/ESP32-Relay-B-revB-fab1">production/</a></sub>
+</p>
+
 ```
  ┌───────────────────────────────────────────────────────────────────────────────────┐ LV edge (case wall): USB-C, microSD, buttons
  │ Qwiic Qwiic OLED  [WROOM antenna out]  [USB-C]  [A][B][C] LEDs [microSD]  RST BOOT  │
@@ -95,6 +116,7 @@ on), `../YD_ESP32_S3/YD_ESP32_S3_BREAKOUT` (logger carrier and the `attic_logger
 | `tools/sch_layout.py` | Schematic layout: 12 functional blocks (box, title, note, parts with rotation, wire list, net-name labels) in 2.54 mm units. |
 | `tools/build_pcb.py` | Regenerates the PCB (placement, outline/slot, mains copper, dropper, zones, silkscreen). KiCad's python: `/Applications/KiCad/KiCad.app/Contents/Frameworks/Python.framework/Versions/Current/bin/python3 tools/build_pcb.py` |
 | `tools/autoroute.py` | Routes the LV signals with Freerouting (Homebrew `openjdk` + `tools/freerouting/freerouting-2.5.0.jar`): mains, island and power are fixed; the router only sees the signal nets. Transplants the result into the board and runs DRC. |
+| `docs/` | README renders (KiCad 3D views, Rhino case captures), `schematic.pdf` and its preview; refresh with `tools/make_docs.sh`. |
 | `tools/make_outputs.sh` | ERC, zone refill with the project rules (`tools/refill.py`), DRC, PDFs, renders, STEP, JLCPCB Gerbers/drill/CPL/BOM into `out/`. |
 | `firmware/` | ESPHome YAML (OLED pages, ZCD monitor, metering) and the pin map / zero-cross recipe. |
 | `case/esp32_relay_b_case.py`, `case/board_geometry.json`, `case/stl/` | Rhino 8 Python enclosure (reads the geometry JSON written by `build_pcb.py`) and the printable STLs it writes. |
