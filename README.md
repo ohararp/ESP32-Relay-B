@@ -198,8 +198,9 @@ requires every wired net to carry a label, and after export compares the new net
   branch breaker is the protection. 14 AWG SJT cord.
 * MOV across L–N behind the fuse. Snubber DNP by default (leaks ~4 mA into the load when off).
 * H1/H2 are grounded (LV corners), H3/H4 are plain holes (mains corners) with no copper but earth within 3 mm of the
-  hole on any layer. The lid screws go through the board holes into the standoff inserts and their heads are touchable
-  from outside: still use nylon screws at H3/H4.
+  hole on any layer. The board is screwed to the standoffs from inside the case; the lid screws sit in ears outside
+  the end walls and never pass the board, so no touchable metal comes near the mains copper. The H3/H4 board screws
+  are enclosed and floating (nylon M3 x 8 there is an optional extra margin).
 * Follows IEC 62368-1 spacing practice; not lab evaluated.
 
 ## Bill of materials (new / changed parts; the rest carries the rev A LCSC numbers)
@@ -248,8 +249,9 @@ Rough cost per board at a run of 5: about $30 of parts plus the IRM-10-5 ($11), 
 clamp-bar strain reliefs; the LV long wall is thin (1.6 mm, 0.6 mm from the board edge) with the USB-C opening, the
 microSD slot with a finger notch, five button holes, two Qwiic jack openings and a blister for the antenna overhang; the
 cord strain-relief bosses sit outside the end walls; the lid carries a
-0.96" OLED (window + 4 posts), light-pipe holes over the status and RGB LEDs, vents; the lid screws into the four
-board standoffs. The script also imports `out/ESP32-Relay-B.wrl` (every 3D model; the STEP lacks the LCSC parts) onto
+0.96" OLED (window + 4 posts), light-pipe holes over the status and RGB LEDs, vents; the lid screws into four ears
+outside the end walls, the board into its four standoffs, the clamp bars into the boss posts: twelve identical brass
+inserts and twelve identical M3 x 8 socket head cap screws, all heads sunk flush. The script also imports `out/ESP32-Relay-B.wrl` (every 3D model; the STEP lacks the LCSC parts) onto
 the `CASE::PCB` layer, placed inside the case, for the fit check (last result saved as `case/esp32_relay_b_case.3dm`).
 It can also be run from a shell with `rhinocode script` while Rhino is open.
 
@@ -259,12 +261,21 @@ to `case/stl/`:
 | File | Print | Size on the bed | Orientation |
 |---|---|---|---|
 | `esp32_relay_b_base.stl` | 1 | 185.8 x 97.4 x 34.0 mm | floor down (as modelled) |
-| `esp32_relay_b_lid.stl` | 1 | 153.8 x 92.1 x 5.4 mm | upside down: outer face on the bed, lip and OLED posts up |
-| `esp32_relay_b_clamp_bar_x2.stl` | 2 | 16.0 x 27.0 x 8.0 mm | flat back on the bed, cord groove, ribs and post pockets up |
+| `esp32_relay_b_lid.stl` | 1 | 169.8 x 92.1 x 5.4 mm | upside down: outer face on the bed, lip, ears and OLED posts up |
+| `esp32_relay_b_clamp_bar_x2.stl` | 2 | 16.0 x 30.0 x 10.0 mm | counterbored back on the bed, cord groove, ribs and post pockets up |
 
 Bambu Studio / OrcaSlicer: import the three files, no supports, 3-4 walls, PETG or ABS (the mains side gets warm),
 0.2 mm layers. The base is 186 mm long, so it fits a 256 mm bed (X1 / P1 / A1) flat; on an A1 mini (180 mm) rotate it
-45 deg on the plate. Hardware: 4 + 4 M3 heat-set inserts (standoffs and the two bosses), 4 x M3 lid screws, 4 x M3 x 10
-clamp screws, 4 x M2 self-tapping screws for the OLED. The two insert posts of each boss stand 4 mm proud of
-the boss face and drop into pockets in the clamp bar, so the bar seats on the boss and the groove grips the cord
-(the first clamp-bar print had no pockets and sat on the posts; the base is unchanged, only the bar was reprinted).
+45 deg on the plate.
+
+Hardware (Amazon):
+
+| Qty | Part | Where it goes |
+|---|---|---|
+| 12 | Brass heat-set insert M3 x 5.7 mm, 4.6 mm knurl, 4.0 mm hole: [ruthex RX-M3x5.7, 100 pcs](https://www.amazon.com/dp/B08BCRZZS3) | 4 board standoffs, 4 lid ears, 4 clamp posts (holes 4.0 x 7.0 mm) |
+| 12 | M3 x 8 socket head cap screw, DIN 912 / ISO 4762, black oxide 12.9 alloy steel, 2.5 mm hex key: [100 pcs](https://www.amazon.com/dp/B07CMQ1SQH) (head 5.3 x 3.0 mm) | board (1.6 mm under the head), lid (2.2 mm), clamp bars (2.5 mm); 5.5-6.4 mm of thread in the insert |
+| 4 | M2 self-tapping screw | OLED module on the lid posts |
+
+Set the inserts with a soldering iron at about 220 C (PETG), flush with the surface, before fitting the board. Lid and
+clamp-bar counterbores are 6.0 x 3.2 mm, so the 5.5 x 3.0 mm cap heads sit flush. The clamp posts stand 4 mm proud of
+the boss face and drop into pockets in the clamp bar, so the bar seats on the boss and the groove grips the cord.

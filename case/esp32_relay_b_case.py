@@ -6,8 +6,8 @@ with Rhino running:  "/Applications/Rhino 8.app/Contents/Resources/bin/rhinocode
 (the path must not contain spaces: symlink the project folder somewhere like /tmp/relayb first).
 It reads board_geometry.json (written by tools/build_pcb.py next to this script) and builds, on CASE::* layers:
 
-  * BASE   - tray: floor, walls, 4 board standoffs (M3 heat-set inserts; the lid screws go through the board holes
-             into the same inserts), cord entries through both end walls with clamp-bar strain-relief bosses on the
+  * BASE   - tray: floor, walls, 4 board standoffs (M3 heat-set inserts, the board is screwed down with 4 x M3 x 8 inside
+             the case), 4 lid ears outside the end walls (inserts; the lid screws never pass the board), cord entries through both end walls with clamp-bar strain-relief bosses on the
              OUTSIDE of the walls (AC in at X-, AC out at X+; inside, the terminal blocks sit right at the board edge),
              a thin "interface" wall on the LV side (Y+) with the USB-C opening, the
              microSD slot + finger notch, five button holes for the side-actuated switches (A/B/C, RESET, BOOT), two
@@ -15,7 +15,7 @@ It reads board_geometry.json (written by tools/build_pcb.py next to this script)
              (the WROOM antenna overhangs the board edge), vent slots over the PSU / relay, a barrier rib on the floor
              under the HV/LV slot line (stops 2.5 mm below the board so clipped THT leads clear it).
   * LID    - plate with a window + 4 posts for a 0.96" I2C OLED module, light-pipe holes over the status / RGB LEDs,
-             vents, 4 screw holes.
+             vents, 4 ears with flush counterbores for M3 x 8 socket head cap screws.
   * CLAMP  - two strain-relief clamp bars (M3 x 10 screws) for 14/3 SJT cord (OD ~8.6 mm); pockets on the flat face
              drop over the two insert posts of the boss, which locate the bar.
   * BOARD  - 1.6 mm board placeholder.
@@ -46,8 +46,15 @@ WALL_IF = 1.6              # thinner interface wall on the LV edge (buttons must
 GAP = 1.5                  # board edge -> inner wall (X ends and mains side)
 GAP_IF = 0.6               # board edge -> inner interface wall (USB-C face, SD socket face, button tips)
 STANDOFF_H = 6.0           # floor top -> board underside (clears THT leads; B.Cu carries mains!)
-STANDOFF_R = 3.4
-INSERT_D, INSERT_DEPTH = 4.0, 6.0     # M3 heat-set insert
+STANDOFF_R = 4.0
+# Fasteners: ONE insert and ONE screw everywhere (4 board standoffs, 4 lid ears, 4 cord-clamp posts):
+# brass heat-set insert M3 x 5.7 mm, ~4.6 mm knurl OD (ruthex RX-M3x5.7 style) in a 4.0 mm hole, and
+# M3 x 8 socket head cap screws (DIN 912, black oxide, 2.5 mm hex key) with the heads sunk flush.
+INSERT_D, INSERT_DEPTH, INSERT_LEN = 4.0, 7.0, 5.7
+SCREW_LEN = 8.0
+HEAD_D, HEAD_DEPTH = 6.0, 3.2         # counterbore for the 5.5 x 3.0 mm cap head
+EAR_R, EAR_OUT, EAR_INSET, EAR_DROP = 4.5, 3.5, 6.0, 3.0   # lid ears on the end walls: radius, centre outside the wall face,
+                                      # centre from the long-wall outer face, how far the lid ear hangs below the lid plane
 SCREW_CLEAR_D = 3.4
 HEADROOM = 24.0            # board top -> lid underside (IRM-10 21.5, relay ~20, terminal blocks 15)
 LID_LIP = 1.6
@@ -56,9 +63,9 @@ RIB_T = 1.6
 
 CORD_OD = 8.6              # 14/3 SJT
 CORD_Z = 9.0               # cord axis above the board top (terminal screw level)
-CLAMP_LEN, CLAMP_W, CLAMP_SCREW_SPACING = 16.0, 24.0, 17.0
-POST_H, POST_R = 4.0, 3.3             # insert posts standing proud of the boss top face: they locate the clamp bar
-CLAMP_T, CLAMP_BAR_W = 8.0, 27.0      # clamp bar thickness / width (overhangs the 24 mm boss 1.5 mm per side)
+CLAMP_LEN, CLAMP_W, CLAMP_SCREW_SPACING = 16.0, 26.0, 18.0
+POST_H, POST_R = 4.0, 4.0             # insert posts standing proud of the boss top face: they locate the clamp bar
+CLAMP_T, CLAMP_BAR_W = 10.0, 30.0     # clamp bar thickness / width (overhangs the 26 mm boss 2 mm per side)
 POCKET_CLR = 0.3                      # radial + depth clearance of the clamp-bar pockets around the posts
 
 USB_W, USB_H, USB_Z = 12.0, 7.0, 1.7          # opening in the interface wall, centre above the board top
@@ -196,10 +203,27 @@ for ref, side in (("J3", -1), ("J4", +1)):
     for s in (-1, +1):
         adds.append(cyl((x0 + x1) / 2, jy + s * CLAMP_SCREW_SPACING / 2, 0, cz + POST_H, POST_R))
     cord_entries.append((side, jx, jy, cz, x0, x1))
+    assert CLAMP_SCREW_SPACING / 2 - POST_R >= CORD_OD / 2 + 0.2, "clamp posts cut into the cord channel"
+# lid ears: pilasters outside the two end walls near the corners, each with a heat-set insert in its top. The lid screws
+# never pass the board, so no touchable metal comes near the mains copper at H3/H4.
+EARS = []
+for side in (-1, +1):
+    for ey in (OY0 + EAR_INSET, OY1 - EAR_INSET):
+        ex = OX0 - EAR_OUT if side < 0 else OX1 + EAR_OUT
+        EARS.append((side, ex, ey))
+        for (_s, _jx, jy, _cz, _x0, _x1) in cord_entries:
+            assert abs(ey - jy) >= CLAMP_W / 2 + EAR_R + 1.0, "lid ear runs into a cord boss"
+def ear_solid(side, ex, ey, z0, z1, x_in):
+    """cylinder at the screw axis + a block back to x_in (wall side)"""
+    return union([cyl(ex, ey, z0, z1, EAR_R), box(ex, ey - EAR_R, z0, x_in, ey + EAR_R, z1)])
+for (side, ex, ey) in EARS:
+    adds.append(ear_solid(side, ex, ey, 0, Z_CASE_TOP - EAR_DROP, (OX0 + 2.0) if side < 0 else (OX1 - 2.0)))
 base = union([base] + adds)
 
 for (x, y) in HOLES:
     cuts.append(cyl(x, y, Z_BOARD - INSERT_DEPTH, Z_BOARD + 1, INSERT_D / 2))
+for (side, ex, ey) in EARS:
+    cuts.append(cyl(ex, ey, Z_CASE_TOP - EAR_DROP - INSERT_DEPTH, Z_CASE_TOP + 1, INSERT_D / 2))
 for (side, jx, jy, cz, x0, x1) in cord_entries:
     # round bore through the boss and the wall; the half-channel open to the top exists only over the boss
     # (the wall keeps a closed hole, no slot into the mains compartment)
@@ -237,6 +261,9 @@ lid = rounded_box(OX0, OY0, Z_CASE_TOP, OX1, OY1, Z_CASE_TOP + WALL, 4.0)
 lip = cut(rounded_box(IX0 + 0.4, IY0 + 0.4, Z_CASE_TOP - LID_LIP, IX1 - 0.4, IY1 - 0.4, Z_CASE_TOP + 0.1, 3.6),
           [rounded_box(IX0 + 0.4 + WALL, IY0 + 0.4 + WALL, Z_CASE_TOP - LID_LIP - 1, IX1 - 0.4 - WALL, IY1 - 0.4 - WALL, Z_CASE_TOP + 1, 2.0)])
 ladds = [lid, lip]
+for (side, ex, ey) in EARS:          # ears: in the lid plane they merge with the plate, below it they hang outside the wall
+    ladds.append(ear_solid(side, ex, ey, Z_CASE_TOP, Z_CASE_TOP + WALL, (OX0 + 2.0) if side < 0 else (OX1 - 2.0)))
+    ladds.append(ear_solid(side, ex, ey, Z_CASE_TOP - EAR_DROP, Z_CASE_TOP + 0.1, (OX0 - 0.3) if side < 0 else (OX1 + 0.3)))
 # OLED posts (module hangs under the lid, glass looks through the window)
 ox, oy = X(OLED_X), Y(OLED_Y)
 for sx_ in (-1, 1):
@@ -251,9 +278,9 @@ for sx_ in (-1, 1):
 for ref in ("SLED1", "NP1"):
     lx, ly, _ = feat(ref)
     lcuts.append(cyl(lx, ly, Z_CASE_TOP - 1, Z_CASE_TOP + WALL + 1, LED_HOLE_D / 2))
-for (x, y) in HOLES:
-    lcuts.append(cyl(x, y, Z_CASE_TOP - 1, Z_CASE_TOP + WALL + 1, SCREW_CLEAR_D / 2))
-    lcuts.append(cyl(x, y, Z_CASE_TOP + WALL - 1.2, Z_CASE_TOP + WALL + 1, 3.2))
+for (side, ex, ey) in EARS:          # clearance hole + flush counterbore for the cap head
+    lcuts.append(cyl(ex, ey, Z_CASE_TOP - EAR_DROP - 1, Z_CASE_TOP + WALL + 1, SCREW_CLEAR_D / 2))
+    lcuts.append(cyl(ex, ey, Z_CASE_TOP + WALL - HEAD_DEPTH, Z_CASE_TOP + WALL + 1, HEAD_D / 2))
 for ref in ("PS1", "K1"):
     fx, fy, _ = feat(ref)
     for i in range(-3, 4):
@@ -273,6 +300,7 @@ for i, (side, jx, jy, cz, x0, x1) in enumerate(cord_entries):
         sy = py + s * CLAMP_SCREW_SPACING / 2
         bcuts.append(cyl(px + CLAMP_LEN / 2, sy, -1, CLAMP_T + 1, SCREW_CLEAR_D / 2))
         bcuts.append(cyl(px + CLAMP_LEN / 2, sy, -1, POST_H + POCKET_CLR, POST_R + POCKET_CLR))
+        bcuts.append(cyl(px + CLAMP_LEN / 2, sy, CLAMP_T - HEAD_DEPTH, CLAMP_T + 1, HEAD_D / 2))
     bar = cut(bar, bcuts)
     for k in range(3):
         bar = union([bar, box(px + 2 + k * 5, py - CORD_OD / 2, 0, px + 3 + k * 5, py + CORD_OD / 2, 1.0)])
@@ -361,3 +389,8 @@ sc.doc.Views.Redraw()
 print("ESP32-Relay-B case: outer %.1f x %.1f x %.1f mm (+%.0f mm per strain-relief boss), board at Z=%.1f, lid underside Z=%.1f" %
       (OX1 - OX0, OY1 - OY0, Z_CASE_TOP + WALL, CLAMP_LEN, Z_BOARD, Z_CASE_TOP))
 print("Print: case/stl/*.stl as written (base floor down, lid and clamp bar upside down), 2 clamp bars, PETG or ABS, no supports.")
+for _name, _under in (("board", BT), ("lid", EAR_DROP + WALL - HEAD_DEPTH), ("clamp", CLAMP_T - HEAD_DEPTH - POST_H - POCKET_CLR)):
+    _eng = SCREW_LEN - _under
+    assert 3.0 <= _eng <= INSERT_DEPTH - 0.3, "%s screw: engagement %.1f mm" % (_name, _eng)
+    print("  %-5s M3 x %d: %.1f mm under the head, %.1f mm in the insert (insert %.1f, hole %.1f deep)" % (_name, SCREW_LEN, _under, _eng, INSERT_LEN, INSERT_DEPTH))
+print("Hardware: 12 x brass heat-set insert M3 x 5.7 (4.0 mm hole), 12 x M3 x 8 socket head cap screw, 4 x M2 self-tapping (OLED).")

@@ -1,7 +1,7 @@
 #!/bin/zsh
 # Refresh the README gallery in docs/: KiCad 3D renders of the board and the schematic PDF + preview.
 # The case views (docs/case-*.png) come from Rhino: run case/esp32_relay_b_case.py, then capture the Perspective view in
-# Rendered mode with CASE::BOARD and CASE::CLAMP hidden (lid on / lid off / top), crop and scale to 1600 px wide.
+# Rendered mode with CASE::BOARD and CASE::CLAMP hidden (lid on / lid off / top), scale to 1600 px wide.
 set -e
 KC=/Applications/KiCad/KiCad.app/Contents/MacOS/kicad-cli
 cd "$(dirname "$0")/.."
