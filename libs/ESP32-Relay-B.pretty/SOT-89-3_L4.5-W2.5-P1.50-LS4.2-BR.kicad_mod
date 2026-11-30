@@ -235,7 +235,7 @@
 	(embedded_fonts no)
 	(model "${KIPRJMOD}/libs/ESP32-Relay-B.3dshapes/SOT-89-3_L4.3-W2.5-H1.6-LS4.1-P1.50.wrl"
 		(offset
-			(xyz 0 0 0)
+			(xyz -0.93 0 0)
 		)
 		(scale
 			(xyz 1 1 1)

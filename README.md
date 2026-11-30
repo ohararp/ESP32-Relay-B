@@ -251,7 +251,7 @@ microSD slot with a finger notch, five button holes, two Qwiic jack openings and
 cord strain-relief bosses sit outside the end walls; the lid carries a
 0.96" OLED (window + 4 posts), light-pipe holes over the status and RGB LEDs, vents; the lid screws into four ears
 outside the end walls, the board into its four standoffs, the clamp bars into the boss posts: twelve identical brass
-inserts and twelve identical M3 x 8 socket head cap screws, all heads sunk flush. The script also imports `out/ESP32-Relay-B.wrl` (every 3D model; the STEP lacks the LCSC parts) onto
+inserts and twelve identical M3 x 8 socket head cap screws, all heads sunk flush. The script also imports `out/ESP32-Relay-B.wrl` (every 3D model; `out/ESP32-Relay-B.step` carries the same parts except the fuse and the Mean Well supply, which have no STEP model) onto
 the `CASE::PCB` layer, placed inside the case, for the fit check (last result saved as `case/esp32_relay_b_case.3dm`).
 It can also be run from a shell with `rhinocode script` while Rhino is open.
 
