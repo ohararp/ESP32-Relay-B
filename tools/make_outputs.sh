@@ -19,8 +19,10 @@ $KC pcb export svg --layers F.Cu,Edge.Cuts,F.SilkS,F.Fab --page-size-mode 2 --mo
 $KC pcb export svg --layers B.Cu,Edge.Cuts,B.SilkS --page-size-mode 2 --mode-single -o out/pcb_bot.svg $P.kicad_pcb >/dev/null
 $KC pcb render --side top --quality high -w 2400 -h 1700 -o out/pcb_3d_top.png $P.kicad_pcb >/dev/null
 $KC pcb render --side bottom --quality high -w 2400 -h 1700 -o out/pcb_3d_bottom.png $P.kicad_pcb >/dev/null
-$KC pcb export step -f -o out/$P.step $P.kicad_pcb >/dev/null 2>&1 || true
-# VRML carries every 3D model (the LCSC parts only have .wrl models, which the STEP export skips); the case script imports it
+# --subst-models: footprints link the LCSC .wrl models; the same-named .step beside each one is used for the STEP export
+# (Fuse_TR5 and MeanWell_IRM-10 have no .step and are skipped)
+$KC pcb export step --subst-models -f -o out/$P.step $P.kicad_pcb >/dev/null 2>&1 || true
+# VRML carries every 3D model; the case script imports it
 $KC pcb export vrml --units mm --user-origin 0x0mm -f -o out/$P.wrl $P.kicad_pcb >/dev/null 2>&1 || true
 # JLCPCB fabrication files
 $KC pcb export gerbers -o out/gerber/ --layers F.Cu,In1.Cu,In2.Cu,In3.Cu,In4.Cu,B.Cu,F.Paste,B.Paste,F.SilkS,B.SilkS,F.Mask,B.Mask,Edge.Cuts \

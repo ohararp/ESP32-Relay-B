@@ -2151,7 +2151,7 @@
 		(embedded_fonts no)
 		(model "${KIPRJMOD}/libs/ESP32-Relay-B.3dshapes/TF-SMD_TF-PUSH.wrl"
 			(offset
-				(xyz 0 -2.09 0.6)
+				(xyz 0 0 0)
 			)
 			(scale
 				(xyz 1 1 1)
