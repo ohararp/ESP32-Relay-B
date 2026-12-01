@@ -14,7 +14,7 @@ It reads board_geometry.json (written by tools/build_pcb.py next to this script)
              openings for the Qwiic jacks J5/J6 (external I2C sensors; the lid OLED uses the internal J7 port), an antenna blister
              (the WROOM antenna overhangs the board edge), vent slots over the PSU / relay, a barrier rib on the floor
              under the HV/LV slot line (stops 2.5 mm below the board so clipped THT leads clear it).
-  * LID    - plate with a window, 2 screw posts and 2 locating pegs for a 1.3" SH1106 I2C OLED module, light-pipe holes over the status / RGB LEDs,
+  * LID    - plate with a window, 2 screw posts (3 mm, M3 x 6) and 2 locating pegs for a 1.3" SH1106 I2C OLED module, light-pipe holes over the status / RGB LEDs,
              vents, 4 ears with flush counterbores for M3 x 8 socket head cap screws.
   * CLAMP  - two strain-relief clamp bars (M3 x 10 screws) for 14/3 SJT cord (OD ~8.6 mm); pockets on the flat face
              drop over the two insert posts of the boss, which locate the bar.
@@ -91,13 +91,18 @@ OLED_PCB_W, OLED_PCB_H = 35.5, 33.7
 OLED_Y = -GAP_IF - OLED_RELIEF + 0.15 + OLED_PCB_H / 2   # PCB edge 0.15 mm off the relief face -> far edge at y 32.45
 OLED_HOLE_DX, OLED_HOLE_DY, OLED_HOLE_D = 30.3, 28.0, 3.0
 OLED_WIN_W, OLED_WIN_H, OLED_WIN_DY = 31.5, 17.0, 1.0    # window (active area + 1 mm all round), offset toward the header (model +Y)
-OLED_POST_H = 5.5                               # lid underside -> module PCB: M3 x 8 goes 6.4 mm past the PCB, 0.9 mm of lid left
-OLED_POST_R, OLED_PEG_POST_R = 3.4, 3.0        # header-side posts take an M3 x 8 straight into a 2.5 mm pilot (no room for an
-OLED_PILOT_D, OLED_PILOT_DEPTH = 2.5, 7.0      # insert between wall and glass); the other two only carry a locating peg
+OLED_POST_H = 3.0                               # lid underside -> module PCB (glass ~1.6 mm proud of the PCB: 1.4 mm under the lid)
+OLED_SCREW_LEN = 6.0                            # M3 x 6: 4.4 mm past the PCB (an M3 x 8 would come out of the lid face)
+OLED_POST_R, OLED_PEG_POST_R = 3.4, 3.0        # header-side posts take the M3 x 6 straight into a 2.5 mm pilot (no room for an
+OLED_PILOT_D, OLED_PILOT_DEPTH = 2.5, 4.7      # insert between wall and glass); the other two only carry a locating peg
 OLED_PEG_D, OLED_PEG_H = 2.6, 1.0              # peg into the 3 mm PCB hole (shorter than a 1.2 mm PCB)
 OLED_TIP = 2.2                                  # the last 2.2 mm of every post is flattened on the glass side (glass ~1.6 mm proud)
 OLED_FLAT_POST, OLED_FLAT_PEG = 2.6, 1.5       # hole centre -> flat: glass edge is ~2.9 mm from the header-side holes, ~1.5 from the others
-OLED_FLAT_WALL = 2.6                            # header-side posts are also cut flat toward the wall (full height)
+LIP_INSET = 0.4                                 # lid lip outer face -> base wall inner face
+# Nothing on the lid may reach past the lip's outer face, or it lands on the base wall: the header-side holes are only
+# 2.2 mm from the interface wall, so those posts are cut flat in the plane of the lip (1.8 mm from the hole centre,
+# full height) and clipped the same way toward the end wall.
+OLED_FLAT_WALL = (OLED_Y - OLED_HOLE_DY / 2) + GAP_IF - LIP_INSET
 
 # Two-colour lid (Bambu AMS): labels and accents are inlaid INLAY mm into the outer face, which lies on the bed, so the
 # colour changes only happen in the first three 0.2 mm layers.  Body black, accents yellow; the clamp bars print in yellow.
@@ -331,16 +336,20 @@ for sx_ in (-1, 1):
     hx = ox + sx_ * OLED_HOLE_DX / 2
     hy = oy + OLED_HOLE_DY / 2                  # header side (toward the interface wall), glass on the -Y side
     tip = cut(cyl(hx, hy, zp, zp + OLED_TIP + 0.1, OLED_POST_R), [box(hx - 6, hy - 6, zp - 1, hx + 6, hy - OLED_FLAT_POST, zp + OLED_TIP + 1)])
-    wallcut = box(hx - 6, hy + OLED_FLAT_WALL, zp - 1, hx + 6, hy + 6, Z_CASE_TOP + 1)
-    oled_posts += [cut(cyl(hx, hy, zp + OLED_TIP, Z_CASE_TOP + 0.1, OLED_POST_R), [wallcut]), cut(tip, [wallcut])]
+    wallcut = [box(hx - 6, hy + OLED_FLAT_WALL, zp - 1, hx + 6, hy + 6, Z_CASE_TOP + 1),          # interface wall
+               box(IX0 + LIP_INSET - 9, hy - 6, zp - 1, IX0 + LIP_INSET, hy + 6, Z_CASE_TOP + 1)]   # end wall
+    oled_posts += [cut(cyl(hx, hy, zp + OLED_TIP, Z_CASE_TOP + 0.1, OLED_POST_R), wallcut), cut(tip, wallcut)]
     hy = oy - OLED_HOLE_DY / 2                  # far side, glass on the +Y side
     tip = cut(cyl(hx, hy, zp, zp + OLED_TIP + 0.1, OLED_PEG_POST_R), [box(hx - 6, hy + OLED_FLAT_PEG, zp - 1, hx + 6, hy + 6, zp + OLED_TIP + 1)])
     oled_posts += [cyl(hx, hy, zp + OLED_TIP, Z_CASE_TOP + 0.1, OLED_PEG_POST_R), tip, cyl(hx, hy, zp - OLED_PEG_H, zp + 0.1, OLED_PEG_D / 2)]
+for _p in oled_posts:                            # every post stays inside the lip outline (else it sits on the base wall)
+    _b = _p.GetBoundingBox(True)
+    assert _b.Min.X >= IX0 + LIP_INSET - 0.01 and _b.Max.Y <= IY1 - LIP_INSET + 0.01, "OLED post outside the lid lip"
 ladds += oled_posts
 lid = union(ladds)
 lcuts = []
 lcuts.append(box(ox - OLED_WIN_W / 2, oy + OLED_WIN_DY - OLED_WIN_H / 2, Z_CASE_TOP - 1, ox + OLED_WIN_W / 2, oy + OLED_WIN_DY + OLED_WIN_H / 2, Z_CASE_TOP + WALL + 1))
-for sx_ in (-1, 1):                              # pilot holes for M3 x 8 in the header-side posts, from the post tip
+for sx_ in (-1, 1):                              # pilot holes for M3 x 6 in the header-side posts, from the post tip
     lcuts.append(cyl(ox + sx_ * OLED_HOLE_DX / 2, oy + OLED_HOLE_DY / 2, zp - 1, zp + OLED_PILOT_DEPTH, OLED_PILOT_D / 2))
 for ref in ("SLED1", "NP1"):
     lx, ly, _ = feat(ref)
@@ -518,13 +527,17 @@ for _name, _under in (("board", BT), ("lid", EAR_DROP + WALL - HEAD_DEPTH), ("cl
 _ox0, _ox1 = OLED_X - OLED_PCB_W / 2, OLED_X + OLED_PCB_W / 2
 _oy0, _oy1 = OLED_Y - OLED_PCB_H / 2, OLED_Y + OLED_PCB_H / 2
 _ps1_y = GEO["features"]["PS1"]["y"] - 11.2      # IRM-10 body edge (pin 1 row is 11.2 mm inside the 25.4 mm body)
-assert OLED_POST_H + WALL - OLED_PILOT_DEPTH >= 0.8, "OLED pilot hole breaks through the lid"
+assert OLED_POST_H + WALL - OLED_PILOT_DEPTH >= 0.7, "OLED pilot hole breaks through the lid"
+assert OLED_PILOT_DEPTH >= OLED_SCREW_LEN - 1.6 + 0.3, "OLED screw bottoms out in its pilot"
+assert OLED_FLAT_WALL - OLED_PILOT_D / 2 >= 0.5, "no plastic left between the OLED pilot and the wall"
+_qw = (GEO["features"]["J5"]["x"] + GEO["features"]["J6"]["x"]) / 2
+assert all(abs(OLED_X + s * OLED_HOLE_DX / 2 - _qw) > 11 for s in (-1, 1)), "inlaid label over an OLED pilot (thin skin)"
 assert WALL_IF - OLED_RELIEF >= 0.8, "interface wall too thin behind the OLED"
 assert _ox0 >= -GAP + 0.2 and _oy0 >= -GAP_IF - OLED_RELIEF + 0.1, "OLED module hits a wall"
 assert _oy1 <= _ps1_y - 0.3, "OLED module hits the PSU (%.2f vs %.2f)" % (_oy1, _ps1_y)
 assert OLED_X + 5.1 <= GEO["features"]["J7"]["x"] - 2.95 - 0.2, "OLED header over J7"
-assert OLED_X - OLED_HOLE_DX / 2 - OLED_POST_R >= -GAP + 0.3, "OLED post hits the end wall"
 print("  OLED 1.3in: PCB x %.2f..%.2f y %.2f..%.2f (board coords), PSU body from y %.1f, glass %.1f mm below the lid face, wall %.1f mm behind it" %
       (_ox0, _ox1, _oy0, _oy1, _ps1_y, OLED_POST_H - 1.6 + WALL, WALL_IF - OLED_RELIEF))
-print("  oled  M3 x %d: 1.6 mm PCB under the head, %.1f mm self-threaded into a %.1f mm pilot (%.1f deep)" % (SCREW_LEN, SCREW_LEN - 1.6, OLED_PILOT_D, OLED_PILOT_DEPTH))
-print("Hardware: 12 x brass heat-set insert M3 x 5.7 (4.0 mm hole), 14 x M3 x 8 socket head cap screw (2 self-thread into the OLED posts).")
+print("  oled  M3 x %d: 1.6 mm PCB under the head, %.1f mm self-threaded into a %.1f mm pilot (%.1f deep, %.1f mm of lid left)" %
+      (OLED_SCREW_LEN, OLED_SCREW_LEN - 1.6, OLED_PILOT_D, OLED_PILOT_DEPTH, OLED_POST_H + WALL - OLED_PILOT_DEPTH))
+print("Hardware: 12 x brass heat-set insert M3 x 5.7 (4.0 mm hole), 12 x M3 x 8 socket head cap screw, 2 x M3 x 6 (self-thread into the OLED posts).")
