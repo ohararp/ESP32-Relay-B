@@ -14,7 +14,7 @@ It reads board_geometry.json (written by tools/build_pcb.py next to this script)
              openings for the Qwiic jacks J5/J6 (external I2C sensors; the lid OLED uses the internal J7 port), an antenna blister
              (the WROOM antenna overhangs the board edge), vent slots over the PSU / relay, a barrier rib on the floor
              under the HV/LV slot line (stops 2.5 mm below the board so clipped THT leads clear it).
-  * LID    - plate with a window + 4 posts for a 0.96" I2C OLED module, light-pipe holes over the status / RGB LEDs,
+  * LID    - plate with a window, 2 screw posts and 2 locating pegs for a 1.3" SH1106 I2C OLED module, light-pipe holes over the status / RGB LEDs,
              vents, 4 ears with flush counterbores for M3 x 8 socket head cap screws.
   * CLAMP  - two strain-relief clamp bars (M3 x 10 screws) for 14/3 SJT cord (OD ~8.6 mm); pockets on the flat face
              drop over the two insert posts of the boss, which locate the bar.
@@ -30,7 +30,7 @@ With EXPORT_STL on, the script also writes one binary STL per printable part int
 orientation (base floor down, lid top face down, clamp bar flat face down; mm units, no supports needed).
 """
 import json, os, math
-import Rhino
+import Rhino, System
 import Rhino.Geometry as rg
 import scriptcontext as sc
 import rhinoscriptsyntax as rs
@@ -79,12 +79,32 @@ ANT_MARGIN_L, ANT_MARGIN_R, ANT_WALL_R = 2.0, 0.7, 1.2   # blister pocket margin
 LED_HOLE_D = 3.2
 VENT_W, VENT_PITCH, VENT_L = 1.8, 4.0, 16.0
 
-# 0.96" SSD1306 module (common 4-pin, 27 x 27.8 mm PCB, 4 x 2 mm holes at 23.5 x 23.8, active area ~22 x 11)
-OLED_X, OLED_Y = 25.0, 22.0                    # module centre in KiCad board coords (over the Qwiic / OLED-port corner)
-OLED_PCB_W, OLED_PCB_H = 27.0, 27.8
-OLED_HOLE_DX, OLED_HOLE_DY, OLED_HOLE_D = 23.5, 23.8, 2.0
-OLED_WIN_W, OLED_WIN_H, OLED_WIN_DY = 24.0, 13.0, -1.0   # window size, offset of the glass centre from the PCB centre
-OLED_POST_H = 3.0                               # lid underside -> module PCB (glass flush-ish with the lid)
+# 1.3" SH1106 I2C module (Hosyond, Amazon B0C3L7N917): PCB 35.5 x 33.7 mm, 4 x 3 mm holes at 30.3 x 28.0, 4-pin header
+# (GND VCC SCK SDA) between the two holes on one long edge, glass ~34.5 x 23 from 6.6 mm below that edge down to the
+# rim of the other two holes, active area 29.4 x 14.7 with its centre ~1 mm toward the header from the PCB centre.
+# It hangs under the lid over the Qwiic / OLED-port (J7) corner, header toward the interface wall. Between that wall
+# (y -0.6) and the 21.5 mm tall PSU (body from y 32.8) there are only 33.4 mm for the 33.7 mm PCB, so the wall gets a
+# 0.8 mm relief behind the module (WALL_IF 1.6 -> 0.8 there) and the PCB edge tucks 0.65 mm into it.
+OLED_RELIEF = 0.8                               # depth of the relief in the interface wall
+OLED_X = 17.5                                   # module centre, KiCad board coords: header (x 12.4..22.6) just left of J7
+OLED_PCB_W, OLED_PCB_H = 35.5, 33.7
+OLED_Y = -GAP_IF - OLED_RELIEF + 0.15 + OLED_PCB_H / 2   # PCB edge 0.15 mm off the relief face -> far edge at y 32.45
+OLED_HOLE_DX, OLED_HOLE_DY, OLED_HOLE_D = 30.3, 28.0, 3.0
+OLED_WIN_W, OLED_WIN_H, OLED_WIN_DY = 31.5, 17.0, 1.0    # window (active area + 1 mm all round), offset toward the header (model +Y)
+OLED_POST_H = 5.5                               # lid underside -> module PCB: M3 x 8 goes 6.4 mm past the PCB, 0.9 mm of lid left
+OLED_POST_R, OLED_PEG_POST_R = 3.4, 3.0        # header-side posts take an M3 x 8 straight into a 2.5 mm pilot (no room for an
+OLED_PILOT_D, OLED_PILOT_DEPTH = 2.5, 7.0      # insert between wall and glass); the other two only carry a locating peg
+OLED_PEG_D, OLED_PEG_H = 2.6, 1.0              # peg into the 3 mm PCB hole (shorter than a 1.2 mm PCB)
+OLED_TIP = 2.2                                  # the last 2.2 mm of every post is flattened on the glass side (glass ~1.6 mm proud)
+OLED_FLAT_POST, OLED_FLAT_PEG = 2.6, 1.5       # hole centre -> flat: glass edge is ~2.9 mm from the header-side holes, ~1.5 from the others
+OLED_FLAT_WALL = 2.6                            # header-side posts are also cut flat toward the wall (full height)
+
+# Two-colour lid (Bambu AMS): labels and accents are inlaid INLAY mm into the outer face, which lies on the bed, so the
+# colour changes only happen in the first three 0.2 mm layers.  Body black, accents yellow; the clamp bars print in yellow.
+ACCENTS = True
+INLAY = 0.6
+LABEL_FONT = "Arial"                             # used in bold: ~0.6 mm strokes at 3.4 mm text, printable with a 0.4 mm nozzle
+COL_BODY, COL_ACCENT = (28, 28, 30), (255, 208, 0)
 
 EXPORT_STL = True                               # write case/stl/*.stl (print orientation, mm) after building
 STL_DIR = os.path.join(HERE, "stl")
@@ -144,12 +164,48 @@ def cut(solid, cutters):
         if r and len(r) >= 1: acc = max(r, key=lambda b: b.GetVolume())
     return acc
 
+def material(color):
+    name = "CASE_%d_%d_%d" % color
+    for i in range(sc.doc.Materials.Count):
+        if sc.doc.Materials[i].Name == name and not sc.doc.Materials[i].IsDeleted: return i
+    m = Rhino.DocObjects.Material(); m.Name = name
+    m.DiffuseColor = System.Drawing.Color.FromArgb(color[0], color[1], color[2])
+    return sc.doc.Materials.Add(m)
+
 def add(brep, layer, color):
     if not rs.IsLayer(layer):
         rs.AddLayer(layer, color)
+    rs.LayerColor(layer, color)
     idx = sc.doc.Layers.FindByFullPath(layer, -1)
     attr = Rhino.DocObjects.ObjectAttributes(); attr.LayerIndex = idx
+    attr.MaterialSource = Rhino.DocObjects.ObjectMaterialSource.MaterialFromObject
+    attr.MaterialIndex = material(color)                 # so the Rendered display mode shows the print colours
     return sc.doc.Objects.AddBrep(brep, attr)
+
+def text_solids(s, cx, cy, h, z0, depth, maxw=None):
+    """Solid letters (LABEL_FONT, cap height ~h, shrunk to fit maxw), centred on (cx, cy) in model coords, read from +Z."""
+    ds = sc.doc.DimStyles.Current.Duplicate()
+    ds.Font = Rhino.DocObjects.Font.FromQuartetProperties(LABEL_FONT, True, False) or Rhino.DocObjects.Font(LABEL_FONT); ds.TextHeight = h; ds.DimensionScale = 1.0
+    te = rg.TextEntity.Create(s, rg.Plane.WorldXY, ds, False, 0, 0)
+    solids = list(te.CreatePolySurfaces(ds, depth, 1.0, 0.0) or [])
+    bb = rg.BoundingBox.Empty
+    for b in solids: bb.Union(b.GetBoundingBox(True))
+    k = min(1.0, maxw / (bb.Max.X - bb.Min.X)) if maxw else 1.0
+    c = bb.Center
+    xf = rg.Transform.Translation(cx, cy, z0) * rg.Transform.Scale(rg.Plane.WorldXY, k, k, 1.0) * rg.Transform.Translation(-c.X, -c.Y, -bb.Min.Z)
+    for b in solids: b.Transform(xf)
+    return solids
+
+def poly_solid(pts, z0, depth):
+    """Closed polygon [(x, y), ...] in model coords extruded from z0 up by depth."""
+    pl = rg.Polyline([pt(x, y, z0) for (x, y) in pts] + [pt(pts[0][0], pts[0][1], z0)]).ToNurbsCurve()
+    if pl.ClosedCurveOrientation(rg.Vector3d.ZAxis) == rg.CurveOrientation.Clockwise: pl.Reverse()
+    return rg.Extrusion.Create(pl, depth, True).ToBrep()
+
+def bar_solid(x0, y0, x1, y1, w, z0, depth):
+    """Straight stroke of width w from (x0, y0) to (x1, y1)."""
+    dx, dy = x1 - x0, y1 - y0; L = math.hypot(dx, dy); nx, ny = -dy / L * w / 2, dx / L * w / 2
+    return poly_solid([(x0 + nx, y0 + ny), (x0 - nx, y0 - ny), (x1 - nx, y1 - ny), (x1 + nx, y1 + ny)], z0, depth)
 
 def clear_layer(layer):
     if rs.IsLayer(layer):
@@ -172,7 +228,7 @@ Z_TOP = Z_BOARD + BT
 Z_CASE_TOP = Z_TOP + HEADROOM                   # base walls end here, lid sits on top
 HOLES = [hole_xy(r) for r in ("H1", "H2", "H3", "H4")]
 
-for L in ("CASE::BASE", "CASE::LID", "CASE::CLAMP", "CASE::BOARD", "CASE::PCB"):
+for L in ("CASE::BASE", "CASE::LID", "CASE::LID_ACCENT", "CASE::CLAMP", "CASE::BOARD", "CASE::PCB"):
     clear_layer(L)
 
 # ----------------------------------------------------------------------------- BASE
@@ -250,11 +306,13 @@ for ref in ("PS1", "K1"):
     for i in range(-2, 3):
         vx = fx + i * VENT_PITCH
         cuts.append(box(vx - VENT_W / 2, OY0 - 1, Z_TOP + 5, vx + VENT_W / 2, IY0 + 1, Z_TOP + 5 + VENT_L))
+# relief in the interface wall behind the OLED module (from 1 mm below its PCB up to the wall top)
+cuts.append(box(X(OLED_X) - OLED_PCB_W / 2 - 0.5, IY1 - 1, Z_CASE_TOP - OLED_POST_H - 1.6 - 1.0, X(OLED_X) + OLED_PCB_W / 2 + 0.5, IY1 + OLED_RELIEF, Z_CASE_TOP + 1))
 # lid lip recess around the top inner edge
 cuts.append(cut(rounded_box(IX0 - 0.6, IY0 - 0.6, Z_CASE_TOP - LID_LIP, IX1 + 0.6, IY1 + 0.6, Z_CASE_TOP + 1, 3.4),
                 [rounded_box(IX0, IY0, Z_CASE_TOP - LID_LIP - 1, IX1, IY1, Z_CASE_TOP + 2, 4.0 - WALL)]))
 base = cut(base, cuts)
-add(base, "CASE::BASE", (200, 200, 210))
+add(base, "CASE::BASE", COL_BODY)
 
 # ----------------------------------------------------------------------------- LID
 lid = rounded_box(OX0, OY0, Z_CASE_TOP, OX1, OY1, Z_CASE_TOP + WALL, 4.0)
@@ -264,17 +322,26 @@ ladds = [lid, lip]
 for (side, ex, ey) in EARS:          # ears: in the lid plane they merge with the plate, below it they hang outside the wall
     ladds.append(ear_solid(side, ex, ey, Z_CASE_TOP, Z_CASE_TOP + WALL, (OX0 + 2.0) if side < 0 else (OX1 - 2.0)))
     ladds.append(ear_solid(side, ex, ey, Z_CASE_TOP - EAR_DROP, Z_CASE_TOP + 0.1, (OX0 - 0.3) if side < 0 else (OX1 + 0.3)))
-# OLED posts (module hangs under the lid, glass looks through the window)
+# OLED mount (module hangs under the lid, glass looks through the window): two screw posts on the header side,
+# two peg posts on the other side; every post tip is cut flat where the glass sits beside it
 ox, oy = X(OLED_X), Y(OLED_Y)
+zp = Z_CASE_TOP - OLED_POST_H                   # module PCB front face
+oled_posts = []
 for sx_ in (-1, 1):
-    for sy_ in (-1, 1):
-        ladds.append(cyl(ox + sx_ * OLED_HOLE_DX / 2, oy + sy_ * OLED_HOLE_DY / 2, Z_CASE_TOP - OLED_POST_H, Z_CASE_TOP + 0.1, 2.6))
+    hx = ox + sx_ * OLED_HOLE_DX / 2
+    hy = oy + OLED_HOLE_DY / 2                  # header side (toward the interface wall), glass on the -Y side
+    tip = cut(cyl(hx, hy, zp, zp + OLED_TIP + 0.1, OLED_POST_R), [box(hx - 6, hy - 6, zp - 1, hx + 6, hy - OLED_FLAT_POST, zp + OLED_TIP + 1)])
+    wallcut = box(hx - 6, hy + OLED_FLAT_WALL, zp - 1, hx + 6, hy + 6, Z_CASE_TOP + 1)
+    oled_posts += [cut(cyl(hx, hy, zp + OLED_TIP, Z_CASE_TOP + 0.1, OLED_POST_R), [wallcut]), cut(tip, [wallcut])]
+    hy = oy - OLED_HOLE_DY / 2                  # far side, glass on the +Y side
+    tip = cut(cyl(hx, hy, zp, zp + OLED_TIP + 0.1, OLED_PEG_POST_R), [box(hx - 6, hy + OLED_FLAT_PEG, zp - 1, hx + 6, hy + 6, zp + OLED_TIP + 1)])
+    oled_posts += [cyl(hx, hy, zp + OLED_TIP, Z_CASE_TOP + 0.1, OLED_PEG_POST_R), tip, cyl(hx, hy, zp - OLED_PEG_H, zp + 0.1, OLED_PEG_D / 2)]
+ladds += oled_posts
 lid = union(ladds)
 lcuts = []
 lcuts.append(box(ox - OLED_WIN_W / 2, oy + OLED_WIN_DY - OLED_WIN_H / 2, Z_CASE_TOP - 1, ox + OLED_WIN_W / 2, oy + OLED_WIN_DY + OLED_WIN_H / 2, Z_CASE_TOP + WALL + 1))
-for sx_ in (-1, 1):
-    for sy_ in (-1, 1):
-        lcuts.append(cyl(ox + sx_ * OLED_HOLE_DX / 2, oy + sy_ * OLED_HOLE_DY / 2, Z_CASE_TOP - OLED_POST_H - 1, Z_CASE_TOP + WALL - 1.0, OLED_HOLE_D / 2 - 0.15))  # M2 self-tapping
+for sx_ in (-1, 1):                              # pilot holes for M3 x 8 in the header-side posts, from the post tip
+    lcuts.append(cyl(ox + sx_ * OLED_HOLE_DX / 2, oy + OLED_HOLE_DY / 2, zp - 1, zp + OLED_PILOT_DEPTH, OLED_PILOT_D / 2))
 for ref in ("SLED1", "NP1"):
     lx, ly, _ = feat(ref)
     lcuts.append(cyl(lx, ly, Z_CASE_TOP - 1, Z_CASE_TOP + WALL + 1, LED_HOLE_D / 2))
@@ -287,7 +354,51 @@ for ref in ("PS1", "K1"):
         vx = fx + i * VENT_PITCH
         lcuts.append(box(vx - VENT_W / 2, fy - 9, Z_CASE_TOP - 1, vx + VENT_W / 2, fy + 9, Z_CASE_TOP + WALL + 1))
 lid = cut(lid, lcuts)
-add(lid, "CASE::LID", (170, 190, 230))
+
+# Inlaid labels and accents in the lid's outer face (see ACCENTS).  acc(z0, d) builds every shape once as the visible
+# inlay and once, taller, as the pocket cutter.
+def lid_accents(z0, d):
+    a = []
+    def T(s, bx, by, h, maxw=None): a.extend(text_solids(s, X(bx), Y(by), h, z0, d, maxw))
+    # ports and buttons along the interface edge, each over its opening in the wall
+    T("QWIIC", (feat("J5")[0] + feat("J6")[0]) / 2, 1.3, 3.4)
+    T("USB", EP["usb_c"]["x"], 1.3, 3.4)
+    T("SD", EP["microsd"]["x"], 1.3, 3.4)
+    for name, b in zip(("A", "B", "C"), EP["buttons"][:3]): T(name, b["x"], 1.3, 3.4)
+    T("RST", EP["buttons"][3]["x"] - 1.2, 1.3, 3.4, 8.0)
+    T("BOOT", EP["buttons"][4]["x"] + 1.0, 1.3, 3.4, 10.6)
+    # frame around the OLED window
+    wx0, wx1 = ox - OLED_WIN_W / 2, ox + OLED_WIN_W / 2
+    wy0, wy1 = oy + OLED_WIN_DY - OLED_WIN_H / 2, oy + OLED_WIN_DY + OLED_WIN_H / 2
+    a.append(cut(rounded_box(wx0 - 2.4, wy0 - 2.4, z0, wx1 + 2.4, wy1 + 2.4, z0 + d, 2.4),
+                 [rounded_box(wx0 - 1.0, wy0 - 1.0, z0 - 1, wx1 + 1.0, wy1 + 1.0, z0 + d + 1, 1.0)]))
+    # mains strip: AC IN -> relay contact -> AC OUT, at the two cord ends
+    fy, lw = Y(71.0), 1.6
+    T("AC IN", 21.0, 71.0, 6.0); T("AC OUT", 124.0, 71.0, 6.0)
+    T("20 A MAX", 124.0, 79.0, 3.4)
+    a.append(bar_solid(37.0, fy, 62.0, fy, lw, z0, d)); a.append(cyl(62.0, fy, z0, z0 + d, 1.6))
+    a.append(bar_solid(62.0, fy, 75.5, fy + 5.5, lw, z0, d))                      # open contact
+    a.append(cyl(78.0, fy, z0, z0 + d, 1.6)); a.append(bar_solid(78.0, fy, 99.0, fy, lw, z0, d))
+    a.append(poly_solid([(98.5, fy + 2.8), (98.5, fy - 2.8), (104.5, fy)], z0, d))  # arrow head toward AC OUT
+    T("ESP32-RELAY-B", 73.0, 80.0, 4.5)
+    bx, by, k = 42.0, Y(80.0), 1.0                                               # lightning bolt left of the name
+    a.append(poly_solid([(bx + 1.2 * k, by + 3.6 * k), (bx - 2.2 * k, by - 0.5 * k), (bx - 0.2 * k, by - 0.5 * k),
+                         (bx - 1.2 * k, by - 3.6 * k), (bx + 2.2 * k, by + 0.5 * k), (bx + 0.2 * k, by + 0.5 * k)], z0, d))
+    a = [b for b in a if b]
+    for b in a:                                  # text / extrusion solids can come out inside-out, which breaks the boolean
+        if b.SolidOrientation == rg.BrepSolidOrientation.Inward: b.Flip()
+    return a
+
+lid_accent = []
+if ACCENTS:
+    zt = Z_CASE_TOP + WALL
+    lid_accent = lid_accents(zt - INLAY, INLAY)
+    _v0 = lid.GetVolume()
+    lid = cut(lid, lid_accents(zt - INLAY, INLAY + 1.0))
+    _va = sum(b.GetVolume() for b in lid_accent)
+    assert abs((_v0 - lid.GetVolume()) - _va) < 0.02 * _va + 1.0, "lid inlay pockets do not match the accents (%.0f vs %.0f mm3)" % (_v0 - lid.GetVolume(), _va)
+    for b in lid_accent: add(b, "CASE::LID_ACCENT", COL_ACCENT)
+add(lid, "CASE::LID", COL_BODY)
 
 # ----------------------------------------------------------------------------- CLAMP bars (laid out beside the case for printing)
 for i, (side, jx, jy, cz, x0, x1) in enumerate(cord_entries):
@@ -304,7 +415,7 @@ for i, (side, jx, jy, cz, x0, x1) in enumerate(cord_entries):
     bar = cut(bar, bcuts)
     for k in range(3):
         bar = union([bar, box(px + 2 + k * 5, py - CORD_OD / 2, 0, px + 3 + k * 5, py + CORD_OD / 2, 1.0)])
-    add(bar, "CASE::CLAMP", (230, 180, 120))
+    add(bar, "CASE::CLAMP", COL_ACCENT if ACCENTS else COL_BODY)
     clamp_bar = bar                                      # both bars are identical; one STL, print two
 
 # ----------------------------------------------------------------------------- board placeholder
@@ -344,25 +455,35 @@ def write_stl(mesh, path, name):
                 f.write(struct.pack("<3f", v.X, v.Y, v.Z))
             f.write(b"\0\0")
 
-def export_stl(brep, name, flip=False):
-    """Mesh one part, lay it flat on the bed (flip = turn it upside down about the X axis), move its bounding-box
-    corner to the origin and write case/stl/<name>.stl.  Returns (faces, closed, size)."""
-    m = brep_to_mesh(brep)
+def export_stl(brep, name, flip=False, ref=None):
+    """Mesh one part (or a list of solids), lay it flat on the bed (flip = turn it upside down about the X axis), move
+    its bounding-box corner to the origin and write case/stl/<name>.stl.  ref = the mesh of the part this one belongs
+    to: it is then placed with that part's transform, so both files line up as one multi-part object in the slicer.
+    Returns the placed mesh."""
+    if isinstance(brep, (list, tuple)):
+        m = rg.Mesh()
+        for b in brep: m.Append(brep_to_mesh(b))
+    else:
+        m = brep_to_mesh(brep)
     if flip:
         m.Transform(rg.Transform.Rotation(math.pi, rg.Vector3d.XAxis, rg.Point3d.Origin))
-    bb = m.GetBoundingBox(True)
-    m.Transform(rg.Transform.Translation(-bb.Min.X, -bb.Min.Y, -bb.Min.Z))
+    if ref is None:
+        bb = m.GetBoundingBox(True)
+        export_stl.shift = rg.Transform.Translation(-bb.Min.X, -bb.Min.Y, -bb.Min.Z)
+    m.Transform(export_stl.shift)
     bb = m.GetBoundingBox(True)
     if not os.path.isdir(STL_DIR): os.makedirs(STL_DIR)
     write_stl(m, os.path.join(STL_DIR, name + ".stl"), "ESP32-Relay-B " + name)
     size = (bb.Max.X - bb.Min.X, bb.Max.Y - bb.Min.Y, bb.Max.Z - bb.Min.Z)
     print("  %-28s %6d tri  %s  %.1f x %.1f x %.1f mm" % (name + ".stl", m.Faces.Count, "closed" if m.IsClosed else "OPEN!", size[0], size[1], size[2]))
-    return m.Faces.Count, m.IsClosed, size
+    return m
 
 if EXPORT_STL:
     print("STL export -> " + STL_DIR)
     export_stl(base, "esp32_relay_b_base")                   # floor already on Z = 0
-    export_stl(lid, "esp32_relay_b_lid", flip=True)          # outer face down, lip + OLED posts up
+    _lid_mesh = export_stl(lid, "esp32_relay_b_lid", flip=True)   # outer face down, lip + OLED posts up
+    if lid_accent:                                           # same placement as the lid: load both as ONE object, second filament
+        export_stl(lid_accent, "esp32_relay_b_lid_accent", flip=True, ref=_lid_mesh)
     export_stl(clamp_bar, "esp32_relay_b_clamp_bar_x2", flip=True)  # flat back down, cord groove + ribs + post pockets up
 
 # ----------------------------------------------------------------------------- real board model
@@ -393,4 +514,17 @@ for _name, _under in (("board", BT), ("lid", EAR_DROP + WALL - HEAD_DEPTH), ("cl
     _eng = SCREW_LEN - _under
     assert 3.0 <= _eng <= INSERT_DEPTH - 0.3, "%s screw: engagement %.1f mm" % (_name, _eng)
     print("  %-5s M3 x %d: %.1f mm under the head, %.1f mm in the insert (insert %.1f, hole %.1f deep)" % (_name, SCREW_LEN, _under, _eng, INSERT_LEN, INSERT_DEPTH))
-print("Hardware: 12 x brass heat-set insert M3 x 5.7 (4.0 mm hole), 12 x M3 x 8 socket head cap screw, 4 x M2 self-tapping (OLED).")
+# OLED fit: lid skin over the pilot holes, module inside the walls, clear of the PSU body, header clear of J7
+_ox0, _ox1 = OLED_X - OLED_PCB_W / 2, OLED_X + OLED_PCB_W / 2
+_oy0, _oy1 = OLED_Y - OLED_PCB_H / 2, OLED_Y + OLED_PCB_H / 2
+_ps1_y = GEO["features"]["PS1"]["y"] - 11.2      # IRM-10 body edge (pin 1 row is 11.2 mm inside the 25.4 mm body)
+assert OLED_POST_H + WALL - OLED_PILOT_DEPTH >= 0.8, "OLED pilot hole breaks through the lid"
+assert WALL_IF - OLED_RELIEF >= 0.8, "interface wall too thin behind the OLED"
+assert _ox0 >= -GAP + 0.2 and _oy0 >= -GAP_IF - OLED_RELIEF + 0.1, "OLED module hits a wall"
+assert _oy1 <= _ps1_y - 0.3, "OLED module hits the PSU (%.2f vs %.2f)" % (_oy1, _ps1_y)
+assert OLED_X + 5.1 <= GEO["features"]["J7"]["x"] - 2.95 - 0.2, "OLED header over J7"
+assert OLED_X - OLED_HOLE_DX / 2 - OLED_POST_R >= -GAP + 0.3, "OLED post hits the end wall"
+print("  OLED 1.3in: PCB x %.2f..%.2f y %.2f..%.2f (board coords), PSU body from y %.1f, glass %.1f mm below the lid face, wall %.1f mm behind it" %
+      (_ox0, _ox1, _oy0, _oy1, _ps1_y, OLED_POST_H - 1.6 + WALL, WALL_IF - OLED_RELIEF))
+print("  oled  M3 x %d: 1.6 mm PCB under the head, %.1f mm self-threaded into a %.1f mm pilot (%.1f deep)" % (SCREW_LEN, SCREW_LEN - 1.6, OLED_PILOT_D, OLED_PILOT_DEPTH))
+print("Hardware: 12 x brass heat-set insert M3 x 5.7 (4.0 mm hole), 14 x M3 x 8 socket head cap screw (2 self-thread into the OLED posts).")

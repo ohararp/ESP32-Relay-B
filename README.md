@@ -21,7 +21,7 @@ In2 +3V3 plane (low-voltage area only), In3 Line planes (L_IN | L_SW), In4 Neutr
   </tr>
   <tr>
     <td align="center"><img src="docs/case-open.png" alt="Board in the printed case" width="440"><br><sub>Board in the 3D-printed base (Rhino model)</sub></td>
-    <td align="center"><img src="docs/case-closed.png" alt="Closed case" width="440"><br><sub>Lid on: OLED window, vents, light pipes, cord bosses</sub></td>
+    <td align="center"><img src="docs/case-closed.png" alt="Closed case" width="440"><br><sub>Lid on: black with inlaid yellow labels, OLED window, vents, light pipes</sub></td>
   </tr>
 </table>
 
@@ -249,9 +249,16 @@ Rough cost per board at a run of 5: about $30 of parts plus the IRM-10-5 ($11), 
 clamp-bar strain reliefs; the LV long wall is thin (1.6 mm, 0.6 mm from the board edge) with the USB-C opening, the
 microSD slot with a finger notch, five button holes, two Qwiic jack openings and a blister for the antenna overhang; the
 cord strain-relief bosses sit outside the end walls; the lid carries a
-0.96" OLED (window + 4 posts), light-pipe holes over the status and RGB LEDs, vents; the lid screws into four ears
+1.3" SH1106 I2C OLED ([Hosyond, 35.5 x 33.7 mm PCB](https://www.amazon.com/dp/B0C3L7N917)) over the Qwiic / J7 corner,
+header toward the interface wall and just left of J7: a 31.5 x 17 mm window, two screw posts on the header side and two
+locating pegs. Only 33.4 mm are free between that wall and the power supply, so the wall has a 0.8 mm relief behind the
+module (0.8 mm of wall left there) and the module clears the supply by about 0.35 mm. The lid also has light-pipe holes
+over the status and RGB LEDs and vents. The lid screws into four ears
 outside the end walls, the board into its four standoffs, the clamp bars into the boss posts: twelve identical brass
-inserts and twelve identical M3 x 8 socket head cap screws, all heads sunk flush. The script also imports `out/ESP32-Relay-B.wrl` (every 3D model; `out/ESP32-Relay-B.step` carries the same parts except the fuse and the Mean Well supply, which have no STEP model) onto
+inserts. Fourteen identical M3 x 8 socket head cap screws: twelve for those, heads sunk flush, and two that thread
+straight into 2.5 mm pilot holes in the OLED posts (no room for inserts between the wall and the glass).
+The module sits 17 mm above the board, so a straight Dupont plug does not fit under its header: solder a short J7 lead
+(JST-XH to GND / VCC / SCK / SDA) to the header pins or use right-angle sockets. The script also imports `out/ESP32-Relay-B.wrl` (every 3D model; `out/ESP32-Relay-B.step` carries the same parts except the fuse and the Mean Well supply, which have no STEP model) onto
 the `CASE::PCB` layer, placed inside the case, for the fit check (last result saved as `case/esp32_relay_b_case.3dm`).
 It can also be run from a shell with `rhinocode script` while Rhino is open.
 
@@ -261,20 +268,30 @@ to `case/stl/`:
 | File | Print | Size on the bed | Orientation |
 |---|---|---|---|
 | `esp32_relay_b_base.stl` | 1 | 185.8 x 97.4 x 34.0 mm | floor down (as modelled) |
-| `esp32_relay_b_lid.stl` | 1 | 169.8 x 92.1 x 5.4 mm | upside down: outer face on the bed, lip, ears and OLED posts up |
+| `esp32_relay_b_lid.stl` | 1 | 169.8 x 92.1 x 8.9 mm | upside down: outer face on the bed, lip, ears and OLED posts up |
+| `esp32_relay_b_lid_accent.stl` | 1 | 140.6 x 84.2 x 0.6 mm | second colour of the lid: labels, OLED frame, AC IN -> AC OUT graphic (see below) |
 | `esp32_relay_b_clamp_bar_x2.stl` | 2 | 16.0 x 30.0 x 10.0 mm | counterbored back on the bed, cord groove, ribs and post pockets up |
 
 Bambu Studio / OrcaSlicer: import the three files, no supports, 3-4 walls, PETG or ABS (the mains side gets warm),
 0.2 mm layers. The base is 186 mm long, so it fits a 256 mm bed (X1 / P1 / A1) flat; on an A1 mini (180 mm) rotate it
 45 deg on the plate.
 
+Two colours (Bambu AMS): black body, yellow accents. Select `esp32_relay_b_lid.stl` and `esp32_relay_b_lid_accent.stl`
+together, import them, and answer **Yes** to "load these files as a single object with multiple parts"; they are
+exported in the same position. Give the accent part the yellow filament. The accents are inlaid 0.6 mm into the lid's
+outer face, which lies on the bed, so the colour only changes in the first three 0.2 mm layers. Print the base in black
+and both clamp bars in yellow (single-colour prints). The smallest lettering has ~0.6 mm strokes: use a 0.4 mm nozzle
+with the Arachne wall generator. For a one-colour case, print the lid file alone (the labels then show as 0.6 mm
+recesses) or set `ACCENTS = False` in the script.
+
+<p align="center"><img src="docs/case-lid.png" alt="Lid from above: inlaid labels" width="700"></p>
+
 Hardware (Amazon):
 
 | Qty | Part | Where it goes |
 |---|---|---|
 | 12 | Brass heat-set insert M3 x 5.7 mm, 4.6 mm knurl, 4.0 mm hole: [ruthex RX-M3x5.7, 100 pcs](https://www.amazon.com/dp/B08BCRZZS3) | 4 board standoffs, 4 lid ears, 4 clamp posts (holes 4.0 x 7.0 mm) |
-| 12 | M3 x 8 socket head cap screw, DIN 912 / ISO 4762, black oxide 12.9 alloy steel, 2.5 mm hex key: [100 pcs](https://www.amazon.com/dp/B07CMQ1SQH) (head 5.3 x 3.0 mm) | board (1.6 mm under the head), lid (2.2 mm), clamp bars (2.5 mm); 5.5-6.4 mm of thread in the insert |
-| 4 | M2 self-tapping screw | OLED module on the lid posts |
+| 14 | M3 x 8 socket head cap screw, DIN 912 / ISO 4762, black oxide 12.9 alloy steel, 2.5 mm hex key: [100 pcs](https://www.amazon.com/dp/B07CMQ1SQH) (head 5.3 x 3.0 mm) | board (1.6 mm under the head), lid (2.2 mm), clamp bars (2.5 mm): 5.5-6.4 mm of thread in the insert; 2 hold the OLED module, self-threading into its lid posts |
 
 Set the inserts with a soldering iron at about 220 C (PETG), flush with the surface, before fitting the board. Lid and
 clamp-bar counterbores are 6.0 x 3.2 mm, so the 5.5 x 3.0 mm cap heads sit flush. The clamp posts stand 4 mm proud of

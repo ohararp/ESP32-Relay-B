@@ -200,7 +200,7 @@ font:
 display:
   - platform: ssd1306_i2c
     id: oled
-    model: "SSD1306 128x64"     # use "SH1106 128x64" for 1.3" modules
+    model: "SH1106 128x64"      # 1.3" module on the lid; use "SSD1306 128x64" for a 0.96" one
     address: 0x3C
     update_interval: 1s
     pages:
