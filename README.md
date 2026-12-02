@@ -117,6 +117,7 @@ on), `../YD_ESP32_S3/YD_ESP32_S3_BREAKOUT` (logger carrier and the `attic_logger
 | `tools/build_pcb.py` | Regenerates the PCB (placement, outline/slot, mains copper, dropper, zones, silkscreen). KiCad's python: `/Applications/KiCad/KiCad.app/Contents/Frameworks/Python.framework/Versions/Current/bin/python3 tools/build_pcb.py` |
 | `tools/autoroute.py` | Routes the LV signals with Freerouting (Homebrew `openjdk` + `tools/freerouting/freerouting-2.5.0.jar`): mains, island and power are fixed; the router only sees the signal nets. Transplants the result into the board and runs DRC. |
 | `docs/` | README renders (KiCad 3D views, Rhino case captures), `schematic.pdf` and its preview; refresh with `tools/make_docs.sh`. |
+| `tools/make_3d_models.py` | Rhino script: datasheet-sized 3D models (STEP + VRML) for the two parts without a vendor model, the IRM-10 supply (45.7 x 25.4 x 21.5 mm) and the TR5 fuse. |
 | `tools/make_outputs.sh` | ERC, zone refill with the project rules (`tools/refill.py`), DRC, PDFs, renders, STEP, JLCPCB Gerbers/drill/CPL/BOM into `out/`. |
 | `firmware/` | ESPHome YAML (OLED pages, ZCD monitor, metering) and the pin map / zero-cross recipe. |
 | `case/esp32_relay_b_case.py`, `case/board_geometry.json`, `case/stl/` | Rhino 8 Python enclosure (reads the geometry JSON written by `build_pcb.py`) and the printable STLs it writes. |
@@ -250,18 +251,29 @@ clamp-bar strain reliefs; the LV long wall is thin (1.6 mm, 0.6 mm from the boar
 microSD slot with a finger notch, five button holes, two Qwiic jack openings and a blister for the antenna overhang; the
 cord strain-relief bosses sit outside the end walls; the lid carries a
 1.3" SH1106 I2C OLED ([Hosyond, 35.5 x 33.7 mm PCB](https://www.amazon.com/dp/B0C3L7N917)) over the Qwiic / J7 corner,
-header toward the interface wall and just left of J7: a 31.5 x 17 mm window, two 2 mm screw posts on the header side
+header toward the interface wall and next to J7: a 31.5 x 17 mm window, two 2 mm screw posts on the header side
 and two locating pegs. The 33.7 mm module does not fit between that wall and the power supply, so the case has 27 mm
 of headroom above the board (3 mm more than the parts need): the module sits 3.6 mm in from the wall and hangs over the
-edge of the supply by 3.9 mm, with 1.9 mm between the supply's top and the back of the module PCB. The lid also has light-pipe holes
+edge of the supply by 3.9 mm, with 1.9 mm between the supply's top and the back of the module PCB. The module and its
+posts stand free inside the lid lip (1.0 mm from the end-wall lip, 1.85 mm from the interface-wall lip).
+
+Lid fit: a 1.6 x 3 mm lip runs 0.15 mm inside the inner wall faces, the ears hang outside the end walls with 0.8 mm to
+the wall and 0.15 mm above the base pilasters, the lid screw holes are 4.0 mm, and a tab on the lid covers the antenna
+blister. Everything below the lid plate is trimmed with a keep-out solid (the base grown by those clearances), and each
+run of the script ends with an assembly check: boolean intersection of lid and base (must be 0 mm3), the measured
+minimum gap per interface, and a tolerance budget (the lid may print up to 0.65 % shorter than the base before a screw
+binds; a first print came out 0.3 % short). A second check puts the real board model (`out/ESP32-Relay-B.wrl`, every
+part's 3D model) into the case: no board point inside the base or lid, no surface crossing, and the minimum gap from
+the parts to the walls, the floor, the lid and the display module. The STL files are written last, only when every
+check has passed, so a geometry change that breaks the fit stops the script instead of producing a part. The lid also has light-pipe holes
 over the status and RGB LEDs and vents. The lid screws into four ears
 outside the end walls, the board into its four standoffs, the clamp bars into the boss posts: twelve identical brass
 inserts and twelve identical M3 x 8 socket head cap screws, heads sunk flush. Two M3 x 5 screws hold the display: they
 thread straight into 2.8 mm pilot holes in the OLED posts (no room for inserts between the wall and the glass; anything
 longer than 5 mm would come out of the lid face, so pack a longer screw with washers).
 The glass stands 1.85 mm proud of the module PCB and stops 0.15 mm short of the lid. The module's PCB sits 23.4 mm above the board. Bend its straight 4-pin header over, or swap it for a right-angle one,
-with the pins pointing away from the interface wall, and run a short lead to J7 (JST-XH: GND / VCC / SCK / SDA). The script also imports `out/ESP32-Relay-B.wrl` (every 3D model; `out/ESP32-Relay-B.step` carries the same parts except the fuse and the Mean Well supply, which have no STEP model) onto
-the `CASE::PCB` layer, placed inside the case, for the fit check (last result saved as `case/esp32_relay_b_case.3dm`).
+with the pins pointing away from the interface wall, and run a short lead to J7 (JST-XH: GND / VCC / SCK / SDA). The script also imports `out/ESP32-Relay-B.wrl` (every 3D model; `out/ESP32-Relay-B.step` carries the same parts) onto
+the `CASE::PCB` layer, placed inside the case, for the fit check (last result saved as `case/esp32_relay_b_case.3dm`). The display module is modelled too (`CASE::OLED` layer, checked against the lid) and written as `case/step/oled_1p3in_sh1106_module.step`: PCB, holes and glass height are measured, glass outline, lit area and header position are approximate.
 It can also be run from a shell with `rhinocode script` while Rhino is open.
 
 Printing: the script writes ready-to-slice binary STLs (mm, watertight, already in print orientation, no supports)
@@ -270,8 +282,8 @@ to `case/stl/`:
 | File | Print | Size on the bed | Orientation |
 |---|---|---|---|
 | `esp32_relay_b_base.stl` | 1 | 185.8 x 97.4 x 37.0 mm | floor down (as modelled) |
-| `esp32_relay_b_lid.stl` | 1 | 169.8 x 92.1 x 5.4 mm | upside down: outer face on the bed, lip, ears and OLED posts up |
-| `esp32_relay_b_lid_accent.stl` | 1 | 140.6 x 84.2 x 0.6 mm | second colour of the lid: labels, OLED frame, AC IN -> AC OUT graphic (see below) |
+| `esp32_relay_b_lid.stl` | 1 | 169.8 x 97.4 x 5.4 mm | upside down: outer face on the bed, lip, ears and OLED posts up |
+| `esp32_relay_b_lid_accent.stl` | 1 | 139.1 x 84.2 x 0.6 mm | second colour of the lid: labels, OLED frame, AC IN -> AC OUT graphic (see below) |
 | `esp32_relay_b_clamp_bar_x2.stl` | 2 | 16.0 x 30.0 x 10.0 mm | counterbored back on the bed, cord groove, ribs and post pockets up |
 
 Bambu Studio / OrcaSlicer: import the three files, no supports, 3-4 walls, PETG or ABS (the mains side gets warm),

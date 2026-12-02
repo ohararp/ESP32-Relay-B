@@ -15,13 +15,20 @@ It reads board_geometry.json (written by tools/build_pcb.py next to this script)
              (the WROOM antenna overhangs the board edge), vent slots over the PSU / relay, a barrier rib on the floor
              under the HV/LV slot line (stops 2.5 mm below the board so clipped THT leads clear it).
   * LID    - plate with a window, 2 screw posts (2 mm, M3 x 5) and 2 locating pegs for a 1.3" SH1106 I2C OLED module, light-pipe holes over the status / RGB LEDs,
-             vents, 4 ears with flush counterbores for M3 x 8 socket head cap screws.
+             vents, 4 ears with flush counterbores for M3 x 8 socket head cap screws, a tab over the antenna blister.
+             Everything below the lid plate is trimmed against the base grown by the interface clearances, and the
+             script runs an assembly check (boolean intersection + measured gaps lid <-> base).
   * CLAMP  - two strain-relief clamp bars (M3 x 10 screws) for 14/3 SJT cord (OD ~8.6 mm); pockets on the flat face
              drop over the two insert posts of the boss, which locate the bar.
   * BOARD  - 1.6 mm board placeholder.
   * PCB    - the real board with all 3D models, imported from out/ESP32-Relay-B.wrl (set IMPORT_BOARD below; the VRML
-             export carries the LCSC .wrl models that the STEP export leaves out: PSU, relay, terminal blocks, USB-C,
-             microSD, buttons). Falls back to out/ESP32-Relay-B.step.
+             export is a mesh, which is what the board check needs). Falls back to out/ESP32-Relay-B.step for
+             display; the board check itself needs the VRML.
+             The imported model is then checked against the base, the lid and the display module (board_check).
+
+ASSEMBLY CHECKS: fit_report (lid on base) and board_check (board model in the case) assert on every run, and the STL
+export is the last step, so nothing is written when a check fails.  When you add a feature that mates with another
+part, give it a clearance parameter and an assert in one of these two checks.
 
 Coordinates: X along the board length (AC in at X-), Y across the board (LV / interface edge at Y+), Z up.
 KiCad board coordinates (x right, y DOWN) map with X = x, Y = board_h - y.
@@ -56,11 +63,17 @@ HEAD_D, HEAD_DEPTH = 6.0, 3.2         # counterbore for the 5.5 x 3.0 mm cap hea
 EAR_R, EAR_OUT, EAR_INSET, EAR_DROP = 4.5, 3.5, 6.0, 3.0   # lid ears on the end walls: radius, centre outside the wall face,
                                       # centre from the long-wall outer face, how far the lid ear hangs below the lid plane
 SCREW_CLEAR_D = 3.4
+# Lid <-> base interfaces. A printed lid came out ~0.3 % shorter than its base (0.25 mm per end over the 154 mm length), so
+# everything that locates the lid lengthwise needs more room than that:
+EAR_CLR = 0.8              # hanging part of a lid ear -> end wall outer face (0.3 jammed on the print)
+EAR_Z_CLR = 0.15           # hanging part of a lid ear -> top of the base pilaster (the lid plate seats on the walls first)
+LID_SCREW_D, LID_HEAD_D = 4.0, 6.6    # lid ear holes / counterbores: 0.5 mm radial play for the M3 screw and its 5.5 mm head
 HEADROOM = 27.0            # board top -> lid underside (IRM-10 21.5, relay ~20, terminal blocks 15): 3 mm more than the parts
                            # need, so the OLED module can hang over the edge of the power supply instead of hugging the wall
 LID_LIP = 1.6              # depth of the 0.6 mm rebate around the top of the base walls
 LIP_DEPTH = 3.0            # the lid lip reaches 1.4 mm below that rebate, where it runs along the inner wall faces
 LIP_CLR = 0.15             # lip -> inner wall face, per side (0.4 and a 1.6 mm lip never touched the walls: 1.3 mm of slop as printed)
+LIP_T = 1.6                # lip thickness
 RIB_CLEAR = 2.5            # barrier rib under the HV/LV slot line: floor -> board underside minus this (THT leads)
 RIB_T = 1.6
 
@@ -89,7 +102,8 @@ VENT_W, VENT_PITCH, VENT_L = 1.8, 4.0, 16.0
 # not fit between that wall (y -0.6) and the 21.5 mm tall PSU (body from y 32.8), so the case is tall enough for the
 # module to hang ABOVE the PSU edge: its PCB starts 3.6 mm inside the wall and overlaps the PSU by 3.9 mm.
 OLED_RELIEF = 0.0                               # no relief in the interface wall any more
-OLED_X = 17.5                                   # module centre, KiCad board coords: header (x 12.4..22.6) just left of J7
+OLED_X = 19.0                                   # module centre, KiCad board coords: PCB 1.0 mm inside the end-wall lip, header x 13.9..24.1
+OLED_LIP_GAP = 0.5                              # module PCB -> inner face of the lid lip, at least (X and Y)
 OLED_PCB_W, OLED_PCB_H = 35.5, 33.7
 OLED_EDGE_Y = 3.0                               # header-side PCB edge, board coords (3.6 mm from the inner wall face)
 OLED_Y = OLED_EDGE_Y + OLED_PCB_H / 2
@@ -105,9 +119,6 @@ OLED_LEAD_D, OLED_LEAD_DEPTH = 3.2, 0.6       # lead-in at the post tip so the s
 OLED_PEG_D, OLED_PEG_H = 2.6, 1.0              # peg into the 3 mm PCB hole (shorter than a 1.2 mm PCB)
 OLED_TIP = min(2.2, OLED_POST_H)                # posts are flattened on the glass side over this height from the tip (here: all of it)
 OLED_FLAT_POST, OLED_FLAT_PEG = 2.6, 1.5       # hole centre -> flat: glass edge is ~2.9 mm from the header-side holes, ~1.5 from the others
-LIP_INSET = 0.4                                 # lid lip outer face -> base wall inner face
-# Nothing on the lid may reach past the lip's outer face, or it lands on the base wall (posts are clipped there if needed).
-OLED_FLAT_WALL = (OLED_Y - OLED_HOLE_DY / 2) + GAP_IF - LIP_INSET
 
 # Two-colour lid (Bambu AMS): labels and accents are inlaid INLAY mm into the outer face, which lies on the bed, so the
 # colour changes only happen in the first three 0.2 mm layers.  Body black, accents yellow; the clamp bars print in yellow.
@@ -242,7 +253,7 @@ Z_TOP = Z_BOARD + BT
 Z_CASE_TOP = Z_TOP + HEADROOM                   # base walls end here, lid sits on top
 HOLES = [hole_xy(r) for r in ("H1", "H2", "H3", "H4")]
 
-for L in ("CASE::BASE", "CASE::LID", "CASE::LID_ACCENT", "CASE::CLAMP", "CASE::BOARD", "CASE::PCB"):
+for L in ("CASE::BASE", "CASE::LID", "CASE::LID_ACCENT", "CASE::CLAMP", "CASE::BOARD", "CASE::PCB", "CASE::OLED"):
     clear_layer(L)
 
 # ----------------------------------------------------------------------------- BASE
@@ -253,7 +264,9 @@ adds, cuts = [], []
 # antenna blister: push the interface wall out where the WROOM antenna overhangs the board edge
 ax0, ax1 = X(EP["antenna"]["x0"]) - ANT_MARGIN_L, X(EP["antenna"]["x1"]) + ANT_MARGIN_R
 assert ax1 + ANT_WALL_R <= X(EP["usb_c"]["x"]) - USB_W / 2, "antenna blister wall runs into the USB-C opening"
-adds.append(box(ax0 - WALL_IF, IY1 - 1, 0, ax1 + ANT_WALL_R, IY1 + ANT_OVERHANG + WALL_IF, Z_CASE_TOP))
+# (the blister walls start AT the inner wall face: they once ran 1 mm into the cavity, 0.4 mm over the board edge - found
+# by the board check below)
+adds.append(box(ax0 - WALL_IF, IY1, 0, ax1 + ANT_WALL_R, IY1 + ANT_OVERHANG + WALL_IF, Z_CASE_TOP))
 cuts.append(box(ax0, IY1 - 1, WALL, ax1, IY1 + ANT_OVERHANG, Z_CASE_TOP + 1))
 # standoffs (board + lid screws share them)
 for (x, y) in HOLES:
@@ -327,13 +340,32 @@ base = cut(base, cuts)
 add(base, "CASE::BASE", COL_BODY)
 
 # ----------------------------------------------------------------------------- LID
-lid = rounded_box(OX0, OY0, Z_CASE_TOP, OX1, OY1, Z_CASE_TOP + WALL, 4.0)
-lip = cut(rounded_box(IX0 + LIP_CLR, IY0 + LIP_CLR, Z_CASE_TOP - LIP_DEPTH, IX1 - LIP_CLR, IY1 - LIP_CLR, Z_CASE_TOP + 0.1, 4.0 - WALL + 0.4),
-          [rounded_box(IX0 + 0.4 + WALL, IY0 + 0.4 + WALL, Z_CASE_TOP - LIP_DEPTH - 1, IX1 - 0.4 - WALL, IY1 - 0.4 - WALL, Z_CASE_TOP + 1, 2.0)])
-ladds = [lid, lip]
+# plate, plus a tab over the antenna blister of the base (same footprint as the blister walls)
+plate = union([rounded_box(OX0, OY0, Z_CASE_TOP, OX1, OY1, Z_CASE_TOP + WALL, 4.0),
+               box(ax0 - WALL_IF, IY1 - 1, Z_CASE_TOP, ax1 + ANT_WALL_R, IY1 + ANT_OVERHANG + WALL_IF, Z_CASE_TOP + WALL)])
+# KEEP-OUT = the base grown by the interface clearances. Everything that hangs below the lid plate (lip, ear drops,
+# display posts) is drawn oversize where it meets the base and then cut with this solid, so no lid feature can end up
+# closer to the base than its clearance: walls grown EAR_CLR outward and LIP_CLR inward, pilasters grown EAR_Z_CLR upward.
+_k0, _k1 = Z_CASE_TOP - LIP_DEPTH - 3, Z_CASE_TOP + 0.5
+keepout = [cut(rounded_box(OX0 - EAR_CLR, OY0 - EAR_CLR, _k0, OX1 + EAR_CLR, OY1 + EAR_CLR, _k1, 4.0 + EAR_CLR),
+               [rounded_box(IX0 + LIP_CLR, IY0 + LIP_CLR, _k0 - 1, IX1 - LIP_CLR, IY1 - LIP_CLR, _k1 + 1, 4.0 - WALL - LIP_CLR)])]
+# the two side walls of the antenna blister stand 1 mm proud of the inner wall face (found by the assembly check below)
+keepout.append(box(ax0 - WALL_IF - LIP_CLR, IY1 - 1 - LIP_CLR, _k0, ax0 + LIP_CLR, IY1 + 1, _k1))
+keepout.append(box(ax1 - LIP_CLR, IY1 - 1 - LIP_CLR, _k0, ax1 + ANT_WALL_R + LIP_CLR, IY1 + 1, _k1))
+for (side, ex, ey) in EARS:
+    _r = EAR_R + 1.5
+    keepout.append(union([cyl(ex, ey, _k0, Z_CASE_TOP - EAR_DROP + EAR_Z_CLR, _r),
+                          box(ex, ey - _r, _k0, OX0 if side < 0 else OX1, ey + _r, Z_CASE_TOP - EAR_DROP + EAR_Z_CLR)]))
+def hang(solid):
+    """a solid below the lid plate, trimmed to the keep-out"""
+    return cut(solid, keepout)
+_ov = 0.4                                        # oversize into the base before trimming (no coincident faces in the booleans)
+lip = hang(cut(rounded_box(IX0 - _ov, IY0 - _ov, Z_CASE_TOP - LIP_DEPTH, IX1 + _ov, IY1 + _ov, Z_CASE_TOP + 0.1, 4.0 - WALL + _ov),
+               [rounded_box(IX0 + LIP_CLR + LIP_T, IY0 + LIP_CLR + LIP_T, Z_CASE_TOP - LIP_DEPTH - 1, IX1 - LIP_CLR - LIP_T, IY1 - LIP_CLR - LIP_T, Z_CASE_TOP + 1, 0.5)]))
+ladds = [plate, lip]
 for (side, ex, ey) in EARS:          # ears: in the lid plane they merge with the plate, below it they hang outside the wall
     ladds.append(ear_solid(side, ex, ey, Z_CASE_TOP, Z_CASE_TOP + WALL, (OX0 + 2.0) if side < 0 else (OX1 - 2.0)))
-    ladds.append(ear_solid(side, ex, ey, Z_CASE_TOP - EAR_DROP, Z_CASE_TOP + 0.1, (OX0 - 0.3) if side < 0 else (OX1 + 0.3)))
+    ladds.append(hang(ear_solid(side, ex, ey, Z_CASE_TOP - EAR_DROP - 0.5, Z_CASE_TOP + 0.1, OX0 if side < 0 else OX1)))
 # OLED mount (module hangs under the lid, glass looks through the window): two screw posts on the header side,
 # two peg posts on the other side; every post tip is cut flat where the glass sits beside it
 ox, oy = X(OLED_X), Y(OLED_Y)
@@ -343,16 +375,14 @@ for sx_ in (-1, 1):
     hx = ox + sx_ * OLED_HOLE_DX / 2
     hy = oy + OLED_HOLE_DY / 2                  # header side (toward the interface wall), glass on the -Y side
     tip = cut(cyl(hx, hy, zp, zp + OLED_TIP + 0.1, OLED_POST_R), [box(hx - 6, hy - 6, zp - 1, hx + 6, hy - OLED_FLAT_POST, zp + OLED_TIP + 1)])
-    wallcut = [box(hx - 6, hy + OLED_FLAT_WALL, zp - 1, hx + 6, hy + 6, Z_CASE_TOP + 1),          # interface wall
-               box(IX0 + LIP_INSET - 9, hy - 6, zp - 1, IX0 + LIP_INSET, hy + 6, Z_CASE_TOP + 1)]   # end wall
-    oled_posts += [cut(cyl(hx, hy, zp + OLED_TIP, Z_CASE_TOP + 0.1, OLED_POST_R), wallcut), cut(tip, wallcut)]
+    oled_posts += [cyl(hx, hy, zp + OLED_TIP, Z_CASE_TOP + 0.1, OLED_POST_R), tip]
     hy = oy - OLED_HOLE_DY / 2                  # far side, glass on the +Y side
     tip = cut(cyl(hx, hy, zp, zp + OLED_TIP + 0.1, OLED_PEG_POST_R), [box(hx - 6, hy + OLED_FLAT_PEG, zp - 1, hx + 6, hy + 6, zp + OLED_TIP + 1)])
     oled_posts += [cyl(hx, hy, zp + OLED_TIP, Z_CASE_TOP + 0.1, OLED_PEG_POST_R), tip, cyl(hx, hy, zp - OLED_PEG_H, zp + 0.1, OLED_PEG_D / 2)]
-for _p in oled_posts:                            # every post stays inside the lip outline (else it sits on the base wall)
+for _p in oled_posts:                            # every post stands free inside the lip (inner faces), never on or under it
     _b = _p.GetBoundingBox(True)
-    assert _b.Min.X >= IX0 + LIP_INSET - 0.01 and _b.Max.Y <= IY1 - LIP_INSET + 0.01, "OLED post outside the lid lip"
-ladds += oled_posts
+    assert _b.Min.X >= IX0 + LIP_CLR + LIP_T + 0.15 and _b.Max.Y <= IY1 - LIP_CLR - LIP_T - 0.15, "OLED post touches the lid lip"
+ladds += [hang(_p) for _p in oled_posts]
 lid = union(ladds)
 lcuts = []
 lcuts.append(box(ox - OLED_WIN_W / 2, oy + OLED_WIN_DY - OLED_WIN_H / 2, Z_CASE_TOP - 1, ox + OLED_WIN_W / 2, oy + OLED_WIN_DY + OLED_WIN_H / 2, Z_CASE_TOP + WALL + 1))
@@ -363,8 +393,8 @@ for ref in ("SLED1", "NP1"):
     lx, ly, _ = feat(ref)
     lcuts.append(cyl(lx, ly, Z_CASE_TOP - 1, Z_CASE_TOP + WALL + 1, LED_HOLE_D / 2))
 for (side, ex, ey) in EARS:          # clearance hole + flush counterbore for the cap head
-    lcuts.append(cyl(ex, ey, Z_CASE_TOP - EAR_DROP - 1, Z_CASE_TOP + WALL + 1, SCREW_CLEAR_D / 2))
-    lcuts.append(cyl(ex, ey, Z_CASE_TOP + WALL - HEAD_DEPTH, Z_CASE_TOP + WALL + 1, HEAD_D / 2))
+    lcuts.append(cyl(ex, ey, Z_CASE_TOP - EAR_DROP - 1, Z_CASE_TOP + WALL + 1, LID_SCREW_D / 2))
+    lcuts.append(cyl(ex, ey, Z_CASE_TOP + WALL - HEAD_DEPTH, Z_CASE_TOP + WALL + 1, LID_HEAD_D / 2))
 for ref in ("PS1", "K1"):
     fx, fy, _ = feat(ref)
     for i in range(-3, 4):
@@ -376,6 +406,56 @@ for ref in ("PS1", "K1"):
                 vy1 = min(vy1, py - OLED_PEG_POST_R - 0.8)
         lcuts.append(box(vx - VENT_W / 2, fy - 9, Z_CASE_TOP - 1, vx + VENT_W / 2, vy1, Z_CASE_TOP + WALL + 1))
 lid = cut(lid, lcuts)
+
+# ----------------------------------------------------------------------------- ASSEMBLY CHECK: lid against base
+def fit_report(lid, base):
+    """Boolean intersection lid x base (must be empty) and the measured clearance of every lid feature below the lid
+    plane: closest distance from the lid surface to the base, per interface.  Returns {interface: (min distance, n)}."""
+    vol = 0.0
+    try:
+        for b in (rg.Brep.CreateBooleanIntersection([lid], [base], TOL) or []):
+            vol += abs(b.GetVolume())
+    except Exception as e:
+        print("  boolean intersection failed: %s" % e)
+    m = rg.Mesh()
+    mp = rg.MeshingParameters(); mp.MaximumEdgeLength = 1.5; mp.MinimumEdgeLength = 0.05; mp.Tolerance = 0.01; mp.RefineGrid = True
+    for piece in rg.Mesh.CreateFromBrep(lid, mp) or []: m.Append(piece)
+    seen, res, inside, bad = set(), {}, 0, []
+    def note(name, p):
+        d = p.DistanceTo(base.ClosestPoint(p))
+        mn, n, at = res.get(name, (1e9, 0, None)); res[name] = (d, n + 1, p) if d < mn else (mn, n + 1, at)
+    lx0, lx1 = ox - OLED_HOLE_DX / 2 - 4, ox + OLED_HOLE_DX / 2 + 4      # the four display posts
+    ly0, ly1 = oy - OLED_HOLE_DY / 2 - 4, oy + OLED_HOLE_DY / 2 + 4
+    for v in m.Vertices:
+        if v.Z > Z_CASE_TOP - 0.02: continue
+        k = (round(v.X, 2), round(v.Y, 2), round(v.Z, 2))
+        if k in seen: continue
+        seen.add(k); p = rg.Point3d(v.X, v.Y, v.Z)
+        if base.IsPointInside(p, 0.001, True):
+            inside += 1; bad.append(p)
+        if p.X < OX0 or p.X > OX1:
+            note("ear drop -> pilaster top / wall (true gap)", p)
+            note("ear drop -> end wall, sideways", rg.Point3d(p.X, p.Y, Z_CASE_TOP - 0.4))
+        elif lx0 < p.X < lx1 and ly0 < p.Y < ly1 and p.X > IX0 + LIP_CLR + LIP_T + 0.1 and p.Y < IY1 - LIP_CLR - LIP_T - 0.1:
+            note("display posts -> base", p)
+        elif p.Z < Z_CASE_TOP - LID_LIP - 0.1:
+            note("lip -> inner wall face", p)
+        else:
+            note("lip -> rebate at the wall top", p)
+    return vol, inside, len(seen), res, bad
+_vol, _inside, _n, _fit, _bad = fit_report(lid, base)
+print("Assembly check, lid on base (%d surface points below the lid plane):" % _n)
+print("  boolean intersection lid x base: %.3f mm3, points inside the base: %d" % (_vol, _inside))
+for _k in sorted(_fit):
+    print("  %-44s min %.2f mm  (%d points, tightest at board x %.1f y %.1f, %.1f mm under the lid)" %
+          (_k, _fit[_k][0], _fit[_k][1], _fit[_k][2].X, BH - _fit[_k][2].Y, Z_CASE_TOP - _fit[_k][2].Z))
+for _p in _bad[:8]:
+    print("  INSIDE THE BASE: board x %.2f y %.2f, %.2f mm under the lid" % (_p.X, BH - _p.Y, Z_CASE_TOP - _p.Z))
+assert _vol < 0.05 and _inside == 0, "lid and base interfere"
+assert _fit["lip -> inner wall face"][0] >= LIP_CLR - 0.02, "lip closer to the wall than LIP_CLR"
+assert _fit["ear drop -> end wall, sideways"][0] >= EAR_CLR - 0.02, "ear closer to the end wall than EAR_CLR"
+assert _fit["ear drop -> pilaster top / wall (true gap)"][0] >= EAR_Z_CLR - 0.02, "ear closer to the pilaster than EAR_Z_CLR"
+assert _fit["display posts -> base"][0] >= 1.0, "display post near the base"
 
 # Inlaid labels and accents in the lid's outer face (see ACCENTS).  acc(z0, d) builds every shape once as the visible
 # inlay and once, taller, as the pocket cutter.
@@ -440,6 +520,38 @@ for i, (side, jx, jy, cz, x0, x1) in enumerate(cord_entries):
     add(bar, "CASE::CLAMP", COL_ACCENT if ACCENTS else COL_BODY)
     clamp_bar = bar                                      # both bars are identical; one STL, print two
 
+# ----------------------------------------------------------------------------- display module (reference part, not printed)
+# Built in the module's own frame: origin at the PCB centre on its FRONT face, +Z out of the glass, +Y toward the header
+# edge.  Measured on the part: PCB outline, hole pattern, glass height.  From the listing / typical for this module: glass
+# outline, active area, header position.  The header is drawn as the right-angle one the lid needs (pins along the back
+# of the PCB, away from the header edge); OLED_BACK is the allowance for the parts on the back, drawn as one slab.
+def oled_module():
+    hw, hh, t = OLED_PCB_W / 2, OLED_PCB_H / 2, 1.6
+    pcb = cut(rounded_box(-hw, -hh, -t, hw, hh, 0, 1.0),
+              [cyl(sx_ * OLED_HOLE_DX / 2, sy_ * OLED_HOLE_DY / 2, -t - 1, 1, OLED_HOLE_D / 2) for sx_ in (-1, 1) for sy_ in (-1, 1)])
+    gy0 = -OLED_HOLE_DY / 2 + OLED_FLAT_PEG                  # glass: 34.5 x 23, its far edge at the flats of the peg posts
+    glass = box(-17.25, gy0, 0, 17.25, gy0 + 23.0, OLED_GLASS)
+    active = box(-14.7, OLED_WIN_DY - 7.35, OLED_GLASS, 14.7, OLED_WIN_DY + 7.35, OLED_GLASS + 0.02)   # 29.4 x 14.7 lit area
+    back = box(-hw + 4, -hh + 1, -t - OLED_BACK, hw - 4, hh - 5, -t)
+    hy = hh - 1.8                                            # header row, between the two holes on the header edge
+    parts = [(pcb, (20, 60, 130), "pcb"), (glass, (15, 15, 18), "glass"), (active, (60, 130, 200), "active area"),
+             (back, (70, 70, 70), "back parts allowance"),
+             (box(-5.08, hy - 1.27, -t - 2.54, 5.08, hy + 1.27, -t), (25, 25, 25), "header body")]
+    for i in range(4):
+        px = (i - 1.5) * 2.54
+        pin = union([box(px - 0.32, hy - 0.32, -t - 1.59, px + 0.32, hy + 0.32, 1.0),             # through the PCB, solder side stub
+                     box(px - 0.32, hy - 1.27 - 6.0, -t - 1.59, px + 0.32, hy + 0.32, -t - 0.95)])  # leg along the back
+        parts.append((pin, (210, 180, 90), "pin"))
+    return parts
+OLED_PARTS = oled_module()
+_place = rg.Transform.Translation(ox, oy, zp)
+for (_b, _c, _n) in OLED_PARTS:
+    _d = _b.DuplicateBrep(); _d.Transform(_place); add(_d, "CASE::OLED", _c)
+    if _n != "active area":                                  # the module must go onto its posts without touching the lid
+        _v = sum(abs(_i.GetVolume()) for _i in (rg.Brep.CreateBooleanIntersection([_d], [lid], TOL) or []))
+        assert _v < 0.01, "display module (%s) interferes with the lid: %.2f mm3" % (_n, _v)
+print("Display module on the lid posts: no interference with the lid (%d solids checked)" % (len(OLED_PARTS) - 1))
+
 # ----------------------------------------------------------------------------- board placeholder
 board = rounded_box(0, 0, Z_BOARD, BW, BH, Z_TOP, GEO["board"]["corner_r"])
 board = union([board, box(X(EP["antenna"]["x0"]), BH, Z_TOP, X(EP["antenna"]["x1"]), BH + EP["antenna"]["overhang"], Z_TOP + 0.8)])
@@ -500,13 +612,63 @@ def export_stl(brep, name, flip=False, ref=None):
     print("  %-28s %6d tri  %s  %.1f x %.1f x %.1f mm" % (name + ".stl", m.Faces.Count, "closed" if m.IsClosed else "OPEN!", size[0], size[1], size[2]))
     return m
 
-if EXPORT_STL:
-    print("STL export -> " + STL_DIR)
-    export_stl(base, "esp32_relay_b_base")                   # floor already on Z = 0
-    _lid_mesh = export_stl(lid, "esp32_relay_b_lid", flip=True)   # outer face down, lip + OLED posts up
-    if lid_accent:                                           # same placement as the lid: load both as ONE object, second filament
-        export_stl(lid_accent, "esp32_relay_b_lid_accent", flip=True, ref=_lid_mesh)
-    export_stl(clamp_bar, "esp32_relay_b_clamp_bar_x2", flip=True)  # flat back down, cord groove + ribs + post pockets up
+# ----------------------------------------------------------------------------- ASSEMBLY CHECK: real board in the case
+def board_check(meshes):
+    """The imported board model (every part's 3D model) against the base, the lid and the display module's envelope:
+    no board point inside a case part, no surface crossing (mesh x mesh), and the measured clearances per region.
+    The board resting on its standoffs is the one contact that is allowed."""
+    bm = rg.Mesh()
+    for m in meshes:
+        if m: bm.Append(m)
+    seen, pts = set(), []
+    for v in bm.Vertices:
+        k = (round(v.X * 5), round(v.Y * 5), round(v.Z * 5))
+        if k not in seen:
+            seen.add(k); pts.append(rg.Point3d(v.X, v.Y, v.Z))
+    def seat(p):                                     # underside of the board (copper, mask, silk) on a standoff top
+        return Z_BOARD - 0.12 < p.Z < Z_BOARD + 0.02 and any((p.X - hx) ** 2 + (p.Y - hy) ** 2 < (STANDOFF_R + 0.5) ** 2 for (hx, hy) in HOLES)
+    def near(p):                                     # nearest reference designator, for the report
+        return min(GEO["features"], key=lambda r: (X(GEO["features"][r]["x"]) - p.X) ** 2 + (Y(GEO["features"][r]["y"]) - p.Y) ** 2)
+    mp = rg.MeshingParameters(); mp.MaximumEdgeLength = 1.5; mp.MinimumEdgeLength = 0.05; mp.Tolerance = 0.01; mp.RefineGrid = True
+    res, inside, cross = {}, [], []
+    def note(name, d, p):
+        mn, n, at = res.get(name, (1e9, 0, None)); res[name] = (d, n + 1, p) if d < mn else (mn, n + 1, at)
+    for part, brep in (("base", base), ("lid", lid)):
+        cm = rg.Mesh()
+        for piece in rg.Mesh.CreateFromBrep(brep, mp) or []: cm.Append(piece)
+        for p in pts:
+            if seat(p): continue
+            d = p.DistanceTo(cm.ClosestPoint(p))
+            if d < STANDOFF_R + 1 and brep.IsPointInside(p, 0.01, True): inside.append((part, p))
+            if part == "lid": note("parts -> lid", d, p)
+            elif p.Z < Z_BOARD - 0.12: note("leads under the board -> floor / rib / standoffs", d, p)
+            elif p.Z < Z_TOP + 0.12: note("board edge -> walls", d, p)
+            elif IX0 + 0.05 < p.X < IX1 - 0.05 and IY0 + 0.05 < p.Y < IY1 - 0.05: note("parts -> walls, inside the case", d, p)
+            else: note("parts in their wall openings (buttons, USB-C, microSD, Qwiic, antenna)", d, p)
+        for l in Rhino.Geometry.Intersect.Intersection.MeshMeshFast(bm, cm) or []:
+            if not (seat(l.From) and seat(l.To)): cross.append((part, l))
+    # display module on its posts: PCB plus OLED_BACK of parts on its back, as a box
+    dz0, dz1 = Z_CASE_TOP - OLED_POST_H - 1.6 - OLED_BACK, Z_CASE_TOP - OLED_POST_H
+    dx0, dx1, dy0, dy1 = ox - OLED_PCB_W / 2, ox + OLED_PCB_W / 2, oy - OLED_PCB_H / 2, oy + OLED_PCB_H / 2
+    for p in pts:
+        ex, ey, ez = max(dx0 - p.X, 0, p.X - dx1), max(dy0 - p.Y, 0, p.Y - dy1), max(dz0 - p.Z, 0, p.Z - dz1)
+        note("parts -> display module (PCB + %.1f mm behind it)" % OLED_BACK, math.sqrt(ex * ex + ey * ey + ez * ez), p)
+    clen = sum(l.Length for (_, l) in cross)
+    print("Assembly check, board model in the case (%d surface points of %d parts):" % (len(pts), len(meshes)))
+    print("  board points inside the base or lid: %d, surface crossings: %d (%.2f mm)" % (len(inside), len(cross), clen))
+    for k in sorted(res):
+        d, n, p = res[k]
+        print("  %-72s min %.2f mm  (near %s, board x %.1f y %.1f, %.1f mm above the board)" % (k, d, near(p), p.X, BH - p.Y, p.Z - Z_TOP))
+    for part, p in inside[:8]:
+        print("  INSIDE THE %s: near %s, board x %.2f y %.2f, %.2f mm above the board" % (part.upper(), near(p), p.X, BH - p.Y, p.Z - Z_TOP))
+    for part, l in sorted(cross, key=lambda c: -c[1].Length)[:8]:
+        print("  CROSSES THE %s: near %s, board x %.2f y %.2f, %.2f mm above the board" % (part.upper(), near(l.From), l.From.X, BH - l.From.Y, l.From.Z - Z_TOP))
+    assert not inside and clen < 0.5, "the board model interferes with the case"
+    assert res["parts -> lid"][0] >= 1.0, "a part is closer than 1 mm to the lid"
+    assert res["parts -> display module (PCB + %.1f mm behind it)" % OLED_BACK][0] >= 0.3, "a part touches the display module"
+    assert res["board edge -> walls"][0] >= GAP_IF - 0.15, "board edge closer to a wall than GAP_IF"
+    assert res["parts -> walls, inside the case"][0] >= 0.3, "a part touches a wall"
+    assert res["leads under the board -> floor / rib / standoffs"][0] >= 1.0, "a lead under the board is closer than 1 mm to the base"
 
 # ----------------------------------------------------------------------------- real board model
 # KiCad exports (--user-origin 0x0mm) have x = board x, y = -board y; the STEP has the board TOP face at z = 0, the VRML
@@ -525,10 +687,13 @@ if IMPORT_BOARD:
             rs.ObjectLayer(new, "CASE::PCB")
         rs.EnableRedraw(True)
         print("board model: %s (%d objects)" % (os.path.basename(model), len(new)))
+        if model.lower().endswith(".wrl"):
+            board_check([rs.coercemesh(o) for o in new])
+        else:
+            print("BOARD CHECK SKIPPED: it needs the VRML export out/ESP32-Relay-B.wrl (run tools/make_outputs.sh)")
     else:
-        print("board model not found (run tools/make_outputs.sh): " + ", ".join(BOARD_MODELS))
+        print("BOARD CHECK SKIPPED, board model not found (run tools/make_outputs.sh): " + ", ".join(BOARD_MODELS))
 
-sc.doc.Views.Redraw()
 print("ESP32-Relay-B case: outer %.1f x %.1f x %.1f mm (+%.0f mm per strain-relief boss), board at Z=%.1f, lid underside Z=%.1f" %
       (OX1 - OX0, OY1 - OY0, Z_CASE_TOP + WALL, CLAMP_LEN, Z_BOARD, Z_CASE_TOP))
 print("Print: case/stl/*.stl as written (base floor down, lid and clamp bar upside down), 2 clamp bars, PETG or ABS, no supports.")
@@ -543,16 +708,47 @@ _ps1_y = GEO["features"]["PS1"]["y"] - 11.2      # IRM-10 body edge (pin 1 row i
 assert OLED_POST_H >= OLED_GLASS + 0.1, "OLED post height"
 assert OLED_POST_H + WALL - OLED_PILOT_DEPTH >= 0.69, "OLED pilot hole breaks through the lid"
 assert OLED_PILOT_DEPTH >= OLED_SCREW_LEN - 1.6 + 0.3, "OLED screw bottoms out in its pilot"
-assert OLED_FLAT_WALL - OLED_PILOT_D / 2 >= 0.35, "no plastic left between the OLED pilot and the wall"
 _qw = (GEO["features"]["J5"]["x"] + GEO["features"]["J6"]["x"]) / 2
 assert all(abs(OLED_X + s * OLED_HOLE_DX / 2 - _qw) > 11 for s in (-1, 1)), "inlaid label over an OLED pilot (thin skin)"
 assert _ox0 >= -GAP + 0.2 and _oy0 >= -GAP_IF - OLED_RELIEF + 0.1, "OLED module hits a wall"
 _ps1_gap = HEADROOM - 21.5 - (OLED_POST_H + 1.6)   # PSU top -> back of the module PCB
 assert _oy1 <= _ps1_y - 0.3 or _ps1_gap >= OLED_BACK + 0.3, "OLED module hits the PSU (gap %.2f)" % _ps1_gap
-assert _oy0 - (-GAP_IF + LIP_INSET + WALL) >= 0.5, "OLED PCB under the lid lip"
-assert OLED_X + 5.1 <= GEO["features"]["J7"]["x"] - 2.95 - 0.2, "OLED header over J7"
+_lipx, _lipy = -GAP + LIP_CLR + LIP_T, -GAP_IF + LIP_CLR + LIP_T      # lip inner faces, board coords
+assert _ox0 - _lipx >= OLED_LIP_GAP and _oy0 - _lipy >= OLED_LIP_GAP, "OLED PCB under the lid lip (x %.2f, y %.2f)" % (_ox0 - _lipx, _oy0 - _lipy)
+assert OLED_X + 3.81 + 0.4 <= GEO["features"]["J7"]["x"] - 1.5, "OLED header pins over the J7 pins"   # J7 x = its pin 1
 print("  OLED 1.3in: PCB x %.2f..%.2f y %.2f..%.2f (board coords), PSU body from y %.1f (%.1f mm under the module PCB), glass %.1f mm below the lid face" %
       (_ox0, _ox1, _oy0, _oy1, _ps1_y, _ps1_gap, OLED_POST_H - OLED_GLASS + WALL))
 print("  oled  M3 x %d: 1.6 mm PCB under the head, %.1f mm self-threaded into a %.1f mm pilot (%.1f deep, %.1f mm of lid left)" %
       (OLED_SCREW_LEN, OLED_SCREW_LEN - 1.6, OLED_PILOT_D, OLED_PILOT_DEPTH, OLED_POST_H + WALL - OLED_PILOT_DEPTH))
+print("  display PCB inside the lid lip: %.2f mm (end wall side), %.2f mm (interface wall side)" % (_ox0 - _lipx, _oy0 - _lipy))
+# tolerance budget: how much longer / shorter than the base the lid may print before an interface binds
+_half = (OX1 - OX0) / 2
+print("Tolerance budget along the length (half span %.0f mm; the first printed lid was 0.3 %% short):" % _half)
+for _name, _clr, _dir in (("lip -> inner wall", LIP_CLR, "long"), ("ear drop -> end wall", EAR_CLR, "short"),
+                          ("lid screw in its hole", (LID_SCREW_D - 3.0) / 2, "short or long"),
+                          ("cap head in its counterbore", (LID_HEAD_D - 5.5) / 2, "short or long")):
+    print("  %-28s %.2f mm per end -> lid may be %.2f %% %s" % (_name, _clr, 100 * _clr / _half, _dir))
+assert EAR_CLR / _half >= 0.005 and (LID_SCREW_D - 3.0) / 2 / _half >= 0.005, "less than 0.5 % shrink allowance"
 print("Hardware: 12 x brass heat-set insert M3 x 5.7 (4.0 mm hole), 12 x M3 x 8 socket head cap screw, 2 x M3 x 5 (self-thread into the OLED posts).")
+
+# STL export comes last: no file is written unless every assembly check and assert above has passed
+if EXPORT_STL:
+    print("STL export -> " + STL_DIR)
+    export_stl(base, "esp32_relay_b_base")                   # floor already on Z = 0
+    _lid_mesh = export_stl(lid, "esp32_relay_b_lid", flip=True)   # outer face down, lip + OLED posts up
+    if lid_accent:                                           # same placement as the lid: load both as ONE object, second filament
+        export_stl(lid_accent, "esp32_relay_b_lid_accent", flip=True, ref=_lid_mesh)
+    export_stl(clamp_bar, "esp32_relay_b_clamp_bar_x2", flip=True)  # flat back down, cord groove + ribs + post pockets up
+    # the display module as a STEP file, in its own frame (see oled_module), for other CAD work
+    _dir = os.path.join(HERE, "step")
+    if not os.path.isdir(_dir): os.makedirs(_dir)
+    _doc = Rhino.RhinoDoc.CreateHeadless(None); _doc.ModelUnitSystem = Rhino.UnitSystem.Millimeters
+    for (_b, _c, _n) in OLED_PARTS:
+        _at = Rhino.DocObjects.ObjectAttributes(); _at.Name = _n
+        _at.ColorSource = Rhino.DocObjects.ObjectColorSource.ColorFromObject
+        _at.ObjectColor = System.Drawing.Color.FromArgb(_c[0], _c[1], _c[2])
+        _doc.Objects.AddBrep(_b, _at)
+    _ok = Rhino.FileIO.FileStp.Write(os.path.join(_dir, "oled_1p3in_sh1106_module.step"), _doc, Rhino.FileIO.FileStpWriteOptions())
+    _doc.Dispose()
+    print("  step/oled_1p3in_sh1106_module.step  %s (%d solids, origin PCB centre on the front face, +Z out of the glass)" % ("written" if _ok else "FAILED", len(OLED_PARTS)))
+sc.doc.Views.Redraw()

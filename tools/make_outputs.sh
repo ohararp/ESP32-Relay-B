@@ -20,7 +20,7 @@ $KC pcb export svg --layers B.Cu,Edge.Cuts,B.SilkS --page-size-mode 2 --mode-sin
 $KC pcb render --side top --quality high -w 2400 -h 1700 -o out/pcb_3d_top.png $P.kicad_pcb >/dev/null
 $KC pcb render --side bottom --quality high -w 2400 -h 1700 -o out/pcb_3d_bottom.png $P.kicad_pcb >/dev/null
 # --subst-models: footprints link the LCSC .wrl models; the same-named .step beside each one is used for the STEP export
-# (Fuse_TR5 and MeanWell_IRM-10 have no .step and are skipped)
+# (Fuse_TR5 and MeanWell_IRM-10 have no vendor model: tools/make_3d_models.py writes their .wrl and .step from the datasheets)
 $KC pcb export step --subst-models -f -o out/$P.step $P.kicad_pcb >/dev/null 2>&1 || true
 # VRML carries every 3D model; the case script imports it
 $KC pcb export vrml --units mm --user-origin 0x0mm -f -o out/$P.wrl $P.kicad_pcb >/dev/null 2>&1 || true
