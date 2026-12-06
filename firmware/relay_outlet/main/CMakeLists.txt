@@ -1,5 +1,5 @@
 idf_component_register(
-    SRCS "app_main.c" "ui.c"
+    SRCS "app_main.c" "ui.c" "sim_signals.c"
     INCLUDE_DIRS "."
     REQUIRES
         nvs_flash
@@ -8,6 +8,10 @@ idf_component_register(
         rgb
         zcd
         relay_ctrl
+        bl0937
+        eeprom_at24
+        meter
+        esp_driver_ledc
         settings
         net_wifi
         sntp_time

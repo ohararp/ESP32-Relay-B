@@ -1,0 +1,5 @@
+# Bench-test build: internally generated meter and zero-cross signals.
+# NEVER flash this build to the ESP32-Relay-B board.
+#   idf.py -B build-sim -D SDKCONFIG=build-sim/sdkconfig \
+#          -D "SDKCONFIG_DEFAULTS=sdkconfig.defaults;sdkconfig.sim" build
+CONFIG_OUTLET_SIM_SIGNALS=y

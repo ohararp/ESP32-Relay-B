@@ -1,8 +1,11 @@
 # Host unit tests for the pure logic (no ESP-IDF needed):  make test
 CC      ?= cc
 CFLAGS  := -std=c11 -Wall -Wextra -Werror -O1 -g -I. \
-           -I../../components/zcd/include
-TESTS   := test_zc_track
+           -I../../components/zcd/include \
+           -I../../components/bl0937/include \
+           -I../../components/eeprom_at24/include \
+           -I../../components/meter/include
+TESTS   := test_zc_track test_bl0937_calc test_energy_ckpt test_meter_logic
 
 .PHONY: test clean
 test: $(TESTS)

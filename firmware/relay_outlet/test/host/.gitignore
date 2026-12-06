@@ -1,2 +1,5 @@
 test_zc_track
+test_bl0937_calc
+test_energy_ckpt
+test_meter_logic
 *.dSYM/

@@ -7,12 +7,16 @@
 #include "mdns.h"
 #include "nvs_flash.h"
 
+#include "bl0937.h"
 #include "board.h"
+#include "eeprom_at24.h"
 #include "i2c_bus.h"
+#include "meter.h"
 #include "net_wifi.h"
 #include "relay_ctrl.h"
 #include "rgb.h"
 #include "settings.h"
+#include "sim_signals.h"
 #include "sntp_time.h"
 #include "ui.h"
 #include "zcd.h"
@@ -105,13 +109,19 @@ void app_main(void)
     // flash writes (settings, logs, firmware upload) do not delay them.
     ESP_ERROR_CHECK(gpio_install_isr_service(ESP_INTR_FLAG_IRAM));
     ESP_ERROR_CHECK(zcd_init(BOARD_ZCD_GPIO));
+    ESP_ERROR_CHECK(bl0937_init(BOARD_CF_GPIO, BOARD_CF1_GPIO, BOARD_SEL_GPIO));
+    sim_signals_start(); // does nothing unless the bench-test option is set
 
     if (i2c_bus_init(BOARD_I2C_SDA_GPIO, BOARD_I2C_SCL_GPIO) == ESP_OK) {
         probe_bus();
+        eeprom_at24_init();
     }
     rgb_init(BOARD_RGB_GPIO);
 
     relay_ctrl_start(); // applies the power-on state
+    ESP_ERROR_CHECK(meter_init());
+    bl0937_start();
+    meter_start();
     ui_start();
 
     sntp_time_setup_tz();
