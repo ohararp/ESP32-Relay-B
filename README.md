@@ -7,8 +7,9 @@ user buttons are **edge-mounted** so they are usable through the case wall, a **
 OLED, and a **zero-crossing detector** is added.
 
 Board: **146 × 86 mm** (12.6 k mm², 64 % of rev A), **6 layers** (2 oz outer copper, 1.6 mm): F.Cu / B.Cu signals, In1 GND plane,
-In2 +3V3 plane (low-voltage area only), In3 Line planes (L_IN | L_SW), In4 Neutral planes (N_IN | N_OUT) under the mains strip. Firmware: ESPHome
-(`firmware/esphome/esp32-relay-b.yaml`) or ESP-IDF (`attic_logger`, relay on GPIO1 as before).
+In2 +3V3 plane (low-voltage area only), In3 Line planes (L_IN | L_SW), In4 Neutral planes (N_IN | N_OUT) under the mains strip. Firmware: the
+`relay_outlet` ESP-IDF project (`firmware/relay_outlet`, a metered outlet with a web page, display UI, SD logging and
+MQTT; see [Firmware](#firmware)), ESPHome (`firmware/esphome/esp32-relay-b.yaml`) or `attic_logger` (relay on GPIO1 as before).
 
 <p align="center">
   <img src="docs/pcb-iso.png" alt="ESP32-Relay-B rev B, rendered from the KiCad 3D models" width="900">
@@ -99,7 +100,9 @@ Tools:
 * [Freerouting 2.5.0](https://github.com/freerouting/freerouting) jar on Homebrew `openjdk` for the low-voltage
   signal nets (not committed: download the jar into `tools/freerouting/`).
 * [easyeda2kicad](https://github.com/uPesy/easyeda2kicad.py) for the LCSC symbol / footprint / 3D imports in `libs/`.
-* [ESPHome](https://esphome.io) (`hlw8012`, `pulse_counter`, `ssd1306_i2c`) and ESP-IDF v6.0 for firmware.
+* ESP-IDF v6.1.1 for the `relay_outlet` firmware (installed with the Espressif Installation Manager; v6.0 also builds
+  it) and [ESPHome](https://esphome.io) (`hlw8012`, `pulse_counter`, `ssd1306_i2c`) for the YAML alternative.
+* Google Chrome (headless) for the web page renders in `docs/`.
 * Rhino 8 (RhinoCommon Python) for the enclosure, driven from the shell with `rhinocode`; `rsvg-convert` for
   board render checks.
 
@@ -116,14 +119,44 @@ on), `../YD_ESP32_S3/YD_ESP32_S3_BREAKOUT` (logger carrier and the `attic_logger
 | `tools/sch_layout.py` | Schematic layout: 12 functional blocks (box, title, note, parts with rotation, wire list, net-name labels) in 2.54 mm units. |
 | `tools/build_pcb.py` | Regenerates the PCB (placement, outline/slot, mains copper, dropper, zones, silkscreen). KiCad's python: `/Applications/KiCad/KiCad.app/Contents/Frameworks/Python.framework/Versions/Current/bin/python3 tools/build_pcb.py` |
 | `tools/autoroute.py` | Routes the LV signals with Freerouting (Homebrew `openjdk` + `tools/freerouting/freerouting-2.5.0.jar`): mains, island and power are fixed; the router only sees the signal nets. Transplants the result into the board and runs DRC. |
-| `docs/` | README renders (KiCad 3D views, Rhino case captures), `schematic.pdf` and its preview; refresh with `tools/make_docs.sh`. |
+| `docs/` | README renders (KiCad 3D views, Rhino case captures), `schematic.pdf` and its preview; refresh with `tools/make_docs.sh`. `web-desktop.png` / `web-phone.png` are the firmware's web page, refreshed with `firmware/relay_outlet/tools/render_web.sh`. |
 | `tools/make_3d_models.py` | Rhino script: datasheet-sized 3D models (STEP + VRML) for the two parts without a vendor model, the IRM-10 supply (45.7 x 25.4 x 21.5 mm) and the TR5 fuse. |
 | `tools/make_outputs.sh` | ERC, zone refill with the project rules (`tools/refill.py`), DRC, PDFs, renders, STEP, JLCPCB Gerbers/drill/CPL/BOM into `out/`. |
-| `firmware/` | ESPHome YAML (OLED pages, ZCD monitor, metering) and the pin map / zero-cross recipe. |
+| `firmware/README.md` | Pin map, BL0937B scale factors, zero-cross recipe, hardware bring-up order. |
+| `firmware/relay_outlet/` | ESP-IDF firmware: metered, networked outlet (see [Firmware](#firmware) and its own README). Host unit tests in `test/host`, a mock device for web page work and `tools/render_web.sh` for the page renders. |
+| `firmware/esphome/` | ESPHome YAML alternative (OLED pages, ZCD monitor, metering). |
 | `case/esp32_relay_b_case.py`, `case/board_geometry.json`, `case/stl/` | Rhino 8 Python enclosure (reads the geometry JSON written by `build_pcb.py`) and the printable STLs it writes. |
 | `out/` | Generated outputs (not hand-edited). `out/autoroute/` holds the router's work files. |
 
 Regenerate order: `gen_sch.py` → `build_pcb.py` → `autoroute.py` → `make_outputs.sh`.
+
+## Firmware
+
+`firmware/relay_outlet` is an ESP-IDF (v6.1.1) project that turns the board into a general-purpose switched outlet
+with power metering. Full description, build steps and the bring-up checklist are in
+[`firmware/relay_outlet/README.md`](firmware/relay_outlet/README.md).
+
+* **Local control**: button A switches the relay, B and C page through the lid display (power, energy, graph,
+  network) and a settings menu. The display switches off when idle and shifts its picture to avoid burn-in.
+* **Web page** on the local network, in the black and yellow of the case: relay button and countdown timer, live
+  readings, history chart (2 hours / day / week), energy per day, weekly schedule, settings, calibration, CSV log
+  download and firmware upload. It can be added to an iPhone home screen as a full-screen app.
+* **Metering and switching**: BL0937B power / voltage / current / energy with calibration, relay switching timed to
+  the mains zero crossing, overload cutoff, configurable state after a power cut.
+* **Logging**: one CSV per day on the microSD card, energy total kept in the EEPROM.
+* **Network**: Wi-Fi setup through the outlet's own access point, MQTT with Home Assistant discovery.
+* **Clock**: NTP, a browser's time, or the DS3231 if U4 and its coin cell are fitted (detected at start-up; without it
+  the time is unknown after a power cut until the network or a browser provides it).
+
+Status (2026-12-06): written before the boards arrived. It builds, its logic is unit-tested on the host and the web
+page has been exercised against a mock device, but nothing has run on hardware yet.
+
+<table align="center">
+  <tr>
+    <td align="center" valign="top"><img src="docs/web-desktop.png" alt="Outlet web page on a desktop browser" width="560"><br><sub>Web page, desktop (simulated data from the mock device)</sub></td>
+    <td align="center" valign="top"><img src="docs/web-phone.png" alt="Outlet web page on a phone" width="210"><br><sub>The same page at phone width</sub></td>
+  </tr>
+</table>
 
 ## What changed vs rev A
 

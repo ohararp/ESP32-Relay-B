@@ -16,7 +16,7 @@ START = time.time()
 SETUP = os.environ.get("MOCK_SETUP") == "1"
 
 state = {
-    "on": True, "tripped": False, "source": "button", "since": int(START) - 1800, "timer_end": 0,
+    "on": True, "tripped": False, "source": "button", "since": int(START) - 1200, "timer_end": 0,
     "settings": {"hostname": "relay-b-1a2b", "tz": "EST5EDT,M3.2.0/2,M11.1.0", "ntp": "pool.ntp.org",
                  "mqtt_uri": "", "mqtt_user": "", "mqtt_pass_set": False, "power_on": 0, "zc_enable": True,
                  "zc_lead_on_us": 8000, "zc_lead_off_us": 5000, "overload_a": 16.0, "overload_s": 10,
@@ -30,8 +30,9 @@ state = {
 
 
 def load_at(t):
-    """Simulated load: on for 40 min of every hour, about 300 W with ripple."""
-    on = (t % 3600) < 2400
+    """Simulated load: on for 40 min of every hour, about 300 W with ripple.
+    The cycle is anchored so that the load has been on for 20 min when the mock starts."""
+    on = ((t - START + 1200) % 3600) < 2400
     watts = 300 + 40 * math.sin(t / 180.0) + 8 * math.sin(t / 7.0) if on else 0.0
     volts = 120.0 + 1.5 * math.sin(t / 900.0)
     return on, watts, volts, watts / volts / 0.97 if on else 0.0
@@ -73,11 +74,11 @@ def series(rng):
 
 def events(since):
     now = int(time.time())
-    ev, t = [], since - since % 3600
+    ev, t = [], START - 1200 - 3600 * (int((START - 1200 - since) // 3600) + 1)
     while t < now:
         for off, on in ((0, 1), (2400, 0)):
             if since < t + off <= now:
-                ev.append([t + off, on, "schedule"])
+                ev.append([int(t + off), on, "schedule"])
         t += 3600
     return {"now": now, "since": since, "on_at_since": load_at(since)[0], "on": state["on"], "events": ev}
 
@@ -128,6 +129,26 @@ class Handler(BaseHTTPRequestHandler):
         q = {k: v[0] for k, v in parse_qs(u.query).items()}
         if u.path == "/":
             return self.static("index.html", "text/html")
+        if u.path == "/measure":
+            # For tools/render_web.sh: loads the page in a frame `w` pixels wide and
+            # replaces itself with the page's full height, so a screenshot can fit it.
+            body = ("<iframe id=f src=/ style='width:%dpx;height:900px;border:0'></iframe><script>"
+                    "setTimeout(()=>{document.body.textContent='H='+"
+                    "document.getElementById('f').contentDocument.documentElement.scrollHeight},3000)"
+                    "</script>" % int(q.get("w", 1180))).encode()
+        elif u.path == "/frame":
+            # The page in a frame of exactly w x h pixels, enlarged to fill a window
+            # `win` pixels wide (a headless browser window cannot be as narrow as a phone).
+            w, h, win = int(q.get("w", 390)), int(q.get("h", 800)), int(q.get("win", 500))
+            body = ("<body style='margin:0;overflow:hidden;background:#0d0d0d'><iframe src=/ style='width:%dpx;"
+                    "height:%dpx;border:0;display:block;transform:scale(%.5f);transform-origin:0 0'></iframe>"
+                    % (w, h, win / w)).encode()
+        if u.path in ("/measure", "/frame"):
+            self.send_response(200)
+            self.send_header("Content-Type", "text/html")
+            self.send_header("Content-Length", str(len(body)))
+            self.end_headers()
+            return self.wfile.write(body)
         if u.path in ("/app.js", "/chart.min.js"):
             return self.static(u.path[1:], "application/javascript")
         if u.path in ("/apple-touch-icon.png", "/icon-512.png"):

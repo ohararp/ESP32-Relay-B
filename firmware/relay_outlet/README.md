@@ -21,6 +21,16 @@ The Qwiic ports are not used. The pin map, the meter scale factors and the hardw
 > display layout, the SD card, Wi-Fi setup, firmware upload, MQTT, or the zero-cross and meter timing. Expect to tune
 > at bring-up; the checklist is at the end of this file.
 
+<table align="center">
+  <tr>
+    <td align="center" valign="top"><img src="../../docs/web-desktop.png" alt="Outlet web page on a desktop browser" width="600"><br><sub>The web page on a desktop browser</sub></td>
+    <td align="center" valign="top"><img src="../../docs/web-phone.png" alt="Outlet web page on a phone" width="225"><br><sub>The same page on a phone</sub></td>
+  </tr>
+</table>
+
+Both images are rendered from the real page files with simulated data (`tools/render_web.sh`, which starts the
+mock device and drives headless Chrome); they are not screenshots of a running outlet.
+
 ## Build and flash
 
 Developed on **ESP-IDF v6.1.1**; v6.0 or later is accepted (`main/idf_component.yml`) and the same code built
@@ -53,14 +63,37 @@ To change the network later: hold **B + C** while powering up, or use the menu i
 For bench work the network can be compiled in instead (`idf.py menuconfig` > *Relay Outlet Configuration* >
 *Bench only: Wi-Fi network name*); it is used only while nothing has been saved.
 
-## On a phone
+## Add the outlet to an iPhone home screen
 
-Open the page in Safari, tap Share, then *Add to Home Screen*: the outlet gets its own icon (the bolt logo), opens
-full-screen without the browser bars and is named after its hostname. It is still the page served by the outlet, so
-it works only on the home network, and each outlet has its own icon. Renaming an outlet means adding it again.
+The web page can sit on the home screen like an app: its own icon (the bolt logo), full screen without Safari's
+address bar, and its own entry in the app switcher. Nothing is installed from the App Store; the icon opens the page
+that the outlet serves.
+
+1. Connect the iPhone to the **same Wi-Fi network** as the outlet.
+2. Open **Safari** and go to the outlet's address, `http://relay-b-xxxx.local/` (the name is on the display's
+   Network page; the numeric address shown there works too).
+3. The first time, iOS may ask whether Safari may find devices on the local network: allow it.
+4. Tap the **Share** button (the square with the arrow), scroll down and tap **Add to Home Screen**.
+5. The name is filled in with the outlet's hostname; change it if you like ("Shop outlet") and tap **Add**.
+6. Open it from the new icon. It starts on the relay button and live readings; scroll for the charts, schedule and
+   settings.
+
+Good to know:
+
+- **Home network only.** The icon loads the page from the outlet each time, so away from home (or with Wi-Fi off) it
+  shows a "cannot connect" page. There are no notifications and nothing works offline.
+- **One icon per outlet.** Repeat the steps for each outlet; give them different names.
+- **After renaming an outlet** (Settings > Name on the network) its address changes: delete the old icon and add it
+  again. Prefer the `.local` name over the numeric address, which can change when the router hands out a new one.
+- **Coming back to the app** refreshes the readings at once; iOS pauses the page while it is in the background.
+- **To remove it**, press and hold the icon and choose *Remove App*. Nothing is stored on the phone.
+- **Android**: Chrome's menu > *Add to Home screen* does the same.
+
+Not yet tried on an iPhone: the page declares itself a full-screen web app and was checked at phone width in Chrome,
+but whether iOS opens it without browser bars over plain HTTP is to be confirmed with a running outlet.
+
 The icon source is `components/web_server/www/icon.svg`; regenerate the PNGs with
-`rsvg-convert -w 180 -h 180 icon.svg -o apple-touch-icon.png` and `-w 512 -h 512 ... -o icon-512.png`.
-Not yet tried on an iPhone.
+`rsvg-convert -w 180 -h 180 icon.svg -o apple-touch-icon.png` and `rsvg-convert -w 512 -h 512 icon.svg -o icon-512.png`.
 
 ## Buttons and display
 
@@ -171,6 +204,7 @@ come from the [attic-logger](https://github.com/ohararp/attic-logger) firmware.
 ```sh
 make -C test/host test            # unit tests of the pure logic, plain C on the host
 python3 tools/mock_device.py      # the web page with simulated data at http://localhost:8080/
+tools/render_web.sh               # re-render docs/web-desktop.png and docs/web-phone.png (needs Google Chrome)
 ```
 
 Host tests cover the meter scale factors against `../README.md`, frequency measurement, the zero-cross tracker,
