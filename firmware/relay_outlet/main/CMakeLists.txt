@@ -10,6 +10,7 @@ idf_component_register(
         relay_ctrl
         bl0937
         eeprom_at24
+        ds3231
         meter
         live_buf
         sd_log

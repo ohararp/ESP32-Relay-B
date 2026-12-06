@@ -1,5 +1,6 @@
 #include "web_server.h"
 
+#include "ds3231.h"
 #include "live_buf.h"
 #include "meter.h"
 #include "mqtt_ha.h"
@@ -321,7 +322,6 @@ static void write_relay(respw_t *w)
 
 static esp_err_t h_current(httpd_req_t *req)
 {
-    oled_viewer_seen(); // a browser is watching: keep the display lit (auto policy)
     meter_reading_t m;
     meter_get(&m);
     char iso[24] = "";
@@ -365,7 +365,8 @@ static esp_err_t h_health(httpd_req_t *req)
               (unsigned long)heap_caps_get_free_size(MALLOC_CAP_SPIRAM));
     rw_printf(&w, "\"ip\":\"%s\",\"wifi_rssi\":%d,\"wifi_connected\":%s,\"setup_mode\":%s,",
               ip, net_wifi_rssi(), B(net_wifi_is_connected()), B(net_wifi_in_setup_mode()));
-    rw_printf(&w, "\"time_valid\":%s,\"last_ntp\":%lu,", B(sntp_time_valid()),
+    rw_printf(&w, "\"time_valid\":%s,\"clock_source\":\"%s\",\"rtc\":%s,\"last_ntp\":%lu,",
+              B(sntp_time_valid()), sntp_time_source_str(), B(ds3231_present()),
               (unsigned long)sntp_time_last_sync());
     rw_printf(&w, "\"sd_present\":%s,\"sd_card\":%s,\"sd_total\":%llu,\"sd_free\":%llu,",
               B(sd_log_present()), B(sd_log_card_detected()), total, free_b);
@@ -875,6 +876,28 @@ static esp_err_t h_oled_post(httpd_req_t *req)
     return rw_end(&w);
 }
 
+// POST /api/time  epoch=<Unix seconds>  [force=1]
+// A browser hands over its clock. Without force it is taken only while the
+// outlet has no time of its own.
+static esp_err_t h_time_post(httpd_req_t *req)
+{
+    char body[64], v[24], f[4];
+    if (!guard(req) || !read_body(req, body, sizeof(body))) return ESP_OK;
+    if (!form_str(body, "epoch", v, sizeof(v))) {
+        return httpd_resp_send_err(req, HTTPD_400_BAD_REQUEST, "epoch required");
+    }
+    bool force = form_str(body, "force", f, sizeof(f)) && f[0] == '1';
+    esp_err_t err = sntp_time_set_manual((uint32_t)strtoul(v, NULL, 10), force);
+    if (err == ESP_ERR_INVALID_ARG) {
+        return httpd_resp_send_err(req, HTTPD_400_BAD_REQUEST, "implausible time");
+    }
+    respw_t w = rw_begin(req);
+    rw_printf(&w, "{\"set\":%s,\"time_valid\":%s,\"clock_source\":\"%s\",\"epoch\":%lu}",
+              B(err == ESP_OK), B(sntp_time_valid()), sntp_time_source_str(),
+              (unsigned long)time(NULL));
+    return rw_end(&w);
+}
+
 static esp_err_t h_energy_reset(httpd_req_t *req)
 {
     if (!guard(req)) return ESP_OK;
@@ -983,6 +1006,7 @@ static const httpd_uri_t URIS[] = {
     { .uri = "/logs",             .method = HTTP_GET,    .handler = h_logs },
     { .uri = "/logs",             .method = HTTP_DELETE, .handler = h_logs_delete },
     { .uri = "/api/oled",         .method = HTTP_POST,   .handler = h_oled_post },
+    { .uri = "/api/time",         .method = HTTP_POST,   .handler = h_time_post },
     { .uri = "/api/energy/reset", .method = HTTP_POST,   .handler = h_energy_reset },
     { .uri = "/api/restart",      .method = HTTP_POST,   .handler = h_restart },
     { .uri = "/api/ota",          .method = HTTP_POST,   .handler = h_ota },

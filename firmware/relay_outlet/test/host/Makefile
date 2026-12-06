@@ -6,8 +6,9 @@ CFLAGS  := -std=c11 -Wall -Wextra -Werror -O1 -g -I. \
            -I../../components/eeprom_at24/include \
            -I../../components/meter/include \
            -I../../components/scheduler/include \
+           -I../../components/oled/include \
            -I../../components/settings/include -Istubs
-TESTS   := test_zc_track test_bl0937_calc test_energy_ckpt test_meter_logic test_sched_logic
+TESTS   := test_zc_track test_bl0937_calc test_energy_ckpt test_meter_logic test_sched_logic test_oled_shift
 
 .PHONY: test clean
 test: $(TESTS)

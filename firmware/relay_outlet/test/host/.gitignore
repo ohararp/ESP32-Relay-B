@@ -4,3 +4,4 @@ test_energy_ckpt
 test_meter_logic
 *.dSYM/
 test_sched_logic
+test_oled_shift

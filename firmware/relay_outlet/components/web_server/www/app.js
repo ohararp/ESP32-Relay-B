@@ -97,12 +97,24 @@ async function pollCurrent() {
     $('onToday').textContent = hm(Math.floor(c.on_s_today / 60));
     $('total').textContent = fix(c.energy_kwh, c.energy_kwh < 100 ? 2 : 1);
     $('clock').textContent = c.time_valid ? c.iso : 'clock not set';
+    if (!c.time_valid) offerTime();
     dot('dTime', c.time_valid);
     dot('dMains', c.mains);
     showRelay(c.relay);
   } catch (e) {
     $('clock').textContent = 'not reachable';
   }
+}
+
+// The outlet has no clock of its own (no RTC, no internet): give it this device's time. Once per page load.
+let timeOffered = false;
+async function offerTime() {
+  if (timeOffered) return;
+  timeOffered = true;
+  try {
+    const r = await send('/api/time', { epoch: Math.floor(Date.now() / 1000) });
+    if (r.set) toast('Clock set from this device');
+  } catch (e) { timeOffered = false; }
 }
 
 $('toggle').onclick = async () => {
@@ -407,7 +419,8 @@ async function loadHealth() {
     const rows = [
       ['Firmware', h.version + ' (' + h.built + ')'], ['ESP-IDF', h.idf + ', slot ' + h.slot],
       ['Address', h.ip || '-'], ['Up for', hm(Math.floor(h.uptime_s / 60))],
-      ['Last time sync', h.last_ntp ? dateTime(h.last_ntp) : 'never'],
+      ['Clock', h.clock_source + (h.rtc ? ' (RTC fitted)' : ' (no RTC)')],
+      ['Last NTP sync', h.last_ntp ? dateTime(h.last_ntp) : 'never'],
       ['Chart memory', h.ring_count + ' of ' + h.ring_capacity + ' samples'],
       ['Free memory', bytes(h.heap_free) + ' + ' + bytes(h.psram_free) + ' PSRAM'],
       ['MQTT', !h.mqtt_enabled ? 'off' : (h.mqtt_connected ? 'connected' : 'not connected')],
@@ -444,6 +457,10 @@ $('fwUpload').onclick = () => {
   x.onerror = () => { $('fwStatus').textContent = 'Upload failed'; };
   $('fwUpload').disabled = true;
   x.send(file);
+};
+$('setClock').onclick = async () => {
+  const r = await act(() => send('/api/time', { epoch: Math.floor(Date.now() / 1000), force: 1 }), 'Clock set from this device');
+  if (r) loadHealth();
 };
 $('restart').onclick = async () => {
   if (!confirm('Restart the outlet? The relay opens for about two seconds.')) return;

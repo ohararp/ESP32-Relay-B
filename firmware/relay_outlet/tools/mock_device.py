@@ -87,7 +87,7 @@ def health():
             "idf": "v6.1.1", "slot": "ota_0", "uptime_s": int(time.time() - START) + 86400 * 3,
             "heap_free": 212000, "psram_free": 5900000, "ip": "192.168.1.57", "wifi_rssi": -58,
             "wifi_connected": not SETUP, "setup_mode": SETUP, "time_valid": True,
-            "last_ntp": int(time.time()) - 1200, "sd_present": True, "sd_card": True,
+            "clock_source": "NTP", "rtc": False, "last_ntp": int(time.time()) - 1200, "sd_present": True, "sd_card": True,
             "sd_total": 31900000000, "sd_free": 31200000000, "ring_count": 60480, "ring_capacity": 131072,
             "mqtt_enabled": bool(state["settings"]["mqtt_uri"]), "mqtt_connected": False,
             "oled": state["oled"]}
@@ -232,6 +232,10 @@ class Handler(BaseHTTPRequestHandler):
             return self.reply(state["oled"])
         if u.path == "/api/wifi":
             return self.reply({"ok": True, "restarting": True, "hostname": state["settings"]["hostname"]})
+        if u.path == "/api/time":
+            return self.reply({"set": f.get("force") == "1", "time_valid": True,
+                               "clock_source": "browser" if f.get("force") == "1" else "NTP",
+                               "epoch": int(time.time())})
         if u.path in ("/api/energy/reset", "/api/restart", "/api/ota"):
             return self.reply({"ok": True, "restarting": u.path != "/api/energy/reset"})
         self.reply({"error": "not found"}, 404)

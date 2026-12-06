@@ -9,7 +9,8 @@ Firmware that makes the ESP32-Relay-B board (rev B) a general-purpose switched o
 - **Zero-cross switching**: the relay is driven one operate / release time ahead of a predicted mains zero crossing.
 - **Logging** to the microSD card, one CSV per day, and a 15-day history in RAM for the charts.
 - **MQTT** with Home Assistant discovery (off until a broker is set).
-- **Wi-Fi setup** through the outlet's own access point; NTP time with a configurable time zone.
+- **Wi-Fi setup** through the outlet's own access point.
+- **Clock** from the optional RTC, from NTP, or from a browser, with a configurable time zone.
 - **Behaviours**: state after a power cut, schedules, countdown timer, overload cutoff.
 
 The Qwiic ports are not used. The pin map, the meter scale factors and the hardware bring-up order are in
@@ -72,8 +73,12 @@ on-time), **Graph** (mean power as bars), **Network** (name, address, Wi-Fi, tim
 Menu: state after a power cut, countdown timer, overload limit, display policy, Wi-Fi setup. The menu saves and
 closes after 15 s without a press.
 
-The display switches off 2 minutes after the last button press unless a browser has the page open (or set
-*Display: Always on*). With the display off, B and C only light it; A always switches.
+**Display preservation.** The panel switches off 2 minutes after the last button press (the time is a setting;
+*Display: Always on* disables it). Any button lights it again: B and C then only wake it, while A also switches the
+relay, so the outlet can always be operated blind. An overload trip lights it once; the Wi-Fi setup instructions
+stay up for 10 minutes after start-up. While lit, the whole picture moves by one pixel every minute through a
+5 x 2 pattern (up to 4 px right, 1 px down) so no pixel shows the same content for long; the pages are laid out
+inside 124 x 63 px so nothing is cut off. An open web page no longer keeps the display on.
 
 RGB LED: green = idle and healthy, blue = relay on, yellow = no Wi-Fi, clock or SD card, red blinking = overload trip.
 The green LED blinks once a second while the firmware runs.
@@ -87,8 +92,15 @@ The green LED blinks once a second while the firmware runs.
 - **Overload cutoff**: opens the relay when the current stays above the limit (default 16 A) for the delay
   (default 10 s) and latches. Clear it with button A or on the web page. This is a convenience, not a safety device:
   the branch breaker protects the wiring, and the 20 A path has no fuse on the board.
-- **Clock**: there is no battery-backed clock, so after power-up the time is unknown until the first NTP answer.
-  Until then nothing is logged and schedules do not run; switching and energy counting work normally.
+- **Clock**: three sources, shown on the Network page and under *Device* on the web page.
+  - *RTC*: if a DS3231 (U4, with its coin cell) is fitted it is found at start-up and the time is known at once,
+    with or without a network. Every NTP sync is written back to it. An RTC whose oscillator-stop flag is set
+    (new chip, empty cell) is ignored until NTP or a browser sets it. R5 is not needed.
+  - *NTP*: whenever the outlet has internet access.
+  - *Browser*: a browser that opens the page while the outlet has no time hands over its own; this works in setup
+    mode without internet. *Device > Set clock from this device* does the same on demand.
+  While the time is not set, nothing is logged and schedules do not run; switching, the countdown timer and energy
+  counting work normally. The time is never guessed from the last known value after a power cut.
 - **Energy total**: kept in the EEPROM (written every 0.01 kWh, at most once a minute, and when the relay opens),
   so a power cut loses at most a minute of energy.
 - **Switching rate**: at most one switch per second.
@@ -146,7 +158,8 @@ off untrusted networks. The MQTT password is stored unencrypted in flash.
 | `live_buf`, `sd_log`, `eeprom_at24` | Chart history in PSRAM, SD card files, energy checkpoint |
 | `scheduler` | Weekly schedule and countdown timer |
 | `oled`, `rgb`, `i2c_bus` | Display driver and status LED |
-| `net_wifi`, `sntp_time`, `web_server`, `mqtt_ha` | Network |
+| `net_wifi`, `web_server`, `mqtt_ha` | Network |
+| `sntp_time`, `ds3231` | Clock: optional RTC, NTP, browser |
 
 `i2c_bus`, `rgb`, and parts of `eeprom_at24`, `net_wifi`, `sntp_time`, `sd_log`, `oled`, `live_buf` and `web_server`
 come from the [attic-logger](https://github.com/ohararp/attic-logger) firmware.
@@ -159,7 +172,8 @@ python3 tools/mock_device.py      # the web page with simulated data at http://l
 ```
 
 Host tests cover the meter scale factors against `../README.md`, frequency measurement, the zero-cross tracker,
-energy checkpoint selection and corruption, overload timing, the SD logging decision and schedule evaluation.
+energy checkpoint selection and corruption, overload timing, the SD logging decision, schedule evaluation and the
+display's burn-in shift.
 
 **Bench build without the board** (`sdkconfig.sim`): generates 120 V / 8.333 A / 1000 W / 60 Hz on the meter and
 zero-cross inputs from inside the chip, so the firmware can run on a bare ESP32-S3 module or the YD-ESP32-S3
@@ -172,7 +186,7 @@ idf.py -B build-sim -D SDKCONFIG=build-sim/sdkconfig -D "SDKCONFIG_DEFAULTS=sdkc
 
 ## Bring-up checklist (not done yet)
 
-1. USB only, no mains: boots, display pages, buttons, relay clicks from button A, I2C scan shows 0x50 and 0x3C,
+1. USB only, no mains: boots, display pages (auto-off, wake on any button, the picture stepping one pixel a minute), buttons, relay clicks from button A, I2C scan shows 0x50 and 0x3C,
    SD card mounts, Wi-Fi setup, web page, firmware upload and a rollback with a deliberately bad image.
 2. Mains, no load, lid on: voltage about 120 V, mains frequency 60 Hz on the Network page, relay switches are
    logged as "zero-cross".

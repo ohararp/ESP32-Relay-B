@@ -10,6 +10,7 @@
 
 #include "bl0937.h"
 #include "board.h"
+#include "ds3231.h"
 #include "eeprom_at24.h"
 #include "i2c_bus.h"
 #include "live_buf.h"
@@ -122,8 +123,12 @@ void app_main(void)
     if (i2c_bus_init(BOARD_I2C_SDA_GPIO, BOARD_I2C_SCL_GPIO) == ESP_OK) {
         probe_bus();
         eeprom_at24_init();
+        ds3231_init(); // optional RTC (U4)
         oled_init();
     }
+    // With an RTC the time is known from here on, with or without a network.
+    sntp_time_setup_tz();
+    sntp_time_bootstrap_from_rtc();
     rgb_init(BOARD_RGB_GPIO);
 
     const sd_log_config_t sd = {
@@ -144,7 +149,6 @@ void app_main(void)
     scheduler_start();
     ui_start();
 
-    sntp_time_setup_tz();
     bool setup = settings_take_setup_request(); // from the menu, before the last restart
     ESP_ERROR_CHECK(net_wifi_start(setup_requested() || setup));
     sntp_time_start();

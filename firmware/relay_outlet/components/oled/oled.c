@@ -1,5 +1,6 @@
 #include "oled.h"
 #include "font8x8.h"
+#include "oled_shift.h"
 #include "i2c_bus.h"
 
 #include "esp_log.h"
@@ -8,7 +9,6 @@
 #include "sdkconfig.h"
 #include <string.h>
 
-#define OLED_VIEWER_WINDOW_S 15   // a page poll within this = "someone is watching"
 #define OLED_NVS_NS "oled"
 
 #if CONFIG_OUTLET_OLED_SSD1306
@@ -34,8 +34,8 @@ static uint8_t s_fb[OLED_WIDTH * OLED_ROWS]; // page-major: s_fb[page * 128 + x]
 static volatile oled_policy_t s_policy = OLED_POLICY_AUTO;
 static volatile uint32_t s_timeout_s = CONFIG_OUTLET_OLED_TIMEOUT_S;
 static volatile uint32_t s_wake_until;   // mono seconds; lit while now < this
-static volatile uint32_t s_last_viewer;  // mono seconds of the last page poll
-static volatile bool s_sleep;            // explicit off; cleared on wake or when viewers leave
+static volatile bool s_sleep;            // explicit off (ALWAYS policy); cleared on wake
+static volatile int s_dx, s_dy;          // burn-in shift applied at flush
 
 static inline uint32_t mono_s(void) { return (uint32_t)(esp_timer_get_time() / 1000000LL); }
 
@@ -51,25 +51,18 @@ void oled_sleep(void)
     s_wake_until = 0;
 }
 
-void oled_viewer_seen(void) { s_last_viewer = mono_s(); }
-
-bool oled_viewer_active(void)
-{
-    uint32_t lv = s_last_viewer;
-    return lv && (mono_s() - lv) <= OLED_VIEWER_WINDOW_S;
-}
-
 bool oled_enabled(void)
 {
-    bool viewer = oled_viewer_active();
-    // An explicit "off" only suppresses the current viewing session: once the
-    // page is closed (no polls), the next visit lights the panel again.
-    if (s_sleep && !viewer) s_sleep = false;
     if (s_sleep) return false;
     if (s_policy == OLED_POLICY_ALWAYS) return true;
-    uint32_t now = mono_s();
-    if (s_wake_until && now < s_wake_until) return true;
-    return viewer;
+    uint32_t until = s_wake_until;
+    return until && mono_s() < until;
+}
+
+void oled_set_shift(int dx, int dy)
+{
+    s_dx = dx < 0 ? 0 : (dx > OLED_SHIFT_X ? OLED_SHIFT_X : dx);
+    s_dy = dy < 0 ? 0 : (dy > OLED_SHIFT_Y ? OLED_SHIFT_Y : dy);
 }
 
 oled_policy_t oled_get_policy(void)    { return s_policy; }
@@ -185,6 +178,9 @@ void oled_panel(bool on)
 esp_err_t oled_flush(void)
 {
     if (!s_ok) return ESP_ERR_INVALID_STATE;
+    static uint8_t out[OLED_WIDTH * OLED_ROWS];
+    oled_shift_apply(s_fb, out, s_dx, s_dy); // burn-in shift
+
     esp_err_t err = ESP_OK;
     i2c_bus_lock();
     // Page by page: the SH1106 has no horizontal addressing mode.
@@ -198,7 +194,7 @@ esp_err_t oled_flush(void)
         if (err != ESP_OK) break;
         uint8_t data[1 + OLED_WIDTH];
         data[0] = 0x40; // control byte: display data follows
-        memcpy(&data[1], &s_fb[page * OLED_WIDTH], OLED_WIDTH);
+        memcpy(&data[1], &out[page * OLED_WIDTH], OLED_WIDTH);
         err = i2c_master_transmit(s_dev, data, sizeof(data), 200);
     }
     i2c_bus_unlock();

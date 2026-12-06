@@ -4,6 +4,12 @@
 //                    B  next page; hold 1.5 s: settings menu
 //                    C  graph page: next range; other pages: display off; hold 1.5 s: close the SD card
 // Buttons (menu):    A  +      C  -      B  next item; hold 1.5 s or 15 s idle: save and leave
+//
+// Display preservation: the panel is switched off after the display timeout and
+// any button lights it again (B and C then only wake it; A also switches, so the
+// relay can always be operated). While lit, the whole picture is moved by one
+// pixel every minute through a 5 x 2 pattern, so no pixel shows the same thing
+// for long. All content stays inside OLED_SAFE_W x OLED_SAFE_H (124 x 63).
 #include "ui.h"
 
 #include "freertos/FreeRTOS.h"
@@ -38,6 +44,9 @@ static const char *TAG = "ui";
 #define REPEAT_EVERY   (100 / POLL_MS)   // ... every 0.1 s
 #define MENU_IDLE_MS   15000
 #define RGB_LEVEL      24                // status colour brightness (0..255)
+#define SHIFT_STEP_S   60                // burn-in shift: one pixel per minute
+#define SETUP_LIT_S    600               // setup instructions stay up for 10 min after start
+#define UI_W           OLED_SAFE_W       // usable width (the shift needs the rest)
 
 typedef enum { PAGE_POWER, PAGE_ENERGY, PAGE_GRAPH, PAGE_NET, PAGE_COUNT } page_t;
 typedef enum { RANGE_LIVE, RANGE_DAY, RANGE_WEEK, RANGE_COUNT } range_t;
@@ -110,7 +119,7 @@ static void relay_button(void)
     if (st.tripped) {
         // First press after an overload only acknowledges it; the relay stays off.
         relay_ctrl_clear_trip();
-        message("Overload cleared");
+        message("Trip cleared");
         return;
     }
     relay_ctrl_toggle(RELAY_SRC_BUTTON);
@@ -286,7 +295,7 @@ static void draw_header(const char *title, bool highlight)
     char clk[8];
     fmt_clock(clk, sizeof(clk));
     oled_text(0, 0, title);
-    oled_text_right(OLED_WIDTH - 1, 0, clk);
+    oled_text_right(UI_W - 1, 0, clk);
     if (highlight) oled_invert_row(0);
 }
 
@@ -295,14 +304,15 @@ static void page_power(const meter_reading_t *m, const relay_status_t *st)
     draw_header(st->tripped ? "OVERLOAD" : (st->on ? "ON" : "OFF"), st->on);
 
     char num[12], line[24];
-    if (m->power_w < 999.95f) snprintf(num, sizeof(num), "%.1f", m->power_w);
-    else                      snprintf(num, sizeof(num), "%.0f", m->power_w);
-    oled_text_scaled(120 - 24 * (int)strlen(num), 13, 3, num); // 24 x 24 px digits
-    oled_text_scaled(120, 29, 1, "W");
+    // At most four characters of 24 x 24 px digits, then the unit: 96 + 4 + 8 px.
+    if (m->power_w < 99.95f) snprintf(num, sizeof(num), "%.1f", m->power_w);
+    else                     snprintf(num, sizeof(num), "%.0f", m->power_w);
+    oled_text_scaled(110 - 24 * (int)strlen(num), 13, 3, num);
+    oled_text_scaled(114, 29, 1, "W");
 
     snprintf(line, sizeof(line), "%5.1fV %7.3fA", m->voltage_v, m->current_a);
     oled_text(0, 5, line);
-    snprintf(line, sizeof(line), "PF %4.2f %6.1fHz", m->pf, m->freq_hz);
+    snprintf(line, sizeof(line), "PF %4.2f %5.1fHz", m->pf, m->freq_hz);
     oled_text(0, 6, line);
     draw_footer(st);
 }
@@ -313,28 +323,30 @@ static void page_energy(const meter_reading_t *m, const relay_status_t *st)
     char v[20];
     oled_text(0, 2, "Today");
     snprintf(v, sizeof(v), "%.3fkWh", m->energy_today_kwh);
-    oled_text_right(OLED_WIDTH - 1, 2, v);
+    oled_text_right(UI_W - 1, 2, v);
     oled_text(0, 3, "Cost");
     snprintf(v, sizeof(v), "%.2f", m->cost_today);
-    oled_text_right(OLED_WIDTH - 1, 3, v);
+    oled_text_right(UI_W - 1, 3, v);
     oled_text(0, 4, "Total");
     snprintf(v, sizeof(v), "%.1fkWh", m->energy_kwh);
-    oled_text_right(OLED_WIDTH - 1, 4, v);
+    oled_text_right(UI_W - 1, 4, v);
     oled_text(0, 5, "On today");
     snprintf(v, sizeof(v), "%luh%02lum", (unsigned long)(m->on_s_today / 3600),
              (unsigned long)(m->on_s_today / 60 % 60));
-    oled_text_right(OLED_WIDTH - 1, 5, v);
+    oled_text_right(UI_W - 1, 5, v);
     draw_footer(st);
 }
 
-// ---- Graph: mean power in 128 time buckets ---------------------------------
-#define GRAPH_TOP 17
-#define GRAPH_H   (OLED_HEIGHT - GRAPH_TOP)
+// ---- Graph: mean power in 124 time buckets, one per pixel column -------------
+#define GRAPH_W    UI_W
+#define GRAPH_TOP  17
+#define GRAPH_BASE (OLED_SAFE_H - 1)        // y of the baseline
+#define GRAPH_H    (GRAPH_BASE - GRAPH_TOP)
 
 typedef struct {
     uint32_t start, bucket_s;
-    float    sum[OLED_WIDTH];
-    uint16_t n[OLED_WIDTH];
+    float    sum[GRAPH_W];
+    uint16_t n[GRAPH_W];
 } graph_acc_t;
 
 static graph_acc_t s_graph;
@@ -345,7 +357,7 @@ static void graph_cb(void *ctx, const meter_rec_t *rec)
 {
     graph_acc_t *g = ctx;
     uint32_t i = (rec->epoch - g->start) / g->bucket_s;
-    if (i < OLED_WIDTH && g->n[i] < UINT16_MAX) {
+    if (i < GRAPH_W && g->n[i] < UINT16_MAX) {
         g->sum[i] += rec->power_dw / 10.0f;
         g->n[i]++;
     }
@@ -354,7 +366,7 @@ static void graph_cb(void *ctx, const meter_rec_t *rec)
 static void page_graph(void)
 {
     static const char *const NAMES[RANGE_COUNT] = { "1h", "24h", "7d" };
-    static const uint32_t BUCKET_S[RANGE_COUNT] = { 30, 675, 4725 }; // x 128 columns
+    static const uint32_t BUCKET_S[RANGE_COUNT] = { 30, 700, 4900 }; // x 124 columns: 62 min, 24.1 h, 7.03 d
     int range = s_range;
     oled_text(0, 0, NAMES[range]);
     if (!sntp_time_valid()) {
@@ -367,24 +379,24 @@ static void page_graph(void)
         memset(&s_graph, 0, sizeof(s_graph));
         uint32_t now = (uint32_t)time(NULL);
         s_graph.bucket_s = BUCKET_S[range];
-        s_graph.start = now - OLED_WIDTH * s_graph.bucket_s;
+        s_graph.start = now - GRAPH_W * s_graph.bucket_s;
         live_buf_query(s_graph.start, now + 1, graph_cb, &s_graph);
         s_graph_range = range;
         s_graph_at_us = now_us;
     }
     float max = 0;
-    for (int x = 0; x < OLED_WIDTH; x++) {
+    for (int x = 0; x < GRAPH_W; x++) {
         if (s_graph.n[x] && s_graph.sum[x] / s_graph.n[x] > max) max = s_graph.sum[x] / s_graph.n[x];
     }
     char v[20];
     snprintf(v, sizeof(v), "max %.0fW", max);
-    oled_text_right(OLED_WIDTH - 1, 0, v);
-    oled_hline(0, OLED_HEIGHT - 1, OLED_WIDTH);
+    oled_text_right(UI_W - 1, 0, v);
+    oled_hline(0, GRAPH_BASE, GRAPH_W);
     if (max < 1.0f) max = 1.0f;
-    for (int x = 0; x < OLED_WIDTH; x++) {
+    for (int x = 0; x < GRAPH_W; x++) {
         if (!s_graph.n[x]) continue;
-        int h = (int)(s_graph.sum[x] / s_graph.n[x] / max * (GRAPH_H - 1) + 0.5f);
-        if (h > 0) oled_vline(x, OLED_HEIGHT - 1 - h, h);
+        int h = (int)(s_graph.sum[x] / s_graph.n[x] / max * GRAPH_H + 0.5f);
+        if (h > 0) oled_vline(x, GRAPH_BASE - h, h);
     }
 }
 
@@ -430,6 +442,8 @@ static void page_net(void)
     if (zcd_mains_present()) snprintf(line, sizeof(line), "Mains %.2f Hz", zcd_freq_hz());
     else                     snprintf(line, sizeof(line), "Mains absent");
     oled_text(0, 6, line);
+    snprintf(line, sizeof(line), "Clock %s", sntp_time_source_str());
+    oled_text(0, 7, line);
 }
 
 static void page_menu(void)
@@ -466,22 +480,45 @@ static void page_menu(void)
         break;
     }
     snprintf(line, sizeof(line), "< %s >", v);
-    oled_text((OLED_WIDTH - 8 * (int)strlen(line)) / 2, 4, line);
+    oled_text((UI_W - 8 * (int)strlen(line)) / 2, 4, line);
     oled_text(0, 6, "A+  C-  B next");
     oled_text(0, 7, "hold B: save");
 }
 
+// Burn-in shift: walk a 5 x 2 grid one pixel at a time (right along the top
+// row, down, back along the bottom row, up), one step per minute.
+static void shift_step(void)
+{
+    static int step;
+    static int64_t last_us;
+    int64_t now = esp_timer_get_time();
+    if (now - last_us < SHIFT_STEP_S * 1000000LL) return;
+    last_us = now;
+    const int n = 2 * (OLED_SHIFT_X + 1); // 10 positions
+    step = (step + 1) % n;
+    int dx = step <= OLED_SHIFT_X ? step : n - 1 - step;
+    int dy = step <= OLED_SHIFT_X ? 0 : OLED_SHIFT_Y;
+    oled_set_shift(dx, dy);
+}
+
 static void oled_task(void *arg)
 {
+    bool was_tripped = false;
     for (;;) {
         vTaskDelay(pdMS_TO_TICKS(250));
         relay_status_t st;
         relay_ctrl_get_status(&st);
+        if (st.tripped && !was_tripped) oled_wake(); // show the overload, then time out as usual
+        was_tripped = st.tripped;
+
         bool msg = esp_timer_get_time() < s_msg_until_us;
-        // The menu, messages, an overload trip and setup mode are always shown.
-        bool lit = oled_enabled() || s_menu_active || msg || st.tripped || net_wifi_in_setup_mode();
+        bool setup = net_wifi_in_setup_mode() && esp_timer_get_time() < SETUP_LIT_S * 1000000LL;
+        // Off unless a button was pressed recently (or the policy is "always on").
+        // The menu, messages and the setup instructions after start-up keep it lit.
+        bool lit = oled_enabled() || s_menu_active || msg || setup;
         oled_panel(lit);
         if (!lit) continue;
+        shift_step();
 
         meter_reading_t m;
         meter_get(&m);
