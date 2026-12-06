@@ -247,7 +247,7 @@ segment('measure', 'm', (m) => { measure = Number(m); drawSeries(); });
 const daily = new Chart($('daily'), {
   type: 'bar',
   data: { labels: [], datasets: [{ data: [], backgroundColor: css('--series'), borderRadius: 4,
-                                   maxBarThickness: 36, hoverBackgroundColor: css('--on') }] },
+                                   maxBarThickness: 36, hoverBackgroundColor: css('--series-hi') }] },
   options: {
     responsive: true, maintainAspectRatio: false, animation: false,
     scales: { x: { ...axisStyle(), grid: { display: false } }, y: { beginAtZero: true, ...axisStyle() } },
