@@ -89,6 +89,7 @@ def health():
             "wifi_connected": not SETUP, "setup_mode": SETUP, "time_valid": True,
             "last_ntp": int(time.time()) - 1200, "sd_present": True, "sd_card": True,
             "sd_total": 31900000000, "sd_free": 31200000000, "ring_count": 60480, "ring_capacity": 131072,
+            "mqtt_enabled": bool(state["settings"]["mqtt_uri"]), "mqtt_connected": False,
             "oled": state["oled"]}
 
 

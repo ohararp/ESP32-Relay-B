@@ -409,6 +409,7 @@ async function loadHealth() {
       ['Last time sync', h.last_ntp ? dateTime(h.last_ntp) : 'never'],
       ['Chart memory', h.ring_count + ' of ' + h.ring_capacity + ' samples'],
       ['Free memory', bytes(h.heap_free) + ' + ' + bytes(h.psram_free) + ' PSRAM'],
+      ['MQTT', !h.mqtt_enabled ? 'off' : (h.mqtt_connected ? 'connected' : 'not connected')],
       ['Display', h.oled.present ? (h.oled.lit ? 'on' : 'off') : 'not found'],
     ];
     const body = $('device');

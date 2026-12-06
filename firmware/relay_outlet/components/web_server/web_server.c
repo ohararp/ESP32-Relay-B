@@ -2,6 +2,7 @@
 
 #include "live_buf.h"
 #include "meter.h"
+#include "mqtt_ha.h"
 #include "net_wifi.h"
 #include "oled.h"
 #include "relay_ctrl.h"
@@ -325,6 +326,8 @@ static esp_err_t h_health(httpd_req_t *req)
               (unsigned long)sntp_time_last_sync());
     rw_printf(&w, "\"sd_present\":%s,\"sd_card\":%s,\"sd_total\":%llu,\"sd_free\":%llu,",
               B(sd_log_present()), B(sd_log_card_detected()), total, free_b);
+    rw_printf(&w, "\"mqtt_enabled\":%s,\"mqtt_connected\":%s,", B(mqtt_ha_enabled()),
+              B(mqtt_ha_connected()));
     rw_printf(&w, "\"ring_count\":%u,\"ring_capacity\":%u,", (unsigned)live_buf_count(),
               (unsigned)live_buf_capacity());
     rw_printf(&w, "\"oled\":{\"present\":%s,\"lit\":%s,\"policy\":\"%s\",\"timeout_s\":%lu}}",

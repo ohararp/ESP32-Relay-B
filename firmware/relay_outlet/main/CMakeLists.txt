@@ -16,6 +16,7 @@ idf_component_register(
         oled
         scheduler
         web_server
+        mqtt_ha
         esp_timer
         esp_driver_ledc
         settings

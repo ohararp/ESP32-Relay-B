@@ -14,6 +14,7 @@
 #include "i2c_bus.h"
 #include "live_buf.h"
 #include "meter.h"
+#include "mqtt_ha.h"
 #include "net_wifi.h"
 #include "oled.h"
 #include "relay_ctrl.h"
@@ -149,6 +150,7 @@ void app_main(void)
     sntp_time_start();
     ESP_ERROR_CHECK(web_server_start());
     mdns_start();
+    mqtt_ha_start(); // does nothing until a broker is set on the web page
     confirm_ota_image();
 
     ESP_LOGI(TAG, "relay_outlet started");

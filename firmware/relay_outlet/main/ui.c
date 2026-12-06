@@ -19,6 +19,7 @@
 #include "board.h"
 #include "live_buf.h"
 #include "meter.h"
+#include "mqtt_ha.h"
 #include "net_wifi.h"
 #include "oled.h"
 #include "relay_ctrl.h"
@@ -417,6 +418,8 @@ static void page_net(void)
         snprintf(line, sizeof(line), "clock not set");
     }
     oled_text(0, 3, line);
+    oled_text(0, 4, !mqtt_ha_enabled() ? "MQTT off"
+                    : (mqtt_ha_connected() ? "MQTT connected" : "MQTT no broker"));
     uint64_t total = 0, free_b = 0;
     if (sd_log_present() && sd_log_space(&total, &free_b) == ESP_OK) {
         snprintf(line, sizeof(line), "SD %.1fG free", free_b / 1e9);
