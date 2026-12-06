@@ -1,0 +1,240 @@
+#!/usr/bin/env python3
+"""Stand-in for the outlet's HTTP API, to work on the web page without hardware.
+
+    python3 tools/mock_device.py [port]        then open http://localhost:8080/
+
+Serves components/web_server/www and answers the /api/* calls with simulated
+data (a load that cycles on and off). State changes are kept in memory only.
+Add ?setup=1 behaviour with:  MOCK_SETUP=1 python3 tools/mock_device.py
+"""
+import json, math, os, sys, time
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from urllib.parse import urlparse, parse_qs
+
+WWW = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "components", "web_server", "www")
+START = time.time()
+SETUP = os.environ.get("MOCK_SETUP") == "1"
+
+state = {
+    "on": True, "tripped": False, "source": "button", "since": int(START) - 1800, "timer_end": 0,
+    "settings": {"hostname": "relay-b-1a2b", "tz": "EST5EDT,M3.2.0/2,M11.1.0", "ntp": "pool.ntp.org",
+                 "mqtt_uri": "", "mqtt_user": "", "mqtt_pass_set": False, "power_on": 0, "zc_enable": True,
+                 "zc_lead_on_us": 8000, "zc_lead_off_us": 5000, "overload_a": 16.0, "overload_s": 10,
+                 "price": 0.15, "restarting": False},
+    "sched": [{"enabled": i == 0, "days": 62 if i == 0 else 0, "hour": 7 if i == 0 else 0, "minute": 0,
+               "on": i == 0} for i in range(8)],
+    "cal": {"v_gain": 1.0, "i_gain": 1.0, "p_gain": 1.0},
+    "oled": {"present": True, "lit": True, "policy": "auto", "timeout_s": 120},
+    "files": {"2026-12-05.csv": 48213, "2026-12-06.csv": 20977, "daily.csv": 412, "events.csv": 1893},
+}
+
+
+def load_at(t):
+    """Simulated load: on for 40 min of every hour, about 300 W with ripple."""
+    on = (t % 3600) < 2400
+    watts = 300 + 40 * math.sin(t / 180.0) + 8 * math.sin(t / 7.0) if on else 0.0
+    volts = 120.0 + 1.5 * math.sin(t / 900.0)
+    return on, watts, volts, watts / volts / 0.97 if on else 0.0
+
+
+def relay():
+    left = max(0, int(state["timer_end"] - time.time())) if state["timer_end"] else 0
+    if state["timer_end"] and not left:
+        state.update(on=False, source="timer", since=int(time.time()), timer_end=0)
+    return {"on": state["on"], "tripped": state["tripped"], "zc": True, "source": state["source"],
+            "since": state["since"], "since_s": int(time.time()) - state["since"], "switches": 7, "timer_s": left}
+
+
+def current():
+    now = time.time()
+    _, w, v, a = load_at(now)
+    if not state["on"]:
+        w, a = 0.0, 0.0
+    return {"time_valid": True, "epoch": int(now), "iso": time.strftime("%Y-%m-%d %H:%M:%S"),
+            "power_w": round(w, 1), "voltage_v": round(v, 1), "current_a": round(a, 3),
+            "pf": 0.97 if w else 0.0, "freq_hz": 60.01, "mains": True, "energy_kwh": 123.456,
+            "today_kwh": 1.234, "cost_today": round(1.234 * state["settings"]["price"], 2),
+            "on_s_today": 15000, "relay": relay()}
+
+
+def series(rng):
+    window = {"live": 7200, "day": 86400, "week": 7 * 86400}.get(rng, 7200)
+    now = int(time.time())
+    step = window // 720
+    data = []
+    for b in range(720):
+        t = now - window + b * step + step // 2
+        if rng == "week" and 300 < b < 330:
+            continue  # a hole, as after a power cut
+        _, w, v, a = load_at(t)
+        data.append([t, round(w, 1), round(v, 1), round(a, 3)])
+    return {"range": rng, "start": now - window, "end": now, "step_s": step, "data": data}
+
+
+def events(since):
+    now = int(time.time())
+    ev, t = [], since - since % 3600
+    while t < now:
+        for off, on in ((0, 1), (2400, 0)):
+            if since < t + off <= now:
+                ev.append([t + off, on, "schedule"])
+        t += 3600
+    return {"now": now, "since": since, "on_at_since": load_at(since)[0], "on": state["on"], "events": ev}
+
+
+def health():
+    return {"hostname": state["settings"]["hostname"], "version": "mock", "built": "Dec  6 2026 12:00:00",
+            "idf": "v6.1.1", "slot": "ota_0", "uptime_s": int(time.time() - START) + 86400 * 3,
+            "heap_free": 212000, "psram_free": 5900000, "ip": "192.168.1.57", "wifi_rssi": -58,
+            "wifi_connected": not SETUP, "setup_mode": SETUP, "time_valid": True,
+            "last_ntp": int(time.time()) - 1200, "sd_present": True, "sd_card": True,
+            "sd_total": 31900000000, "sd_free": 31200000000, "ring_count": 60480, "ring_capacity": 131072,
+            "oled": state["oled"]}
+
+
+def daily():
+    days = [{"date": "2026-11-%02d" % d, "kwh": round(1.2 + 0.6 * math.sin(d), 3),
+             "cost": round(0.15 * (1.2 + 0.6 * math.sin(d)), 2), "on_min": 300 + 20 * (d % 5)}
+            for d in range(23, 31)]
+    return {"days": days, "today": {"kwh": 1.234, "cost": 0.19, "on_min": 250}}
+
+
+class Handler(BaseHTTPRequestHandler):
+    def log_message(self, fmt, *args):
+        if self.command != "GET":
+            sys.stderr.write("%s %s\n" % (self.command, self.path))
+
+    def reply(self, obj, code=200):
+        body = json.dumps(obj).encode()
+        self.send_response(code)
+        self.send_header("Content-Type", "application/json")
+        self.send_header("Content-Length", str(len(body)))
+        self.end_headers()
+        self.wfile.write(body)
+
+    def static(self, name, ctype):
+        with open(os.path.join(WWW, name), "rb") as f:
+            body = f.read()
+        self.send_response(200)
+        self.send_header("Content-Type", ctype)
+        self.send_header("Cache-Control", "no-store")
+        self.send_header("Content-Length", str(len(body)))
+        self.end_headers()
+        self.wfile.write(body)
+
+    def do_GET(self):
+        u = urlparse(self.path)
+        q = {k: v[0] for k, v in parse_qs(u.query).items()}
+        if u.path == "/":
+            return self.static("index.html", "text/html")
+        if u.path in ("/app.js", "/chart.min.js"):
+            return self.static(u.path[1:], "application/javascript")
+        if u.path == "/logs":
+            body = b"epoch,iso8601,relay,power_w,voltage_v,current_a,pf,energy_kwh,freq_hz\n"
+            self.send_response(200)
+            self.send_header("Content-Type", "text/csv")
+            self.send_header("Content-Disposition", 'attachment; filename="%s"' % q.get("name", "log.csv"))
+            self.end_headers()
+            return self.wfile.write(body)
+        routes = {
+            "/api/current": current, "/api/health": health, "/api/daily": daily,
+            "/api/series": lambda: series(q.get("range", "live")),
+            "/api/events": lambda: events(int(q.get("since", 0))),
+            "/api/relay": lambda: {"relay": relay()},
+            "/api/settings": lambda: state["settings"],
+            "/api/schedule": lambda: {"entries": state["sched"]},
+            "/api/cal": lambda: dict(state["cal"], voltage_v=current()["voltage_v"],
+                                     current_a=current()["current_a"], power_w=current()["power_w"]),
+            "/api/files": lambda: [{"name": n, "size": s} for n, s in state["files"].items()],
+            "/api/wifi": lambda: {"ssid": "", "ap_ssid": "relay-b-1a2b", "setup_mode": SETUP,
+                                  "connected": not SETUP, "ip": "192.168.4.1"},
+            "/api/wifi/scan": lambda: [{"ssid": "HomeNet", "rssi": -48, "secure": True},
+                                       {"ssid": "Guest \"cafe\" <b>", "rssi": -71, "secure": False}],
+        }
+        if u.path in routes:
+            return self.reply(routes[u.path]())
+        self.reply({"error": "not found"}, 404)
+
+    def change(self):
+        if not self.headers.get("X-Outlet"):
+            self.reply({"error": "missing X-Outlet header"}, 403)
+            return None
+        n = int(self.headers.get("Content-Length") or 0)
+        raw = self.rfile.read(n) if n else b""
+        try:
+            return {k: v[0] for k, v in parse_qs(raw.decode(), keep_blank_values=True).items()}
+        except UnicodeDecodeError:
+            return {}
+
+    def do_POST(self):
+        u = urlparse(self.path)
+        f = self.change()
+        if f is None:
+            return
+        if u.path == "/api/relay":
+            err = None
+            if f.get("clear_trip") == "1":
+                state["tripped"] = False
+            if "timer" in f:
+                m = int(float(f["timer"]))
+                state["timer_end"] = time.time() + 60 * m if m > 0 else 0
+                if m > 0:
+                    state.update(on=True, source="timer", since=int(time.time()))
+            if "on" in f:
+                want = (not state["on"]) if f["on"] == "toggle" else f["on"] == "1"
+                if want and state["tripped"]:
+                    err = "Overload trip: clear it first"
+                elif want != state["on"]:
+                    state.update(on=want, source="web", since=int(time.time()))
+                    if not want:
+                        state["timer_end"] = 0
+            out = {"relay": relay()}
+            if err:
+                out["error"] = err
+            return self.reply(out)
+        if u.path == "/api/settings":
+            s = state["settings"]
+            for k, v in f.items():
+                if k == "mqtt_pass":
+                    s["mqtt_pass_set"] = bool(v)
+                elif k in s:
+                    s[k] = type(s[k])(float(v)) if isinstance(s[k], (int, float)) and not isinstance(s[k], bool) \
+                        else (v not in ("0", "")) if isinstance(s[k], bool) else v
+            return self.reply(s)
+        if u.path == "/api/schedule":
+            for i in range(8):
+                if "e%d" % i in f:
+                    en, days, h, m, on = [int(x) for x in f["e%d" % i].split(",")]
+                    state["sched"][i] = {"enabled": bool(en), "days": days, "hour": h, "minute": m, "on": bool(on)}
+            return self.reply({"entries": state["sched"]})
+        if u.path == "/api/cal":
+            c, cur = state["cal"], current()
+            if f.get("reset") == "1":
+                c.update(v_gain=1.0, i_gain=1.0, p_gain=1.0)
+            for key, gain, reading in (("ref_v", "v_gain", "voltage_v"), ("ref_i", "i_gain", "current_a"),
+                                       ("ref_p", "p_gain", "power_w")):
+                if key in f and cur[reading] > 0:
+                    c[gain] = round(c[gain] * float(f[key]) / cur[reading], 4)
+            return self.reply(dict(c, voltage_v=cur["voltage_v"], current_a=cur["current_a"], power_w=cur["power_w"]))
+        if u.path == "/api/oled":
+            state["oled"].update({k: v for k, v in f.items() if k == "policy"})
+            return self.reply(state["oled"])
+        if u.path == "/api/wifi":
+            return self.reply({"ok": True, "restarting": True, "hostname": state["settings"]["hostname"]})
+        if u.path in ("/api/energy/reset", "/api/restart", "/api/ota"):
+            return self.reply({"ok": True, "restarting": u.path != "/api/energy/reset"})
+        self.reply({"error": "not found"}, 404)
+
+    def do_DELETE(self):
+        u = urlparse(self.path)
+        if self.change() is None:
+            return
+        name = parse_qs(u.query).get("name", [""])[0]
+        ok = state["files"].pop(name, None) is not None
+        self.reply({"ok": ok}, 200 if ok else 404)
+
+
+if __name__ == "__main__":
+    port = int(sys.argv[1]) if len(sys.argv) > 1 else 8080
+    print("mock outlet on http://localhost:%d/  (Ctrl-C to stop)" % port)
+    ThreadingHTTPServer(("127.0.0.1", port), Handler).serve_forever()

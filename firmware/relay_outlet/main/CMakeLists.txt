@@ -15,6 +15,7 @@ idf_component_register(
         sd_log
         oled
         scheduler
+        web_server
         esp_timer
         esp_driver_ledc
         settings

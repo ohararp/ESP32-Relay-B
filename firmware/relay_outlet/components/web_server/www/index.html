@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Outlet</title>
+<style>
+:root {
+  color-scheme: light dark;
+  --bg: #f4f4f4; --surface: #ffffff; --text: #191919; --text2: #666666;
+  --border: rgba(11,11,11,0.10); --grid: #e7e7e7; --axis: #c2c2c2;
+  --series: #257de0; --band: rgba(37,125,224,0.12);
+  --good: #0aac23; --warning: #fbb315; --critical: #dc3c3d;
+  --btn: #ececec; --on: #257de0;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #101010; --surface: #191919; --text: #efefef; --text2: #9c9c9c;
+    --border: rgba(255,255,255,0.10); --grid: #303030; --axis: #474747;
+    --series: #338ced; --band: rgba(51,140,237,0.16);
+    --btn: #2a2a2a; --on: #338ced;
+  }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--text);
+       font: 15px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+header { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 16px; padding: 14px 16px 6px;
+         max-width: 1100px; margin: 0 auto; }
+header h1 { font-size: 20px; margin: 0; }
+header .meta { color: var(--text2); font-size: 13px; }
+main { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 12px;
+       padding: 8px 16px 32px; max-width: 1100px; margin: 0 auto; }
+.card { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px; min-width: 0; }
+.card.wide { grid-column: 1 / -1; }
+.card h2 { font-size: 13px; font-weight: 600; text-transform: uppercase; letter-spacing: .05em;
+           color: var(--text2); margin: 0 0 10px; }
+.hidden { display: none !important; }
+.row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.spread { justify-content: space-between; }
+.muted { color: var(--text2); font-size: 13px; }
+button, select, input { font: inherit; color: inherit; }
+button { background: var(--btn); border: 1px solid var(--border); border-radius: 7px; padding: 6px 12px; cursor: pointer; }
+button:hover { filter: brightness(0.96); }
+button:disabled { opacity: .5; cursor: default; }
+button.primary { background: var(--on); border-color: var(--on); color: #fff; }
+button.danger { color: var(--critical); }
+input, select { background: var(--surface); border: 1px solid var(--axis); border-radius: 6px; padding: 5px 8px; max-width: 100%; }
+input[type=checkbox] { width: 16px; height: 16px; }
+label { font-size: 13px; color: var(--text2); display: block; margin-top: 8px; }
+label input, label select { display: block; width: 100%; margin-top: 2px; color: var(--text); }
+
+/* Outlet */
+#toggle { width: 100%; padding: 18px; font-size: 22px; font-weight: 600; border-radius: 12px; }
+#toggle.on { background: var(--on); border-color: var(--on); color: #fff; }
+#relayNote { margin-top: 8px; }
+.alert { margin-top: 10px; padding: 8px 10px; border-radius: 8px; border: 1px solid var(--critical); }
+.alert b { color: var(--critical); }
+
+/* Readings */
+.hero { font-size: 44px; font-weight: 650; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.hero small { font-size: 18px; font-weight: 500; color: var(--text2); }
+.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(92px, 1fr)); gap: 10px 14px; margin-top: 12px; }
+.stat b { display: block; font-size: 18px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.stat span { font-size: 12px; color: var(--text2); }
+
+/* Charts */
+.seg { display: inline-flex; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; }
+.seg button { border: 0; border-radius: 0; background: transparent; padding: 5px 12px; }
+.seg button.sel { background: var(--btn); font-weight: 600; }
+.chartbox { position: relative; height: 280px; margin-top: 10px; }
+.chartbox.small { height: 200px; }
+.legend { display: flex; gap: 14px; font-size: 12px; color: var(--text2); margin-top: 6px; }
+.key { display: inline-block; width: 14px; height: 0; border-top: 2px solid var(--series); vertical-align: middle; margin-right: 5px; }
+.key.band { height: 10px; border: 0; background: var(--band); }
+
+/* Tables */
+table { width: 100%; border-collapse: collapse; font-size: 14px; }
+td, th { padding: 5px 4px; border-bottom: 1px solid var(--grid); text-align: left; }
+th { font-size: 12px; font-weight: 600; color: var(--text2); }
+td.num { text-align: right; font-variant-numeric: tabular-nums; }
+#sched input[type=time] { width: 9.5em; }
+#sched .days { display: flex; gap: 2px; }
+#sched .days label { margin: 0; text-align: center; font-size: 11px; }
+#sched .days input { display: block; margin: 0 auto; }
+details summary { cursor: pointer; font-weight: 600; margin: 4px 0; }
+.grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 0 14px; }
+.dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--axis); margin-right: 5px; }
+.dot.ok { background: var(--good); } .dot.bad { background: var(--critical); }
+#toast { position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%); background: var(--text); color: var(--bg);
+         padding: 8px 14px; border-radius: 8px; font-size: 14px; opacity: 0; transition: opacity .2s; pointer-events: none; }
+#toast.show { opacity: .95; }
+</style>
+</head>
+<body>
+<header>
+  <h1 id="title">Outlet</h1>
+  <span class="meta" id="clock"></span>
+  <span class="meta"><span class="dot" id="dWifi"></span>Wi-Fi <span id="rssi"></span></span>
+  <span class="meta"><span class="dot" id="dTime"></span>Clock</span>
+  <span class="meta"><span class="dot" id="dSd"></span>SD card</span>
+  <span class="meta"><span class="dot" id="dMains"></span>Mains</span>
+</header>
+
+<main>
+  <section class="card wide hidden" id="setupCard">
+    <h2>Wi-Fi setup</h2>
+    <p class="muted">Choose the network this outlet should join. It restarts and is then reachable at
+      <b id="setupHost"></b> on that network.</p>
+    <div class="grid2">
+      <label>Network
+        <select id="wifiList"><option value="">Scanning...</option></select></label>
+      <label>or type its name <input id="wifiSsid" autocomplete="off"></label>
+      <label>Password <input id="wifiPass" type="password" autocomplete="off"></label>
+    </div>
+    <div class="row" style="margin-top:12px">
+      <button class="primary" id="wifiSave">Save and restart</button>
+      <button id="wifiScan">Scan again</button>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>Outlet</h2>
+    <button id="toggle">...</button>
+    <div class="muted" id="relayNote"></div>
+    <div class="alert hidden" id="tripBox"><b>Overload:</b> the outlet was switched off because the current
+      stayed above the limit. <button id="clearTrip">Clear</button></div>
+    <div class="row" style="margin-top:12px">
+      <span class="muted">Timer: on for</span>
+      <select id="timerMin">
+        <option value="5">5 min</option><option value="15">15 min</option><option value="30" selected>30 min</option>
+        <option value="60">1 h</option><option value="120">2 h</option><option value="240">4 h</option><option value="480">8 h</option>
+      </select>
+      <button id="timerStart">Start</button>
+      <button id="timerCancel" class="hidden">Cancel</button>
+      <span id="timerLeft" class="muted"></span>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>Now</h2>
+    <div class="hero"><span id="power">-</span> <small>W</small></div>
+    <div class="stats">
+      <div class="stat"><b id="voltage">-</b><span>Volts</span></div>
+      <div class="stat"><b id="current">-</b><span>Amps</span></div>
+      <div class="stat"><b id="pf">-</b><span>Power factor</span></div>
+      <div class="stat"><b id="freq">-</b><span>Hz</span></div>
+      <div class="stat"><b id="today">-</b><span>kWh today</span></div>
+      <div class="stat"><b id="cost">-</b><span>Cost today</span></div>
+      <div class="stat"><b id="onToday">-</b><span>On today</span></div>
+      <div class="stat"><b id="total">-</b><span>kWh total</span></div>
+    </div>
+  </section>
+
+  <section class="card wide">
+    <div class="row spread">
+      <h2 style="margin:0" id="chartTitle">Power, W</h2>
+      <div class="row">
+        <div class="seg" id="measure">
+          <button data-m="1" class="sel">Power</button><button data-m="2">Voltage</button><button data-m="3">Current</button>
+        </div>
+        <div class="seg" id="range">
+          <button data-r="live" class="sel">2 hours</button><button data-r="day">Day</button><button data-r="week">Week</button>
+        </div>
+      </div>
+    </div>
+    <div class="chartbox"><canvas id="chart"></canvas></div>
+    <div class="legend"><span><i class="key band"></i>Outlet on</span><span id="chartNote"></span></div>
+  </section>
+
+  <section class="card wide">
+    <h2>Energy per day, kWh</h2>
+    <div class="chartbox small"><canvas id="daily"></canvas></div>
+    <details><summary class="muted">Table</summary>
+      <table><thead><tr><th>Date</th><th class="num">kWh</th><th class="num">Cost</th><th class="num">On</th></tr></thead>
+      <tbody id="dailyRows"></tbody></table></details>
+  </section>
+
+  <section class="card wide">
+    <h2>Schedule</h2>
+    <table id="sched"><thead><tr><th>Use</th><th>Time</th><th>Action</th><th>Days (S M T W T F S)</th></tr></thead><tbody></tbody></table>
+    <div class="row" style="margin-top:10px"><button class="primary" id="schedSave">Save schedule</button>
+      <span class="muted">Runs only while the clock is set. Times are local.</span></div>
+  </section>
+
+  <section class="card">
+    <h2>Log files</h2>
+    <div class="muted" id="sdInfo"></div>
+    <table><tbody id="files"></tbody></table>
+  </section>
+
+  <section class="card">
+    <h2>Settings</h2>
+    <div class="grid2">
+      <label>After a power cut
+        <select id="s_power_on"><option value="0">Stay off</option><option value="1">Switch on</option><option value="2">As before</option></select></label>
+      <label>Price per kWh <input id="s_price" type="number" step="0.001" min="0"></label>
+      <label>Overload limit, A (0 = off) <input id="s_overload_a" type="number" step="0.5" min="0" max="30"></label>
+      <label>Overload delay, s <input id="s_overload_s" type="number" min="1" max="600"></label>
+      <label>Display
+        <select id="s_oled"><option value="auto">Off when idle</option><option value="always">Always on</option></select></label>
+      <label>Time zone (POSIX)
+        <input id="s_tz" list="tzList"></label>
+    </div>
+    <datalist id="tzList">
+      <option value="EST5EDT,M3.2.0/2,M11.1.0">US Eastern</option>
+      <option value="CST6CDT,M3.2.0/2,M11.1.0">US Central</option>
+      <option value="MST7MDT,M3.2.0/2,M11.1.0">US Mountain</option>
+      <option value="MST7">Arizona</option>
+      <option value="PST8PDT,M3.2.0/2,M11.1.0">US Pacific</option>
+      <option value="GMT0BST,M3.5.0/1,M10.5.0">UK</option>
+      <option value="CET-1CEST,M3.5.0,M10.5.0/3">Central Europe</option>
+      <option value="UTC0">UTC</option>
+    </datalist>
+    <details><summary class="muted">Network, MQTT, zero-cross</summary>
+      <div class="grid2">
+        <label>Name on the network <input id="s_hostname"></label>
+        <label>Time server <input id="s_ntp"></label>
+        <label>MQTT broker (empty = off) <input id="s_mqtt_uri" placeholder="mqtt://192.168.1.10:1883"></label>
+        <label>MQTT user <input id="s_mqtt_user" autocomplete="off"></label>
+        <label>MQTT password <input id="s_mqtt_pass" type="password" autocomplete="new-password" placeholder="unchanged"></label>
+        <label>Switch at the zero crossing
+          <select id="s_zc_enable"><option value="1">Yes</option><option value="0">No</option></select></label>
+        <label>Relay closing time, &micro;s <input id="s_zc_lead_on_us" type="number" min="0" max="30000"></label>
+        <label>Relay opening time, &micro;s <input id="s_zc_lead_off_us" type="number" min="0" max="30000"></label>
+      </div>
+      <p class="muted">Changing the name, time server or MQTT settings restarts the outlet (the relay opens for about two seconds).</p>
+    </details>
+    <div class="row" style="margin-top:12px"><button class="primary" id="setSave">Save settings</button></div>
+  </section>
+
+  <section class="card">
+    <h2>Calibration</h2>
+    <p class="muted">With a steady load and a reference meter, enter what the reference shows and apply.
+      Use a resistive load (a 100 W lamp or a heater).</p>
+    <table>
+      <thead><tr><th></th><th class="num">Reading</th><th class="num">Gain</th><th>Reference</th></tr></thead>
+      <tbody>
+        <tr><td>Volts</td><td class="num" id="c_v">-</td><td class="num" id="g_v">-</td><td><input id="ref_v" type="number" step="0.1" style="width:6em"></td></tr>
+        <tr><td>Amps</td><td class="num" id="c_i">-</td><td class="num" id="g_i">-</td><td><input id="ref_i" type="number" step="0.001" style="width:6em"></td></tr>
+        <tr><td>Watts</td><td class="num" id="c_p">-</td><td class="num" id="g_p">-</td><td><input id="ref_p" type="number" step="0.1" style="width:6em"></td></tr>
+      </tbody>
+    </table>
+    <div class="row" style="margin-top:10px"><button class="primary" id="calApply">Apply</button>
+      <button id="calReset">Reset gains to 1.0</button></div>
+  </section>
+
+  <section class="card">
+    <h2>Device</h2>
+    <table><tbody id="device"></tbody></table>
+    <label>Firmware update (.bin) <input type="file" id="fwFile" accept=".bin"></label>
+    <div class="row" style="margin-top:10px">
+      <button id="fwUpload">Upload firmware</button><span class="muted" id="fwStatus"></span>
+    </div>
+    <div class="row" style="margin-top:10px">
+      <button id="restart">Restart</button>
+      <button class="danger" id="energyReset">Reset energy total</button>
+    </div>
+  </section>
+</main>
+<div id="toast"></div>
+<script src="/chart.min.js"></script>
+<script src="/app.js"></script>
+</body>
+</html>

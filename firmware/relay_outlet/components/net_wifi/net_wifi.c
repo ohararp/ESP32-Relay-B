@@ -166,3 +166,24 @@ int net_wifi_rssi(void)
     }
     return 0;
 }
+
+int net_wifi_scan(net_wifi_ap_t *out, int max)
+{
+    if (esp_wifi_scan_start(NULL, true) != ESP_OK) return 0;
+    uint16_t n = 20;
+    static wifi_ap_record_t recs[20]; // sorted by signal strength
+    if (esp_wifi_scan_get_ap_records(&n, recs) != ESP_OK) return 0;
+    int count = 0;
+    for (int i = 0; i < n && count < max; i++) {
+        const char *ssid = (const char *)recs[i].ssid;
+        if (!ssid[0]) continue;
+        bool dup = false;
+        for (int j = 0; j < count; j++) dup |= strcmp(out[j].ssid, ssid) == 0;
+        if (dup) continue;
+        strlcpy(out[count].ssid, ssid, sizeof(out[count].ssid));
+        out[count].rssi = recs[i].rssi;
+        out[count].secure = recs[i].authmode != WIFI_AUTH_OPEN;
+        count++;
+    }
+    return count;
+}

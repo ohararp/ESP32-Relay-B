@@ -24,6 +24,7 @@
 #include "sim_signals.h"
 #include "sntp_time.h"
 #include "ui.h"
+#include "web_server.h"
 #include "zcd.h"
 
 static const char *TAG = "app";
@@ -146,6 +147,7 @@ void app_main(void)
     bool setup = settings_take_setup_request(); // from the menu, before the last restart
     ESP_ERROR_CHECK(net_wifi_start(setup_requested() || setup));
     sntp_time_start();
+    ESP_ERROR_CHECK(web_server_start());
     mdns_start();
     confirm_ota_image();
 

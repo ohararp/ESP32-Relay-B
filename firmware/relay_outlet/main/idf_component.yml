@@ -3,4 +3,3 @@ dependencies:
   espressif/mdns: "*"
   espressif/led_strip: "*"
   espressif/mqtt: "*"
-  espressif/cjson: "*"

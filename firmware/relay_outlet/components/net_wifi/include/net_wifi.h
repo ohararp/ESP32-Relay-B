@@ -38,6 +38,16 @@ void net_wifi_ip_str(char *buf, size_t len);
 // Current AP RSSI in dBm (0 if unknown).
 int net_wifi_rssi(void);
 
+typedef struct {
+    char   ssid[33];
+    int8_t rssi;
+    bool   secure;
+} net_wifi_ap_t;
+
+// Scan for networks (blocks 2-3 s). Strongest first, duplicates removed.
+// Returns the number written to `out`.
+int net_wifi_scan(net_wifi_ap_t *out, int max);
+
 #ifdef __cplusplus
 }
 #endif

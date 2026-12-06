@@ -1,0 +1,7 @@
+idf_component_register(
+    SRCS "web_server.c"
+    INCLUDE_DIRS "include"
+    REQUIRES esp_http_server esp_timer esp_app_format app_update
+             meter relay_ctrl scheduler settings sd_log sntp_time net_wifi live_buf oled
+    EMBED_FILES "www/index.html" "www/app.js" "www/chart.min.js"
+)
