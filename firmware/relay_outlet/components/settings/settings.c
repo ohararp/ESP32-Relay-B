@@ -276,3 +276,25 @@ void settings_set_relay_last(bool on)
     }
     nvs_close(h);
 }
+
+void settings_set_setup_request(void)
+{
+    nvs_handle_t h;
+    if (nvs_open(NVS_NS, NVS_READWRITE, &h) != ESP_OK) return;
+    nvs_set_u8(h, "setup", 1);
+    nvs_commit(h);
+    nvs_close(h);
+}
+
+bool settings_take_setup_request(void)
+{
+    uint8_t v = 0;
+    nvs_handle_t h;
+    if (nvs_open(NVS_NS, NVS_READWRITE, &h) != ESP_OK) return false;
+    if (nvs_get_u8(h, "setup", &v) == ESP_OK && v) {
+        nvs_erase_key(h, "setup");
+        nvs_commit(h);
+    }
+    nvs_close(h);
+    return v != 0;
+}

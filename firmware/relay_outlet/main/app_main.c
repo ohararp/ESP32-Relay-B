@@ -15,7 +15,9 @@
 #include "live_buf.h"
 #include "meter.h"
 #include "net_wifi.h"
+#include "oled.h"
 #include "relay_ctrl.h"
+#include "scheduler.h"
 #include "rgb.h"
 #include "sd_log.h"
 #include "settings.h"
@@ -118,6 +120,7 @@ void app_main(void)
     if (i2c_bus_init(BOARD_I2C_SDA_GPIO, BOARD_I2C_SCL_GPIO) == ESP_OK) {
         probe_bus();
         eeprom_at24_init();
+        oled_init();
     }
     rgb_init(BOARD_RGB_GPIO);
 
@@ -136,10 +139,12 @@ void app_main(void)
     ESP_ERROR_CHECK(meter_init());
     bl0937_start();
     meter_start();
+    scheduler_start();
     ui_start();
 
     sntp_time_setup_tz();
-    ESP_ERROR_CHECK(net_wifi_start(setup_requested()));
+    bool setup = settings_take_setup_request(); // from the menu, before the last restart
+    ESP_ERROR_CHECK(net_wifi_start(setup_requested() || setup));
     sntp_time_start();
     mdns_start();
     confirm_ota_image();

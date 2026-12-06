@@ -30,6 +30,17 @@ menu "Relay Outlet Configuration"
         range 400 40000
         default 20000
 
+    config OUTLET_OLED_TIMEOUT_S
+        int "Display on-time after a button press (s)"
+        range 5 3600
+        default 120
+        help
+            Default for the "auto" display policy; changeable from the web page.
+
+    config OUTLET_OLED_SSD1306
+        bool "Display is a 0.96 inch SSD1306 instead of the 1.3 inch SH1106"
+        default n
+
     config OUTLET_WIFI_SSID
         string "Bench only: Wi-Fi network name"
         default ""

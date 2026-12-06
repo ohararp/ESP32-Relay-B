@@ -13,6 +13,9 @@ idf_component_register(
         meter
         live_buf
         sd_log
+        oled
+        scheduler
+        esp_timer
         esp_driver_ledc
         settings
         net_wifi

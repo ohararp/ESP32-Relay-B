@@ -9,6 +9,7 @@
 #include "esp_attr.h"
 #include "esp_heap_caps.h"
 #include "esp_log.h"
+#include "esp_system.h"
 #include "esp_timer.h"
 #include <string.h>
 #include <time.h>
@@ -154,8 +155,12 @@ void relay_ctrl_start(void)
 
     settings_outlet_t o;
     settings_get_outlet(&o);
-    bool on = o.power_on == POWER_ON_ON ||
-              (o.power_on == POWER_ON_RESTORE && settings_get_relay_last());
+    // After a software restart (firmware upload, settings change) the relay
+    // returns to its previous state whatever the power-on setting says.
+    bool soft = esp_reset_reason() == ESP_RST_SW;
+    bool on = soft ? settings_get_relay_last()
+                   : (o.power_on == POWER_ON_ON ||
+                      (o.power_on == POWER_ON_RESTORE && settings_get_relay_last()));
     if (on) {
         // Give the zero-cross tracker time to lock (8 half-cycles) before closing.
         for (int i = 0; i < 20 && !zcd_mains_present(); i++) vTaskDelay(pdMS_TO_TICKS(10));

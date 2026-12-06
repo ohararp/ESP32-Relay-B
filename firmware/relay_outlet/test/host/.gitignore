@@ -3,3 +3,4 @@ test_bl0937_calc
 test_energy_ckpt
 test_meter_logic
 *.dSYM/
+test_sched_logic

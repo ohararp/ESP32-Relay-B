@@ -91,6 +91,11 @@ void settings_on_change(settings_cb_t cb, void *ctx);
 bool settings_get_relay_last(void);
 void settings_set_relay_last(bool on);
 
+// One-shot request to start the Wi-Fi setup access point at the next boot
+// (menu item "Wi-Fi setup"). settings_take_setup_request() reads and clears it.
+void settings_set_setup_request(void);
+bool settings_take_setup_request(void);
+
 #ifdef __cplusplus
 }
 #endif
