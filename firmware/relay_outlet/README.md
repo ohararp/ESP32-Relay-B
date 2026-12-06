@@ -23,11 +23,12 @@ The Qwiic ports are not used. The pin map, the meter scale factors and the hardw
 
 ## Build and flash
 
-ESP-IDF v6.0 or later (`main/idf_component.yml`). Built so far with **v6.0** only; v6.1.1 is the intended release
-version and its migration guide lists no change for any driver used here.
+Developed on **ESP-IDF v6.1.1**; v6.0 or later is accepted (`main/idf_component.yml`) and the same code built
+without warnings on v6.0 as well. Both versions can be installed side by side with the Espressif Installation
+Manager; v6.0 can stay the selected default for other projects.
 
 ```sh
-. ~/.espressif/tools/activate_idf_v6.0.sh     # or the activation script of a newer version
+. ~/.espressif/tools/activate_idf_v6.1.1.sh
 cd firmware/relay_outlet
 idf.py build
 idf.py -p /dev/cu.usbmodemXXXX flash monitor  # first flash over USB-C: hold BOOT, tap RESET
@@ -38,7 +39,8 @@ does not finish start-up is rolled back by the bootloader. A restart from the we
 relay back in its previous state, but it is open for about two seconds while the chip restarts.
 
 To build with a second ESP-IDF version side by side, give it its own build directory:
-`idf.py -B build-v6.1 -D SDKCONFIG=build-v6.1/sdkconfig build`.
+`idf.py -B build-v6.0 -D SDKCONFIG=build-v6.0/sdkconfig build`. CMake warnings about an unexpected `Icon` file in
+`managed_components` come from Google Drive's folder icons and are harmless.
 
 ## First start: Wi-Fi
 
