@@ -6,4 +6,9 @@ idf_component_register(
         esp_driver_gpio
         i2c_bus
         rgb
+        settings
+        net_wifi
+        sntp_time
+        mdns
+        app_update
 )

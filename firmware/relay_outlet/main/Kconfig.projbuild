@@ -17,6 +17,19 @@ menu "Relay Outlet Configuration"
         help
             Default time zone. Used until a time zone is saved from the web page.
 
+    config OUTLET_WIFI_SSID
+        string "Bench only: Wi-Fi network name"
+        default ""
+        help
+            Leave empty for normal use: the device then starts its setup access
+            point until a network is saved from the setup page. A value here is
+            used only while no network has been saved, to skip the setup page
+            on the bench.
+
+    config OUTLET_WIFI_PASSWORD
+        string "Bench only: Wi-Fi password"
+        default ""
+
     config OUTLET_SIM_SIGNALS
         bool "Bench test: generate meter and zero-cross signals internally"
         default n
