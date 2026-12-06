@@ -4,7 +4,9 @@
 #include "bl0937.h"
 #include "bl0937_calc.h"
 #include "eeprom_at24.h"
+#include "live_buf.h"
 #include "relay_ctrl.h"
+#include "sd_log.h"
 #include "settings.h"
 #include "sntp_time.h"
 #include "zcd.h"
@@ -21,6 +23,11 @@ static const char *TAG = "meter";
 #define CKPT_ENERGY_MWH   10000.0  // checkpoint after 0.01 kWh ...
 #define CKPT_MIN_S        60       // ... but at most once a minute
 #define CKPT_MAX_S        600      // and at least every 10 min while anything changes
+
+#define LIVE_PERIOD_S     10       // one sample into the chart ring every 10 s
+#define LOG_MIN_S         5        // SD rows on a power change: at most every 5 s
+#define LOG_HEARTBEAT_S   300      // and a row at least every 5 min
+#define PRELOAD_DAYS      7        // history reloaded from the SD card after the first time sync
 
 static SemaphoreHandle_t s_lock;
 static meter_reading_t s_cur;
@@ -62,6 +69,44 @@ static void save_checkpoint(void)
 static void on_relay_change(const relay_event_t *ev, void *ctx)
 {
     if (!ev->on) s_force_save = true; // a load was just switched off: record its energy
+    if (ev->epoch) sd_log_append_event(ev->epoch, ev->on, relay_src_str((relay_src_t)ev->src));
+}
+
+static void preload_rec(void *ctx, const meter_rec_t *rec)
+{
+    live_buf_push(rec);
+    (*(uint32_t *)ctx)++;
+}
+
+static void preload_event(void *ctx, uint32_t epoch, bool on, const char *source)
+{
+    relay_event_t ev = { .epoch = epoch, .on = on, .src = (uint8_t)relay_src_parse(source) };
+    relay_ctrl_seed_event(&ev);
+}
+
+// Once, when the clock becomes valid: refill the chart ring and the relay
+// history from the SD card so the charts survive a restart.
+static void preload_history(uint32_t now)
+{
+    if (!sd_log_present()) return;
+    uint32_t n = 0;
+    sd_log_query_range(now - PRELOAD_DAYS * 86400u, now, preload_rec, &n);
+    sd_log_read_events(preload_event, NULL);
+    ESP_LOGI(TAG, "reloaded %lu samples from the SD card", (unsigned long)n);
+}
+
+static void close_day(double price)
+{
+    double kwh = (s_energy_mwh - s_day_start_mwh) / 1e6;
+    ESP_LOGI(TAG, "day %lu closed: %.3f kWh, relay on %lu s", (unsigned long)s_day_ymd, kwh,
+             (unsigned long)s_on_s_today);
+    sd_daily_t day = {
+        .ymd = s_day_ymd,
+        .energy_kwh = (float)kwh,
+        .cost = (float)(kwh * price),
+        .on_minutes = s_on_s_today / 60,
+    };
+    sd_log_append_daily(&day);
 }
 
 esp_err_t meter_init(void)
@@ -84,6 +129,8 @@ esp_err_t meter_init(void)
 static void meter_task(void *arg)
 {
     overload_t overload = {0};
+    log_state_t log = {0};
+    bool preloaded = false;
     uint64_t last_pulses = 0;
     bool first = true;
     uint32_t tick = 0;
@@ -100,6 +147,12 @@ static void meter_task(void *arg)
         bool relay_on = relay_ctrl_is_on();
         bool time_valid = sntp_time_valid();
         time_t now = time(NULL);
+
+        sd_log_poll(); // mount a newly inserted card, release a removed one
+        if (time_valid && !preloaded) {
+            preloaded = true;
+            preload_history((uint32_t)now);
+        }
 
         if (s_reset_request) {
             s_reset_request = false;
@@ -126,8 +179,7 @@ static void meter_task(void *arg)
                 s_day_ymd = ymd;
                 s_force_save = true;
             } else if (ymd != s_day_ymd) {
-                ESP_LOGI(TAG, "day %lu closed: %.3f kWh, relay on %lu s", (unsigned long)s_day_ymd,
-                         (s_energy_mwh - s_day_start_mwh) / 1e6, (unsigned long)s_on_s_today);
+                close_day(o.price_per_kwh);
                 s_day_ymd = ymd;
                 s_day_start_mwh = s_energy_mwh;
                 s_on_s_today = 0;
@@ -172,6 +224,16 @@ static void meter_task(void *arg)
         xSemaphoreTake(s_lock, portMAX_DELAY);
         s_cur = m;
         xSemaphoreGive(s_lock);
+
+        // Chart ring and SD card log (both need a valid clock)
+        if (time_valid) {
+            meter_rec_t rec = meter_rec_make(m.epoch, m.power_w, m.voltage_v, m.current_a, m.pf,
+                                             m.energy_kwh, m.relay_on);
+            if (tick % LIVE_PERIOD_S == 0) live_buf_push(&rec);
+            if (log_due(&log, m.power_w, m.relay_on, LOG_MIN_S, LOG_HEARTBEAT_S)) {
+                sd_log_append(&rec, m.freq_hz);
+            }
+        }
 
         if (tick % 60 == 0) {
             ESP_LOGI(TAG, "%.1f W  %.1f V  %.3f A  pf %.2f  %.1f Hz  today %.3f kWh  total %.3f kWh",

@@ -76,6 +76,8 @@ void relay_ctrl_seed_event(const relay_event_t *ev);
 size_t relay_ctrl_events_since(uint32_t since, relay_event_t *out, size_t max, bool *on_at_since);
 
 const char *relay_src_str(relay_src_t src);
+// Inverse of relay_src_str(); unknown names give RELAY_SRC_BOOT.
+relay_src_t relay_src_parse(const char *name);
 
 #ifdef __cplusplus
 }

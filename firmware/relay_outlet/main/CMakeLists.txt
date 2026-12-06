@@ -11,6 +11,8 @@ idf_component_register(
         bl0937
         eeprom_at24
         meter
+        live_buf
+        sd_log
         esp_driver_ledc
         settings
         net_wifi

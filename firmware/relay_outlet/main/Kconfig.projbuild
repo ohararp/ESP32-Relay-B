@@ -17,6 +17,19 @@ menu "Relay Outlet Configuration"
         help
             Default time zone. Used until a time zone is saved from the web page.
 
+    config OUTLET_LIVE_RING_KB
+        int "Chart history buffer in PSRAM (KiB)"
+        range 64 4096
+        default 2048
+        help
+            One sample is 16 bytes and is stored every 10 s: 2048 KiB holds
+            131072 samples, about 15 days. The week chart needs at least 1024.
+
+    config OUTLET_SD_MAX_FREQ_KHZ
+        int "microSD SPI clock limit (kHz)"
+        range 400 40000
+        default 20000
+
     config OUTLET_WIFI_SSID
         string "Bench only: Wi-Fi network name"
         default ""

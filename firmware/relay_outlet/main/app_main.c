@@ -2,6 +2,7 @@
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
 #include "driver/gpio.h"
+#include "sdkconfig.h"
 #include "esp_log.h"
 #include "esp_ota_ops.h"
 #include "mdns.h"
@@ -11,10 +12,12 @@
 #include "board.h"
 #include "eeprom_at24.h"
 #include "i2c_bus.h"
+#include "live_buf.h"
 #include "meter.h"
 #include "net_wifi.h"
 #include "relay_ctrl.h"
 #include "rgb.h"
+#include "sd_log.h"
 #include "settings.h"
 #include "sim_signals.h"
 #include "sntp_time.h"
@@ -117,6 +120,17 @@ void app_main(void)
         eeprom_at24_init();
     }
     rgb_init(BOARD_RGB_GPIO);
+
+    const sd_log_config_t sd = {
+        .mosi = BOARD_SD_MOSI_GPIO,
+        .miso = BOARD_SD_MISO_GPIO,
+        .sck = BOARD_SD_SCK_GPIO,
+        .cs = BOARD_SD_CS_GPIO,
+        .cd = BOARD_SD_CD_GPIO,
+        .max_freq_khz = CONFIG_OUTLET_SD_MAX_FREQ_KHZ,
+    };
+    sd_log_init(&sd); // the meter task mounts the card when one is present
+    ESP_ERROR_CHECK(live_buf_init((size_t)CONFIG_OUTLET_LIVE_RING_KB * 1024));
 
     relay_ctrl_start(); // applies the power-on state
     ESP_ERROR_CHECK(meter_init());

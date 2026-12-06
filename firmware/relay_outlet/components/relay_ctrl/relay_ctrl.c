@@ -49,6 +49,14 @@ const char *relay_src_str(relay_src_t src)
     return src < RELAY_SRC_COUNT ? SRC_NAMES[src] : "?";
 }
 
+relay_src_t relay_src_parse(const char *name)
+{
+    for (int i = 0; i < RELAY_SRC_COUNT; i++) {
+        if (strcmp(name, SRC_NAMES[i]) == 0) return (relay_src_t)i;
+    }
+    return RELAY_SRC_BOOT;
+}
+
 // Runs in the esp_timer interrupt: drive the pin at the computed instant.
 static void IRAM_ATTR timer_cb(void *arg)
 {
