@@ -2,8 +2,18 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Outlet</title>
+<!-- Home-screen app: icon, full-screen, colours -->
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/manifest.json">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Outlet">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#f4f4f4" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#101010" media="(prefers-color-scheme: dark)">
 <style>
 :root {
   color-scheme: light dark;
@@ -26,7 +36,8 @@ body { margin: 0; background: var(--bg); color: var(--text);
        font: 15px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
 header { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 16px; padding: 14px 16px 6px;
          max-width: 1100px; margin: 0 auto; }
-header h1 { font-size: 20px; margin: 0; }
+header h1 { font-size: 20px; margin: 0; display: flex; align-items: center; gap: 8px; }
+header h1 img { width: 26px; height: 26px; border-radius: 6px; }
 header .meta { color: var(--text2); font-size: 13px; }
 main { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 12px;
        padding: 8px 16px 32px; max-width: 1100px; margin: 0 auto; }
@@ -86,6 +97,16 @@ details summary { cursor: pointer; font-weight: 600; margin: 4px 0; }
 .grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 0 14px; }
 .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--axis); margin-right: 5px; }
 .dot.ok { background: var(--good); } .dot.bad { background: var(--critical); }
+/* Phones: keep clear of the notch and home indicator, let wide tables scroll */
+body { padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); }
+.scroll { overflow-x: auto; }
+@media (max-width: 520px) {
+  header { padding: 12px 12px 4px; }
+  main { padding: 8px 12px 28px; grid-template-columns: 1fr; }
+  button { padding: 9px 14px; }
+  .chartbox { height: 230px; }
+  input[type=checkbox] { width: 20px; height: 20px; }
+}
 #toast { position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%); background: var(--text); color: var(--bg);
          padding: 8px 14px; border-radius: 8px; font-size: 14px; opacity: 0; transition: opacity .2s; pointer-events: none; }
 #toast.show { opacity: .95; }
@@ -93,7 +114,7 @@ details summary { cursor: pointer; font-weight: 600; margin: 4px 0; }
 </head>
 <body>
 <header>
-  <h1 id="title">Outlet</h1>
+  <h1><img src="/icon.svg" alt=""><span id="title">Outlet</span></h1>
   <span class="meta" id="clock"></span>
   <span class="meta"><span class="dot" id="dWifi"></span>Wi-Fi <span id="rssi"></span></span>
   <span class="meta"><span class="dot" id="dTime"></span>Clock</span>
@@ -177,7 +198,7 @@ details summary { cursor: pointer; font-weight: 600; margin: 4px 0; }
 
   <section class="card wide">
     <h2>Schedule</h2>
-    <table id="sched"><thead><tr><th>Use</th><th>Time</th><th>Action</th><th>Days (S M T W T F S)</th></tr></thead><tbody></tbody></table>
+    <div class="scroll"><table id="sched"><thead><tr><th>Use</th><th>Time</th><th>Action</th><th>Days (S M T W T F S)</th></tr></thead><tbody></tbody></table></div>
     <div class="row" style="margin-top:10px"><button class="primary" id="schedSave">Save schedule</button>
       <span class="muted">Runs only while the clock is set. Times are local.</span></div>
   </section>

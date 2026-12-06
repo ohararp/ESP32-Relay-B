@@ -321,6 +321,7 @@ function showSettings(s) {
   $('s_mqtt_pass').placeholder = s.mqtt_pass_set ? 'unchanged' : 'none';
   $('title').textContent = s.hostname;
   document.title = s.hostname;
+  document.querySelector('meta[name="apple-mobile-web-app-title"]').content = s.hostname;
 }
 
 $('setSave').onclick = async () => {
@@ -474,6 +475,14 @@ $('wifiSave').onclick = async () => {
   const r = await act(() => send('/api/wifi', { ssid, password: $('wifiPass').value }));
   if (r) toast('Saved. Join your network, then open http://' + r.hostname + '.local/');
 };
+
+// A phone freezes the page in the background: refresh at once when it comes back.
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState !== 'visible') return;
+  pollCurrent();
+  loadSeries();
+  loadHealth();
+});
 
 // ---- Start ---------------------------------------------------------------------------------------------
 (async function start() {

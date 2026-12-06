@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" fill="#f5c518"/>
+  <!-- outlet plate -->
+  <rect x="96" y="96" width="320" height="320" rx="72" fill="#151515"/>
+  <rect x="190" y="160" width="34" height="92" rx="10" fill="#f5c518"/>
+  <rect x="288" y="160" width="34" height="92" rx="10" fill="#f5c518"/>
+  <!-- lightning bolt where the ground pin sits -->
+  <path d="M276 268 L214 352 H252 L236 396 L298 312 H260 Z" fill="#f4f4f4" stroke="#f4f4f4" stroke-width="8" stroke-linejoin="round"/>
+</svg>

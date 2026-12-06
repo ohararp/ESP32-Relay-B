@@ -130,6 +130,16 @@ class Handler(BaseHTTPRequestHandler):
             return self.static("index.html", "text/html")
         if u.path in ("/app.js", "/chart.min.js"):
             return self.static(u.path[1:], "application/javascript")
+        if u.path in ("/apple-touch-icon.png", "/icon-512.png"):
+            return self.static(u.path[1:], "image/png")
+        if u.path == "/icon.svg":
+            return self.static("icon.svg", "image/svg+xml")
+        if u.path == "/manifest.json":
+            host = state["settings"]["hostname"]
+            return self.reply({"name": host, "short_name": host, "start_url": "/", "display": "standalone",
+                               "background_color": "#151515", "theme_color": "#f5c518",
+                               "icons": [{"src": "/apple-touch-icon.png", "sizes": "180x180", "type": "image/png"},
+                                         {"src": "/icon-512.png", "sizes": "512x512", "type": "image/png"}]})
         if u.path == "/logs":
             body = b"epoch,iso8601,relay,power_w,voltage_v,current_a,pf,energy_kwh,freq_hz\n"
             self.send_response(200)

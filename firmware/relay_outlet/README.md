@@ -50,6 +50,15 @@ To change the network later: hold **B + C** while powering up, or use the menu i
 For bench work the network can be compiled in instead (`idf.py menuconfig` > *Relay Outlet Configuration* >
 *Bench only: Wi-Fi network name*); it is used only while nothing has been saved.
 
+## On a phone
+
+Open the page in Safari, tap Share, then *Add to Home Screen*: the outlet gets its own icon (the bolt logo), opens
+full-screen without the browser bars and is named after its hostname. It is still the page served by the outlet, so
+it works only on the home network, and each outlet has its own icon. Renaming an outlet means adding it again.
+The icon source is `components/web_server/www/icon.svg`; regenerate the PNGs with
+`rsvg-convert -w 180 -h 180 icon.svg -o apple-touch-icon.png` and `-w 512 -h 512 ... -o icon-512.png`.
+Not yet tried on an iPhone.
+
 ## Buttons and display
 
 | Button | Normal | In the menu |

@@ -36,6 +36,12 @@ extern const uint8_t app_js_start[]     asm("_binary_app_js_start");
 extern const uint8_t app_js_end[]       asm("_binary_app_js_end");
 extern const uint8_t chart_js_start[]   asm("_binary_chart_min_js_start");
 extern const uint8_t chart_js_end[]     asm("_binary_chart_min_js_end");
+extern const uint8_t icon_svg_start[]   asm("_binary_icon_svg_start");
+extern const uint8_t icon_svg_end[]     asm("_binary_icon_svg_end");
+extern const uint8_t icon_180_start[]   asm("_binary_apple_touch_icon_png_start");
+extern const uint8_t icon_180_end[]     asm("_binary_apple_touch_icon_png_end");
+extern const uint8_t icon_512_start[]   asm("_binary_icon_512_png_start");
+extern const uint8_t icon_512_end[]     asm("_binary_icon_512_png_end");
 
 #define B(x) ((x) ? "true" : "false")
 
@@ -260,6 +266,43 @@ static esp_err_t h_chartjs(httpd_req_t *req)
 {
     httpd_resp_set_hdr(req, "Cache-Control", "max-age=604800");
     return send_asset(req, chart_js_start, chart_js_end, "application/javascript");
+}
+
+static esp_err_t h_icon_svg(httpd_req_t *req)
+{
+    httpd_resp_set_hdr(req, "Cache-Control", "max-age=604800");
+    return send_asset(req, icon_svg_start, icon_svg_end, "image/svg+xml");
+}
+static esp_err_t h_icon_180(httpd_req_t *req)
+{
+    httpd_resp_set_hdr(req, "Cache-Control", "max-age=604800");
+    return send_asset(req, icon_180_start, icon_180_end, "image/png");
+}
+static esp_err_t h_icon_512(httpd_req_t *req)
+{
+    httpd_resp_set_hdr(req, "Cache-Control", "max-age=604800");
+    return send_asset(req, icon_512_start, icon_512_end, "image/png");
+}
+
+// Web app manifest: lets a phone add the page to its home screen as a
+// full-screen app, named after this outlet.
+static esp_err_t h_manifest(httpd_req_t *req)
+{
+    settings_net_t net;
+    settings_get_net(&net);
+    httpd_resp_set_type(req, "application/manifest+json");
+    httpd_resp_set_hdr(req, "Cache-Control", "no-store");
+    respw_t w = { .req = req };
+    rw_str(&w, "{");
+    rw_kv(&w, "name", net.hostname);
+    rw_str(&w, ",");
+    rw_kv(&w, "short_name", net.hostname);
+    rw_str(&w, ",\"start_url\":\"/\",\"display\":\"standalone\","
+               "\"background_color\":\"#151515\",\"theme_color\":\"#f5c518\",\"icons\":["
+               "{\"src\":\"/apple-touch-icon.png\",\"sizes\":\"180x180\",\"type\":\"image/png\"},"
+               "{\"src\":\"/icon-512.png\",\"sizes\":\"512x512\",\"type\":\"image/png\"},"
+               "{\"src\":\"/icon.svg\",\"sizes\":\"any\",\"type\":\"image/svg+xml\"}]}");
+    return rw_end(&w);
 }
 
 // ---------------------------------------------------------------------------
@@ -916,6 +959,10 @@ static const httpd_uri_t URIS[] = {
     { .uri = "/",                 .method = HTTP_GET,    .handler = h_index },
     { .uri = "/app.js",           .method = HTTP_GET,    .handler = h_appjs },
     { .uri = "/chart.min.js",     .method = HTTP_GET,    .handler = h_chartjs },
+    { .uri = "/icon.svg",         .method = HTTP_GET,    .handler = h_icon_svg },
+    { .uri = "/apple-touch-icon.png", .method = HTTP_GET, .handler = h_icon_180 },
+    { .uri = "/icon-512.png",     .method = HTTP_GET,    .handler = h_icon_512 },
+    { .uri = "/manifest.json",    .method = HTTP_GET,    .handler = h_manifest },
     { .uri = "/api/current",      .method = HTTP_GET,    .handler = h_current },
     { .uri = "/api/health",       .method = HTTP_GET,    .handler = h_health },
     { .uri = "/api/series",       .method = HTTP_GET,    .handler = h_series },
