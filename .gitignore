@@ -12,7 +12,6 @@ __pycache__/
 out/autoroute/
 out/*.wrl
 out/make_outputs.log
-case/esp32_relay_b_case.3dm
 
 # Freerouting binaries: download freerouting-2.5.0.jar from github.com/freerouting/freerouting into tools/freerouting/
 tools/freerouting/*.jar

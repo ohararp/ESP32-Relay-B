@@ -1,0 +1,105 @@
+{
+ "commands": [
+  {
+   "command": "component.insert_design",
+   "params": {
+    "path": "base.sc",
+    "name": "Base"
+   }
+  },
+  {
+   "command": "component.insert_design",
+   "params": {
+    "path": "lid.sc",
+    "name": "Lid"
+   }
+  },
+  {
+   "command": "component.insert_design",
+   "params": {
+    "path": "clamp.sc",
+    "name": "Clamp_J3",
+    "matrix": [
+     1,
+     0,
+     0,
+     -19.9,
+     0,
+     1,
+     0,
+     26.0,
+     0,
+     0,
+     1,
+     19.0
+    ]
+   }
+  },
+  {
+   "command": "component.insert_design",
+   "params": {
+    "path": "clamp.sc",
+    "name": "Clamp_J4",
+    "matrix": [
+     -1,
+     0,
+     0,
+     165.9,
+     0,
+     -1,
+     0,
+     26.0,
+     0,
+     0,
+     1,
+     19.0
+    ],
+    "reuse": true
+   }
+  },
+  {
+   "command": "component.insert_design",
+   "params": {
+    "path": "oled.sc",
+    "name": "OLED",
+    "matrix": [
+     1,
+     0,
+     0,
+     19.0,
+     0,
+     1,
+     0,
+     66.15,
+     0,
+     0,
+     1,
+     35.0
+    ]
+   }
+  },
+  {
+   "command": "file.insert_step",
+   "params": {
+    "path": "../../out/ESP32-Relay-B.step",
+    "flatten": true,
+    "name": "PCB",
+    "link": true,
+    "matrix": [
+     1,
+     0,
+     0,
+     0,
+     0,
+     1,
+     0,
+     86.0,
+     0,
+     0,
+     1,
+     8.4
+    ]
+   }
+  }
+ ]
+}

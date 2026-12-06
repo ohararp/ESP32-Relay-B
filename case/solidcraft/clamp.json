@@ -1,0 +1,360 @@
+{
+ "commands": [
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "CORD_OD",
+    "expression": "8.6 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "CLAMP_LEN",
+    "expression": "16.0 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "CLAMP_SCREW_SPACING",
+    "expression": "18.0 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "POST_H",
+    "expression": "4.0 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "POST_R",
+    "expression": "4.0 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "HEAD_D",
+    "expression": "6.0 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "HEAD_DEPTH",
+    "expression": "3.2 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "SCREW_CLEAR_D",
+    "expression": "3.4 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "CLAMP_T",
+    "expression": "10.0 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "CLAMP_BAR_W",
+    "expression": "30.0 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "POCKET_CLR",
+    "expression": "0.3 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "CLAMP_WALL_CLR",
+    "expression": "0.3 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "CLAMP_GRIP",
+    "expression": "0.6 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "CLAMP_RIB_H",
+    "expression": "1.0 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "CLAMP_RIB_W",
+    "expression": "1.0 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "CLAMP_RIB_PITCH",
+    "expression": "5.0 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "CLAMP_RIB_X0",
+    "expression": "2.0 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "BOSS_EMBED",
+    "expression": "0.1 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "CLAMP_BAR_L",
+    "expression": "CLAMP_LEN - CLAMP_WALL_CLR"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "CLAMP_HOLE_X",
+    "expression": "(CLAMP_LEN + BOSS_EMBED)/2"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "length": "(CLAMP_BAR_L) - (0)",
+    "width": "(CLAMP_BAR_W/2) - (-CLAMP_BAR_W/2)",
+    "height": "(CLAMP_T) - (0)",
+    "corner": [
+     "0",
+     "-CLAMP_BAR_W/2",
+     "0"
+    ],
+    "operation": "new",
+    "name": "Bar",
+    "body_name": "ClampBar"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "radius": "CORD_OD/2 - CLAMP_GRIP",
+    "height": "(CLAMP_BAR_L + 1) - (-1)",
+    "base": [
+     "-1",
+     "0",
+     "0"
+    ],
+    "axis": "X",
+    "operation": "cut",
+    "targets": [
+     "ClampBar"
+    ],
+    "name": "Groove"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "radius": "SCREW_CLEAR_D/2",
+    "height": "(CLAMP_T + 1) - (-1)",
+    "base": [
+     "CLAMP_HOLE_X",
+     "-1*CLAMP_SCREW_SPACING/2",
+     "-1"
+    ],
+    "axis": "Z",
+    "operation": "cut",
+    "targets": [
+     "ClampBar"
+    ],
+    "name": "Screw_a"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "radius": "POST_R + POCKET_CLR",
+    "height": "(POST_H + POCKET_CLR) - (-1)",
+    "base": [
+     "CLAMP_HOLE_X",
+     "-1*CLAMP_SCREW_SPACING/2",
+     "-1"
+    ],
+    "axis": "Z",
+    "operation": "cut",
+    "targets": [
+     "ClampBar"
+    ],
+    "name": "Pocket_a"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "radius": "HEAD_D/2",
+    "height": "(CLAMP_T + 1) - (CLAMP_T - HEAD_DEPTH)",
+    "base": [
+     "CLAMP_HOLE_X",
+     "-1*CLAMP_SCREW_SPACING/2",
+     "CLAMP_T - HEAD_DEPTH"
+    ],
+    "axis": "Z",
+    "operation": "cut",
+    "targets": [
+     "ClampBar"
+    ],
+    "name": "Head_a"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "radius": "SCREW_CLEAR_D/2",
+    "height": "(CLAMP_T + 1) - (-1)",
+    "base": [
+     "CLAMP_HOLE_X",
+     "1*CLAMP_SCREW_SPACING/2",
+     "-1"
+    ],
+    "axis": "Z",
+    "operation": "cut",
+    "targets": [
+     "ClampBar"
+    ],
+    "name": "Screw_b"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "radius": "POST_R + POCKET_CLR",
+    "height": "(POST_H + POCKET_CLR) - (-1)",
+    "base": [
+     "CLAMP_HOLE_X",
+     "1*CLAMP_SCREW_SPACING/2",
+     "-1"
+    ],
+    "axis": "Z",
+    "operation": "cut",
+    "targets": [
+     "ClampBar"
+    ],
+    "name": "Pocket_b"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "radius": "HEAD_D/2",
+    "height": "(CLAMP_T + 1) - (CLAMP_T - HEAD_DEPTH)",
+    "base": [
+     "CLAMP_HOLE_X",
+     "1*CLAMP_SCREW_SPACING/2",
+     "CLAMP_T - HEAD_DEPTH"
+    ],
+    "axis": "Z",
+    "operation": "cut",
+    "targets": [
+     "ClampBar"
+    ],
+    "name": "Head_b"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "length": "(CLAMP_RIB_X0 + 0*CLAMP_RIB_PITCH + CLAMP_RIB_W) - (CLAMP_RIB_X0 + 0*CLAMP_RIB_PITCH)",
+    "width": "(CORD_OD/2) - (-CORD_OD/2)",
+    "height": "(CLAMP_RIB_H) - (0)",
+    "corner": [
+     "CLAMP_RIB_X0 + 0*CLAMP_RIB_PITCH",
+     "-CORD_OD/2",
+     "0"
+    ],
+    "operation": "join",
+    "name": "Rib1",
+    "targets": [
+     "ClampBar"
+    ]
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "length": "(CLAMP_RIB_X0 + 1*CLAMP_RIB_PITCH + CLAMP_RIB_W) - (CLAMP_RIB_X0 + 1*CLAMP_RIB_PITCH)",
+    "width": "(CORD_OD/2) - (-CORD_OD/2)",
+    "height": "(CLAMP_RIB_H) - (0)",
+    "corner": [
+     "CLAMP_RIB_X0 + 1*CLAMP_RIB_PITCH",
+     "-CORD_OD/2",
+     "0"
+    ],
+    "operation": "join",
+    "name": "Rib2",
+    "targets": [
+     "ClampBar"
+    ]
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "length": "(CLAMP_RIB_X0 + 2*CLAMP_RIB_PITCH + CLAMP_RIB_W) - (CLAMP_RIB_X0 + 2*CLAMP_RIB_PITCH)",
+    "width": "(CORD_OD/2) - (-CORD_OD/2)",
+    "height": "(CLAMP_RIB_H) - (0)",
+    "corner": [
+     "CLAMP_RIB_X0 + 2*CLAMP_RIB_PITCH",
+     "-CORD_OD/2",
+     "0"
+    ],
+    "operation": "join",
+    "name": "Rib3",
+    "targets": [
+     "ClampBar"
+    ]
+   }
+  },
+  {
+   "command": "appearance.assign",
+   "params": {
+    "bodies": [
+     "ClampBar"
+    ],
+    "color": "#ffd000"
+   }
+  },
+  {
+   "command": "body.print_face",
+   "params": {
+    "body": "ClampBar",
+    "point": [
+     1.0,
+     0.0,
+     10.0
+    ]
+   }
+  }
+ ]
+}

@@ -1,0 +1,2899 @@
+{
+ "commands": [
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "BW",
+    "expression": "146.0 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "BH",
+    "expression": "86.0 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "BT",
+    "expression": "1.6 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "WALL",
+    "expression": "2.4 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "WALL_IF",
+    "expression": "1.6 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "GAP",
+    "expression": "1.5 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "GAP_IF",
+    "expression": "0.6 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "STANDOFF_H",
+    "expression": "6.0 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "STANDOFF_R",
+    "expression": "4.0 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "INSERT_D",
+    "expression": "4.0 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "INSERT_DEPTH",
+    "expression": "7.0 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "EAR_R",
+    "expression": "4.5 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "EAR_OUT",
+    "expression": "3.5 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "EAR_INSET",
+    "expression": "6.0 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "EAR_DROP",
+    "expression": "3.0 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "HEADROOM",
+    "expression": "27.0 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "LID_LIP",
+    "expression": "1.6 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "LIP_REBATE",
+    "expression": "0.6 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "RIB_CLEAR",
+    "expression": "2.5 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "RIB_T",
+    "expression": "1.6 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "CORD_OD",
+    "expression": "8.6 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "CORD_Z",
+    "expression": "9.0 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "CLAMP_LEN",
+    "expression": "16.0 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "CLAMP_W",
+    "expression": "26.0 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "CLAMP_SCREW_SPACING",
+    "expression": "18.0 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "POST_H",
+    "expression": "4.0 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "POST_R",
+    "expression": "4.0 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "USB_W",
+    "expression": "12.0 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "USB_H",
+    "expression": "7.0 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "USB_Z",
+    "expression": "1.7 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "SD_W",
+    "expression": "16.0 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "SD_H",
+    "expression": "3.4 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "SD_Z",
+    "expression": "1.4 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "SD_NOTCH_W",
+    "expression": "9.0 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "SD_NOTCH_H",
+    "expression": "5.0 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "BTN_Z",
+    "expression": "1.75 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "BTN_TIP",
+    "expression": "0.9 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "BTN_GAP",
+    "expression": "0.3 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "BTN_BEAM_T",
+    "expression": "0.8 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "BTN_BEAM_W",
+    "expression": "3.8 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "BTN_BEAM_L",
+    "expression": "9.0 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "BTN_SLOT",
+    "expression": "0.5 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "BTN_RELIEF_D",
+    "expression": "0.9 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "BTN_PAD_TIP",
+    "expression": "2.0 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "BTN_PAD_L",
+    "expression": "2.0 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "BTN_ROOT",
+    "expression": "1.0 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "QW_W",
+    "expression": "9.0 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "QW_H",
+    "expression": "5.5 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "QW_Z",
+    "expression": "2.45 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "ANT_OVERHANG",
+    "expression": "5.3 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "ANT_MARGIN_L",
+    "expression": "2.0 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "ANT_MARGIN_R",
+    "expression": "0.7 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "ANT_WALL_R",
+    "expression": "1.2 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "VENT_W",
+    "expression": "1.8 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "VENT_PITCH",
+    "expression": "4.0 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "VENT_L",
+    "expression": "16.0 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "VENT_Z",
+    "expression": "5.0 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "R_OUT",
+    "expression": "4.0 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "ANT_X0",
+    "expression": "40.0 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "ANT_X1",
+    "expression": "58.0 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "USB_X",
+    "expression": "66.0 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "SD_X",
+    "expression": "110.0 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "HVB_Y",
+    "expression": "BH - 36.0"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "J3_Y",
+    "expression": "BH - 60.0"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "J4_Y",
+    "expression": "BH - 60.0"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "QW_X0",
+    "expression": "11.8 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "QW_X1",
+    "expression": "19.3 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "PS1_X",
+    "expression": "31.0 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "K1_X",
+    "expression": "90.0 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "BTN1_X",
+    "expression": "76.5 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "BTN2_X",
+    "expression": "86.0 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "BTN3_X",
+    "expression": "95.5 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "BTN4_X",
+    "expression": "123.0 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "BTN5_X",
+    "expression": "132.0 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "H1_X",
+    "expression": "4.0 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "H1_Y",
+    "expression": "BH - 4.0"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "H2_X",
+    "expression": "142.0 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "H2_Y",
+    "expression": "BH - 4.0"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "H3_X",
+    "expression": "4.0 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "H3_Y",
+    "expression": "BH - 82.0"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "H4_X",
+    "expression": "142.0 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "H4_Y",
+    "expression": "BH - 82.0"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "IX0",
+    "expression": "-GAP"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "IX1",
+    "expression": "BW + GAP"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "IY0",
+    "expression": "-GAP"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "IY1",
+    "expression": "BH + GAP_IF"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "OX0",
+    "expression": "IX0 - WALL"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "OX1",
+    "expression": "IX1 + WALL"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "OY0",
+    "expression": "IY0 - WALL"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "OY1",
+    "expression": "IY1 + WALL_IF"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "Z_BOARD",
+    "expression": "WALL + STANDOFF_H"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "Z_TOP",
+    "expression": "Z_BOARD + BT"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "Z_CASE_TOP",
+    "expression": "Z_TOP + HEADROOM"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "CORD_CZ",
+    "expression": "Z_TOP + CORD_Z"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "EAR_TOP",
+    "expression": "Z_CASE_TOP - EAR_DROP"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "AX0",
+    "expression": "ANT_X0 - ANT_MARGIN_L"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "AX1",
+    "expression": "ANT_X1 + ANT_MARGIN_R"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "HEAD_D",
+    "expression": "6.0 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "HEAD_DEPTH",
+    "expression": "3.2 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "SCREW_CLEAR_D",
+    "expression": "3.4 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "OLED_PCB_W",
+    "expression": "35.5 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "OLED_PCB_H",
+    "expression": "33.7 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "OLED_PCB_T",
+    "expression": "1.6 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "OLED_HOLE_DX",
+    "expression": "30.3 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "OLED_HOLE_DY",
+    "expression": "28.0 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "OLED_HOLE_D",
+    "expression": "3.0 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "OLED_WIN_W",
+    "expression": "31.5 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "OLED_WIN_H",
+    "expression": "17.0 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "OLED_WIN_DY",
+    "expression": "1.0 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "OLED_GLASS",
+    "expression": "1.85 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "OLED_GLASS_W",
+    "expression": "34.5 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "OLED_GLASS_H",
+    "expression": "23.0 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "OLED_BACK",
+    "expression": "1.5 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "OLED_FLAT_POST",
+    "expression": "2.6 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "OLED_FLAT_PEG",
+    "expression": "1.5 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "EAR_CLR",
+    "expression": "0.5 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "EAR_Z_CLR",
+    "expression": "0.15 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "LID_SCREW_D",
+    "expression": "4.0 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "LID_HEAD_D",
+    "expression": "6.6 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "LIP_DEPTH",
+    "expression": "3.0 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "LIP_CLR",
+    "expression": "0.15 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "LIP_T",
+    "expression": "1.6 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "LIP_R_IN",
+    "expression": "0.5 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "LED_HOLE_D",
+    "expression": "3.2 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "LID_VENT_L",
+    "expression": "18.0 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "LID_VENT_GAP",
+    "expression": "0.8 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "OLED_X",
+    "expression": "19.0 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "OLED_EDGE_Y",
+    "expression": "3.0 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "OLED_POST_H",
+    "expression": "2.0 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "OLED_POST_R",
+    "expression": "3.4 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "OLED_PEG_POST_R",
+    "expression": "3.0 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "OLED_PILOT_D",
+    "expression": "2.8 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "OLED_PILOT_DEPTH",
+    "expression": "3.7 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "OLED_LEAD_D",
+    "expression": "3.2 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "OLED_LEAD_DEPTH",
+    "expression": "0.6 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "OLED_PEG_D",
+    "expression": "2.6 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "OLED_PEG_H",
+    "expression": "1.0 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "INLAY",
+    "expression": "0.6 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "LABEL_H",
+    "expression": "3.4 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "PS1_Y",
+    "expression": "BH - 44.0"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "K1_Y",
+    "expression": "BH - 36.0"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "SLED1_X",
+    "expression": "89.5 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "SLED1_Y",
+    "expression": "BH - 6.9"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "NP1_X",
+    "expression": "100.4 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "NP1_Y",
+    "expression": "BH - 11.0"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "Z_LID_TOP",
+    "expression": "Z_CASE_TOP + WALL"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "OLED_CX",
+    "expression": "OLED_X"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "OLED_CY",
+    "expression": "BH - (OLED_EDGE_Y + OLED_PCB_H/2)"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "OLED_ZP",
+    "expression": "Z_CASE_TOP - OLED_POST_H"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "LIPX0",
+    "expression": "IX0 + LIP_CLR"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "LIPX1",
+    "expression": "IX1 - LIP_CLR"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "LIPY0",
+    "expression": "IY0 + LIP_CLR"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "LIPY1",
+    "expression": "IY1 - LIP_CLR"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "length": "(OX1) - (OX0)",
+    "width": "(OY1) - (OY0)",
+    "height": "(Z_LID_TOP) - (Z_CASE_TOP)",
+    "corner": [
+     "OX0",
+     "OY0",
+     "Z_CASE_TOP"
+    ],
+    "operation": "new",
+    "name": "Plate",
+    "body_name": "Lid"
+   }
+  },
+  {
+   "command": "solid.fillet",
+   "params": {
+    "edges": [
+     [
+      -3.9,
+      -3.9,
+      38.2
+     ],
+     [
+      -3.9,
+      88.19999999999999,
+      38.2
+     ],
+     [
+      149.9,
+      -3.9,
+      38.2
+     ],
+     [
+      149.9,
+      88.19999999999999,
+      38.2
+     ]
+    ],
+    "radius": "R_OUT",
+    "body": "Lid",
+    "name": "PlateCorners"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "length": "(AX1 + ANT_WALL_R) - (AX0 - WALL_IF)",
+    "width": "(IY1 + ANT_OVERHANG + WALL_IF) - (IY1 - 1)",
+    "height": "(Z_LID_TOP) - (Z_CASE_TOP)",
+    "corner": [
+     "AX0 - WALL_IF",
+     "IY1 - 1",
+     "Z_CASE_TOP"
+    ],
+    "operation": "join",
+    "name": "AntennaTab",
+    "targets": [
+     "Lid"
+    ]
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "radius": "EAR_R",
+    "height": "(Z_LID_TOP) - (Z_CASE_TOP)",
+    "base": [
+     "OX0 - EAR_OUT",
+     "OY0 + EAR_INSET",
+     "Z_CASE_TOP"
+    ],
+    "axis": "Z",
+    "operation": "join",
+    "targets": [
+     "Lid"
+    ],
+    "name": "Ear1"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "length": "(OX0 + 2) - (OX0 - EAR_OUT)",
+    "width": "(OY0 + EAR_INSET + EAR_R) - (OY0 + EAR_INSET - EAR_R)",
+    "height": "(Z_LID_TOP) - (Z_CASE_TOP)",
+    "corner": [
+     "OX0 - EAR_OUT",
+     "OY0 + EAR_INSET - EAR_R",
+     "Z_CASE_TOP"
+    ],
+    "operation": "join",
+    "name": "EarWeb1",
+    "targets": [
+     "Lid"
+    ]
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "radius": "EAR_R",
+    "height": "(Z_LID_TOP) - (Z_CASE_TOP)",
+    "base": [
+     "OX0 - EAR_OUT",
+     "OY1 - EAR_INSET",
+     "Z_CASE_TOP"
+    ],
+    "axis": "Z",
+    "operation": "join",
+    "targets": [
+     "Lid"
+    ],
+    "name": "Ear2"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "length": "(OX0 + 2) - (OX0 - EAR_OUT)",
+    "width": "(OY1 - EAR_INSET + EAR_R) - (OY1 - EAR_INSET - EAR_R)",
+    "height": "(Z_LID_TOP) - (Z_CASE_TOP)",
+    "corner": [
+     "OX0 - EAR_OUT",
+     "OY1 - EAR_INSET - EAR_R",
+     "Z_CASE_TOP"
+    ],
+    "operation": "join",
+    "name": "EarWeb2",
+    "targets": [
+     "Lid"
+    ]
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "radius": "EAR_R",
+    "height": "(Z_LID_TOP) - (Z_CASE_TOP)",
+    "base": [
+     "OX1 + EAR_OUT",
+     "OY0 + EAR_INSET",
+     "Z_CASE_TOP"
+    ],
+    "axis": "Z",
+    "operation": "join",
+    "targets": [
+     "Lid"
+    ],
+    "name": "Ear3"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "length": "(OX1 + EAR_OUT) - (OX1 - 2)",
+    "width": "(OY0 + EAR_INSET + EAR_R) - (OY0 + EAR_INSET - EAR_R)",
+    "height": "(Z_LID_TOP) - (Z_CASE_TOP)",
+    "corner": [
+     "OX1 - 2",
+     "OY0 + EAR_INSET - EAR_R",
+     "Z_CASE_TOP"
+    ],
+    "operation": "join",
+    "name": "EarWeb3",
+    "targets": [
+     "Lid"
+    ]
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "radius": "EAR_R",
+    "height": "(Z_LID_TOP) - (Z_CASE_TOP)",
+    "base": [
+     "OX1 + EAR_OUT",
+     "OY1 - EAR_INSET",
+     "Z_CASE_TOP"
+    ],
+    "axis": "Z",
+    "operation": "join",
+    "targets": [
+     "Lid"
+    ],
+    "name": "Ear4"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "length": "(OX1 + EAR_OUT) - (OX1 - 2)",
+    "width": "(OY1 - EAR_INSET + EAR_R) - (OY1 - EAR_INSET - EAR_R)",
+    "height": "(Z_LID_TOP) - (Z_CASE_TOP)",
+    "corner": [
+     "OX1 - 2",
+     "OY1 - EAR_INSET - EAR_R",
+     "Z_CASE_TOP"
+    ],
+    "operation": "join",
+    "name": "EarWeb4",
+    "targets": [
+     "Lid"
+    ]
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "length": "(LIPX1) - (LIPX0)",
+    "width": "(LIPY1) - (LIPY0)",
+    "height": "(Z_CASE_TOP + 0.1) - (Z_CASE_TOP - LIP_DEPTH)",
+    "corner": [
+     "LIPX0",
+     "LIPY0",
+     "Z_CASE_TOP - LIP_DEPTH"
+    ],
+    "operation": "new",
+    "name": "LipOuter",
+    "body_name": "Lip"
+   }
+  },
+  {
+   "command": "solid.fillet",
+   "params": {
+    "edges": [
+     [
+      -1.35,
+      -1.35,
+      35.5
+     ],
+     [
+      -1.35,
+      86.44999999999999,
+      35.5
+     ],
+     [
+      147.35,
+      -1.35,
+      35.5
+     ],
+     [
+      147.35,
+      86.44999999999999,
+      35.5
+     ]
+    ],
+    "radius": "R_OUT - WALL - LIP_CLR",
+    "body": "Lip",
+    "name": "LipCorners"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "length": "(LIPX1 - LIP_T) - (LIPX0 + LIP_T)",
+    "width": "(LIPY1 - LIP_T) - (LIPY0 + LIP_T)",
+    "height": "(Z_CASE_TOP + 1) - (Z_CASE_TOP - LIP_DEPTH - 1)",
+    "corner": [
+     "LIPX0 + LIP_T",
+     "LIPY0 + LIP_T",
+     "Z_CASE_TOP - LIP_DEPTH - 1"
+    ],
+    "operation": "cut",
+    "name": "LipInner",
+    "targets": [
+     "Lip"
+    ]
+   }
+  },
+  {
+   "command": "solid.fillet",
+   "params": {
+    "edges": [
+     [
+      0.25,
+      0.25,
+      35.5
+     ],
+     [
+      0.25,
+      84.85,
+      35.5
+     ],
+     [
+      145.75,
+      0.25,
+      35.5
+     ],
+     [
+      145.75,
+      84.85,
+      35.5
+     ]
+    ],
+    "radius": "LIP_R_IN",
+    "body": "Lip",
+    "name": "LipInnerCorners"
+   }
+  },
+  {
+   "command": "solid.combine",
+   "params": {
+    "target": "Lid",
+    "tools": [
+     "Lip"
+    ],
+    "operation": "join",
+    "name": "LipJoin"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "radius": "EAR_R",
+    "height": "(Z_CASE_TOP + 0.1) - (EAR_TOP + EAR_Z_CLR)",
+    "base": [
+     "OX0 - EAR_OUT",
+     "OY0 + EAR_INSET",
+     "EAR_TOP + EAR_Z_CLR"
+    ],
+    "axis": "Z",
+    "operation": "new",
+    "body_name": "EarDrop1",
+    "name": "EarDrop1"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "length": "(OX0 - EAR_CLR) - (OX0 - EAR_OUT)",
+    "width": "(OY0 + EAR_INSET + EAR_R) - (OY0 + EAR_INSET - EAR_R)",
+    "height": "(Z_CASE_TOP + 0.1) - (EAR_TOP + EAR_Z_CLR)",
+    "corner": [
+     "OX0 - EAR_OUT",
+     "OY0 + EAR_INSET - EAR_R",
+     "EAR_TOP + EAR_Z_CLR"
+    ],
+    "operation": "join",
+    "name": "EarDrop1Web",
+    "targets": [
+     "EarDrop1"
+    ]
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "length": "(OX0 + EAR_R) - (OX0 - EAR_CLR)",
+    "width": "(OY0 + EAR_INSET + EAR_R + 1) - (OY0 + EAR_INSET - EAR_R - 1)",
+    "height": "(Z_CASE_TOP + 1) - (EAR_TOP - 1)",
+    "corner": [
+     "OX0 - EAR_CLR",
+     "OY0 + EAR_INSET - EAR_R - 1",
+     "EAR_TOP - 1"
+    ],
+    "operation": "cut",
+    "name": "EarDrop1Trim",
+    "targets": [
+     "EarDrop1"
+    ]
+   }
+  },
+  {
+   "command": "solid.combine",
+   "params": {
+    "target": "Lid",
+    "tools": [
+     "EarDrop1"
+    ],
+    "operation": "join",
+    "name": "EarDrop1Join"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "radius": "EAR_R",
+    "height": "(Z_CASE_TOP + 0.1) - (EAR_TOP + EAR_Z_CLR)",
+    "base": [
+     "OX0 - EAR_OUT",
+     "OY1 - EAR_INSET",
+     "EAR_TOP + EAR_Z_CLR"
+    ],
+    "axis": "Z",
+    "operation": "new",
+    "body_name": "EarDrop2",
+    "name": "EarDrop2"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "length": "(OX0 - EAR_CLR) - (OX0 - EAR_OUT)",
+    "width": "(OY1 - EAR_INSET + EAR_R) - (OY1 - EAR_INSET - EAR_R)",
+    "height": "(Z_CASE_TOP + 0.1) - (EAR_TOP + EAR_Z_CLR)",
+    "corner": [
+     "OX0 - EAR_OUT",
+     "OY1 - EAR_INSET - EAR_R",
+     "EAR_TOP + EAR_Z_CLR"
+    ],
+    "operation": "join",
+    "name": "EarDrop2Web",
+    "targets": [
+     "EarDrop2"
+    ]
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "length": "(OX0 + EAR_R) - (OX0 - EAR_CLR)",
+    "width": "(OY1 - EAR_INSET + EAR_R + 1) - (OY1 - EAR_INSET - EAR_R - 1)",
+    "height": "(Z_CASE_TOP + 1) - (EAR_TOP - 1)",
+    "corner": [
+     "OX0 - EAR_CLR",
+     "OY1 - EAR_INSET - EAR_R - 1",
+     "EAR_TOP - 1"
+    ],
+    "operation": "cut",
+    "name": "EarDrop2Trim",
+    "targets": [
+     "EarDrop2"
+    ]
+   }
+  },
+  {
+   "command": "solid.combine",
+   "params": {
+    "target": "Lid",
+    "tools": [
+     "EarDrop2"
+    ],
+    "operation": "join",
+    "name": "EarDrop2Join"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "radius": "EAR_R",
+    "height": "(Z_CASE_TOP + 0.1) - (EAR_TOP + EAR_Z_CLR)",
+    "base": [
+     "OX1 + EAR_OUT",
+     "OY0 + EAR_INSET",
+     "EAR_TOP + EAR_Z_CLR"
+    ],
+    "axis": "Z",
+    "operation": "new",
+    "body_name": "EarDrop3",
+    "name": "EarDrop3"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "length": "(OX1 + EAR_OUT) - (OX1 + EAR_CLR)",
+    "width": "(OY0 + EAR_INSET + EAR_R) - (OY0 + EAR_INSET - EAR_R)",
+    "height": "(Z_CASE_TOP + 0.1) - (EAR_TOP + EAR_Z_CLR)",
+    "corner": [
+     "OX1 + EAR_CLR",
+     "OY0 + EAR_INSET - EAR_R",
+     "EAR_TOP + EAR_Z_CLR"
+    ],
+    "operation": "join",
+    "name": "EarDrop3Web",
+    "targets": [
+     "EarDrop3"
+    ]
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "length": "(OX1 + EAR_CLR) - (OX1 - EAR_R)",
+    "width": "(OY0 + EAR_INSET + EAR_R + 1) - (OY0 + EAR_INSET - EAR_R - 1)",
+    "height": "(Z_CASE_TOP + 1) - (EAR_TOP - 1)",
+    "corner": [
+     "OX1 - EAR_R",
+     "OY0 + EAR_INSET - EAR_R - 1",
+     "EAR_TOP - 1"
+    ],
+    "operation": "cut",
+    "name": "EarDrop3Trim",
+    "targets": [
+     "EarDrop3"
+    ]
+   }
+  },
+  {
+   "command": "solid.combine",
+   "params": {
+    "target": "Lid",
+    "tools": [
+     "EarDrop3"
+    ],
+    "operation": "join",
+    "name": "EarDrop3Join"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "radius": "EAR_R",
+    "height": "(Z_CASE_TOP + 0.1) - (EAR_TOP + EAR_Z_CLR)",
+    "base": [
+     "OX1 + EAR_OUT",
+     "OY1 - EAR_INSET",
+     "EAR_TOP + EAR_Z_CLR"
+    ],
+    "axis": "Z",
+    "operation": "new",
+    "body_name": "EarDrop4",
+    "name": "EarDrop4"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "length": "(OX1 + EAR_OUT) - (OX1 + EAR_CLR)",
+    "width": "(OY1 - EAR_INSET + EAR_R) - (OY1 - EAR_INSET - EAR_R)",
+    "height": "(Z_CASE_TOP + 0.1) - (EAR_TOP + EAR_Z_CLR)",
+    "corner": [
+     "OX1 + EAR_CLR",
+     "OY1 - EAR_INSET - EAR_R",
+     "EAR_TOP + EAR_Z_CLR"
+    ],
+    "operation": "join",
+    "name": "EarDrop4Web",
+    "targets": [
+     "EarDrop4"
+    ]
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "length": "(OX1 + EAR_CLR) - (OX1 - EAR_R)",
+    "width": "(OY1 - EAR_INSET + EAR_R + 1) - (OY1 - EAR_INSET - EAR_R - 1)",
+    "height": "(Z_CASE_TOP + 1) - (EAR_TOP - 1)",
+    "corner": [
+     "OX1 - EAR_R",
+     "OY1 - EAR_INSET - EAR_R - 1",
+     "EAR_TOP - 1"
+    ],
+    "operation": "cut",
+    "name": "EarDrop4Trim",
+    "targets": [
+     "EarDrop4"
+    ]
+   }
+  },
+  {
+   "command": "solid.combine",
+   "params": {
+    "target": "Lid",
+    "tools": [
+     "EarDrop4"
+    ],
+    "operation": "join",
+    "name": "EarDrop4Join"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "radius": "OLED_POST_R",
+    "height": "(Z_CASE_TOP + 0.1) - (OLED_ZP)",
+    "base": [
+     "OLED_CX + -1*OLED_HOLE_DX/2",
+     "OLED_CY + OLED_HOLE_DY/2",
+     "OLED_ZP"
+    ],
+    "axis": "Z",
+    "operation": "new",
+    "body_name": "PostScrew_a",
+    "name": "PostScrew_a"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "length": "(OLED_CX + -1*OLED_HOLE_DX/2 + 6) - (OLED_CX + -1*OLED_HOLE_DX/2 - 6)",
+    "width": "(OLED_CY + OLED_HOLE_DY/2 - OLED_FLAT_POST) - (OLED_CY + OLED_HOLE_DY/2 - 6)",
+    "height": "(Z_CASE_TOP + 1) - (OLED_ZP - 1)",
+    "corner": [
+     "OLED_CX + -1*OLED_HOLE_DX/2 - 6",
+     "OLED_CY + OLED_HOLE_DY/2 - 6",
+     "OLED_ZP - 1"
+    ],
+    "operation": "cut",
+    "name": "PostScrew_aFlat",
+    "targets": [
+     "PostScrew_a"
+    ]
+   }
+  },
+  {
+   "command": "solid.combine",
+   "params": {
+    "target": "Lid",
+    "tools": [
+     "PostScrew_a"
+    ],
+    "operation": "join",
+    "name": "PostScrew_aJoin"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "radius": "OLED_PEG_POST_R",
+    "height": "(Z_CASE_TOP + 0.1) - (OLED_ZP)",
+    "base": [
+     "OLED_CX + -1*OLED_HOLE_DX/2",
+     "OLED_CY - OLED_HOLE_DY/2",
+     "OLED_ZP"
+    ],
+    "axis": "Z",
+    "operation": "new",
+    "body_name": "PostPeg_a",
+    "name": "PostPeg_a"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "length": "(OLED_CX + -1*OLED_HOLE_DX/2 + 6) - (OLED_CX + -1*OLED_HOLE_DX/2 - 6)",
+    "width": "(OLED_CY - OLED_HOLE_DY/2 + 6) - (OLED_CY - OLED_HOLE_DY/2 + OLED_FLAT_PEG)",
+    "height": "(Z_CASE_TOP + 1) - (OLED_ZP - 1)",
+    "corner": [
+     "OLED_CX + -1*OLED_HOLE_DX/2 - 6",
+     "OLED_CY - OLED_HOLE_DY/2 + OLED_FLAT_PEG",
+     "OLED_ZP - 1"
+    ],
+    "operation": "cut",
+    "name": "PostPeg_aFlat",
+    "targets": [
+     "PostPeg_a"
+    ]
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "radius": "OLED_PEG_D/2",
+    "height": "(OLED_ZP + 0.1) - (OLED_ZP - OLED_PEG_H)",
+    "base": [
+     "OLED_CX + -1*OLED_HOLE_DX/2",
+     "OLED_CY - OLED_HOLE_DY/2",
+     "OLED_ZP - OLED_PEG_H"
+    ],
+    "axis": "Z",
+    "operation": "join",
+    "targets": [
+     "PostPeg_a"
+    ],
+    "name": "Peg_a"
+   }
+  },
+  {
+   "command": "solid.combine",
+   "params": {
+    "target": "Lid",
+    "tools": [
+     "PostPeg_a"
+    ],
+    "operation": "join",
+    "name": "PostPeg_aJoin"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "radius": "OLED_POST_R",
+    "height": "(Z_CASE_TOP + 0.1) - (OLED_ZP)",
+    "base": [
+     "OLED_CX + 1*OLED_HOLE_DX/2",
+     "OLED_CY + OLED_HOLE_DY/2",
+     "OLED_ZP"
+    ],
+    "axis": "Z",
+    "operation": "new",
+    "body_name": "PostScrew_b",
+    "name": "PostScrew_b"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "length": "(OLED_CX + 1*OLED_HOLE_DX/2 + 6) - (OLED_CX + 1*OLED_HOLE_DX/2 - 6)",
+    "width": "(OLED_CY + OLED_HOLE_DY/2 - OLED_FLAT_POST) - (OLED_CY + OLED_HOLE_DY/2 - 6)",
+    "height": "(Z_CASE_TOP + 1) - (OLED_ZP - 1)",
+    "corner": [
+     "OLED_CX + 1*OLED_HOLE_DX/2 - 6",
+     "OLED_CY + OLED_HOLE_DY/2 - 6",
+     "OLED_ZP - 1"
+    ],
+    "operation": "cut",
+    "name": "PostScrew_bFlat",
+    "targets": [
+     "PostScrew_b"
+    ]
+   }
+  },
+  {
+   "command": "solid.combine",
+   "params": {
+    "target": "Lid",
+    "tools": [
+     "PostScrew_b"
+    ],
+    "operation": "join",
+    "name": "PostScrew_bJoin"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "radius": "OLED_PEG_POST_R",
+    "height": "(Z_CASE_TOP + 0.1) - (OLED_ZP)",
+    "base": [
+     "OLED_CX + 1*OLED_HOLE_DX/2",
+     "OLED_CY - OLED_HOLE_DY/2",
+     "OLED_ZP"
+    ],
+    "axis": "Z",
+    "operation": "new",
+    "body_name": "PostPeg_b",
+    "name": "PostPeg_b"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "length": "(OLED_CX + 1*OLED_HOLE_DX/2 + 6) - (OLED_CX + 1*OLED_HOLE_DX/2 - 6)",
+    "width": "(OLED_CY - OLED_HOLE_DY/2 + 6) - (OLED_CY - OLED_HOLE_DY/2 + OLED_FLAT_PEG)",
+    "height": "(Z_CASE_TOP + 1) - (OLED_ZP - 1)",
+    "corner": [
+     "OLED_CX + 1*OLED_HOLE_DX/2 - 6",
+     "OLED_CY - OLED_HOLE_DY/2 + OLED_FLAT_PEG",
+     "OLED_ZP - 1"
+    ],
+    "operation": "cut",
+    "name": "PostPeg_bFlat",
+    "targets": [
+     "PostPeg_b"
+    ]
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "radius": "OLED_PEG_D/2",
+    "height": "(OLED_ZP + 0.1) - (OLED_ZP - OLED_PEG_H)",
+    "base": [
+     "OLED_CX + 1*OLED_HOLE_DX/2",
+     "OLED_CY - OLED_HOLE_DY/2",
+     "OLED_ZP - OLED_PEG_H"
+    ],
+    "axis": "Z",
+    "operation": "join",
+    "targets": [
+     "PostPeg_b"
+    ],
+    "name": "Peg_b"
+   }
+  },
+  {
+   "command": "solid.combine",
+   "params": {
+    "target": "Lid",
+    "tools": [
+     "PostPeg_b"
+    ],
+    "operation": "join",
+    "name": "PostPeg_bJoin"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "length": "(OLED_CX + OLED_WIN_W/2) - (OLED_CX - OLED_WIN_W/2)",
+    "width": "(OLED_CY + OLED_WIN_DY + OLED_WIN_H/2) - (OLED_CY + OLED_WIN_DY - OLED_WIN_H/2)",
+    "height": "(Z_LID_TOP + 1) - (Z_CASE_TOP - 1)",
+    "corner": [
+     "OLED_CX - OLED_WIN_W/2",
+     "OLED_CY + OLED_WIN_DY - OLED_WIN_H/2",
+     "Z_CASE_TOP - 1"
+    ],
+    "operation": "cut",
+    "name": "Window",
+    "targets": [
+     "Lid"
+    ]
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "radius": "OLED_PILOT_D/2",
+    "height": "(OLED_ZP + OLED_PILOT_DEPTH) - (OLED_ZP - 1)",
+    "base": [
+     "OLED_CX + -1*OLED_HOLE_DX/2",
+     "OLED_CY + OLED_HOLE_DY/2",
+     "OLED_ZP - 1"
+    ],
+    "axis": "Z",
+    "operation": "cut",
+    "targets": [
+     "Lid"
+    ],
+    "name": "Pilot_a"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "radius": "OLED_LEAD_D/2",
+    "height": "(OLED_ZP + OLED_LEAD_DEPTH) - (OLED_ZP - 1)",
+    "base": [
+     "OLED_CX + -1*OLED_HOLE_DX/2",
+     "OLED_CY + OLED_HOLE_DY/2",
+     "OLED_ZP - 1"
+    ],
+    "axis": "Z",
+    "operation": "cut",
+    "targets": [
+     "Lid"
+    ],
+    "name": "PilotLead_a"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "radius": "OLED_PILOT_D/2",
+    "height": "(OLED_ZP + OLED_PILOT_DEPTH) - (OLED_ZP - 1)",
+    "base": [
+     "OLED_CX + 1*OLED_HOLE_DX/2",
+     "OLED_CY + OLED_HOLE_DY/2",
+     "OLED_ZP - 1"
+    ],
+    "axis": "Z",
+    "operation": "cut",
+    "targets": [
+     "Lid"
+    ],
+    "name": "Pilot_b"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "radius": "OLED_LEAD_D/2",
+    "height": "(OLED_ZP + OLED_LEAD_DEPTH) - (OLED_ZP - 1)",
+    "base": [
+     "OLED_CX + 1*OLED_HOLE_DX/2",
+     "OLED_CY + OLED_HOLE_DY/2",
+     "OLED_ZP - 1"
+    ],
+    "axis": "Z",
+    "operation": "cut",
+    "targets": [
+     "Lid"
+    ],
+    "name": "PilotLead_b"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "radius": "LED_HOLE_D/2",
+    "height": "(Z_LID_TOP + 1) - (Z_CASE_TOP - 1)",
+    "base": [
+     "SLED1_X",
+     "SLED1_Y",
+     "Z_CASE_TOP - 1"
+    ],
+    "axis": "Z",
+    "operation": "cut",
+    "targets": [
+     "Lid"
+    ],
+    "name": "LED_SLED1"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "radius": "LED_HOLE_D/2",
+    "height": "(Z_LID_TOP + 1) - (Z_CASE_TOP - 1)",
+    "base": [
+     "NP1_X",
+     "NP1_Y",
+     "Z_CASE_TOP - 1"
+    ],
+    "axis": "Z",
+    "operation": "cut",
+    "targets": [
+     "Lid"
+    ],
+    "name": "LED_NP1"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "radius": "LID_SCREW_D/2",
+    "height": "(Z_LID_TOP + 1) - (EAR_TOP - 1)",
+    "base": [
+     "OX0 - EAR_OUT",
+     "OY0 + EAR_INSET",
+     "EAR_TOP - 1"
+    ],
+    "axis": "Z",
+    "operation": "cut",
+    "targets": [
+     "Lid"
+    ],
+    "name": "EarScrew1"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "radius": "LID_HEAD_D/2",
+    "height": "(Z_LID_TOP + 1) - (Z_LID_TOP - HEAD_DEPTH)",
+    "base": [
+     "OX0 - EAR_OUT",
+     "OY0 + EAR_INSET",
+     "Z_LID_TOP - HEAD_DEPTH"
+    ],
+    "axis": "Z",
+    "operation": "cut",
+    "targets": [
+     "Lid"
+    ],
+    "name": "EarHead1"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "radius": "LID_SCREW_D/2",
+    "height": "(Z_LID_TOP + 1) - (EAR_TOP - 1)",
+    "base": [
+     "OX0 - EAR_OUT",
+     "OY1 - EAR_INSET",
+     "EAR_TOP - 1"
+    ],
+    "axis": "Z",
+    "operation": "cut",
+    "targets": [
+     "Lid"
+    ],
+    "name": "EarScrew2"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "radius": "LID_HEAD_D/2",
+    "height": "(Z_LID_TOP + 1) - (Z_LID_TOP - HEAD_DEPTH)",
+    "base": [
+     "OX0 - EAR_OUT",
+     "OY1 - EAR_INSET",
+     "Z_LID_TOP - HEAD_DEPTH"
+    ],
+    "axis": "Z",
+    "operation": "cut",
+    "targets": [
+     "Lid"
+    ],
+    "name": "EarHead2"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "radius": "LID_SCREW_D/2",
+    "height": "(Z_LID_TOP + 1) - (EAR_TOP - 1)",
+    "base": [
+     "OX1 + EAR_OUT",
+     "OY0 + EAR_INSET",
+     "EAR_TOP - 1"
+    ],
+    "axis": "Z",
+    "operation": "cut",
+    "targets": [
+     "Lid"
+    ],
+    "name": "EarScrew3"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "radius": "LID_HEAD_D/2",
+    "height": "(Z_LID_TOP + 1) - (Z_LID_TOP - HEAD_DEPTH)",
+    "base": [
+     "OX1 + EAR_OUT",
+     "OY0 + EAR_INSET",
+     "Z_LID_TOP - HEAD_DEPTH"
+    ],
+    "axis": "Z",
+    "operation": "cut",
+    "targets": [
+     "Lid"
+    ],
+    "name": "EarHead3"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "radius": "LID_SCREW_D/2",
+    "height": "(Z_LID_TOP + 1) - (EAR_TOP - 1)",
+    "base": [
+     "OX1 + EAR_OUT",
+     "OY1 - EAR_INSET",
+     "EAR_TOP - 1"
+    ],
+    "axis": "Z",
+    "operation": "cut",
+    "targets": [
+     "Lid"
+    ],
+    "name": "EarScrew4"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "radius": "LID_HEAD_D/2",
+    "height": "(Z_LID_TOP + 1) - (Z_LID_TOP - HEAD_DEPTH)",
+    "base": [
+     "OX1 + EAR_OUT",
+     "OY1 - EAR_INSET",
+     "Z_LID_TOP - HEAD_DEPTH"
+    ],
+    "axis": "Z",
+    "operation": "cut",
+    "targets": [
+     "Lid"
+    ],
+    "name": "EarHead4"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "length": "(PS1_X + -3*VENT_PITCH + VENT_W/2) - (PS1_X + -3*VENT_PITCH - VENT_W/2)",
+    "width": "(PS1_Y + LID_VENT_L/2) - (PS1_Y - LID_VENT_L/2)",
+    "height": "(Z_LID_TOP + 1) - (Z_CASE_TOP - 1)",
+    "corner": [
+     "PS1_X + -3*VENT_PITCH - VENT_W/2",
+     "PS1_Y - LID_VENT_L/2",
+     "Z_CASE_TOP - 1"
+    ],
+    "operation": "cut",
+    "name": "Vent_PS1_1",
+    "targets": [
+     "Lid"
+    ]
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "length": "(PS1_X + -2*VENT_PITCH + VENT_W/2) - (PS1_X + -2*VENT_PITCH - VENT_W/2)",
+    "width": "(PS1_Y + LID_VENT_L/2) - (PS1_Y - LID_VENT_L/2)",
+    "height": "(Z_LID_TOP + 1) - (Z_CASE_TOP - 1)",
+    "corner": [
+     "PS1_X + -2*VENT_PITCH - VENT_W/2",
+     "PS1_Y - LID_VENT_L/2",
+     "Z_CASE_TOP - 1"
+    ],
+    "operation": "cut",
+    "name": "Vent_PS1_2",
+    "targets": [
+     "Lid"
+    ]
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "length": "(PS1_X + -1*VENT_PITCH + VENT_W/2) - (PS1_X + -1*VENT_PITCH - VENT_W/2)",
+    "width": "(PS1_Y + LID_VENT_L/2) - (PS1_Y - LID_VENT_L/2)",
+    "height": "(Z_LID_TOP + 1) - (Z_CASE_TOP - 1)",
+    "corner": [
+     "PS1_X + -1*VENT_PITCH - VENT_W/2",
+     "PS1_Y - LID_VENT_L/2",
+     "Z_CASE_TOP - 1"
+    ],
+    "operation": "cut",
+    "name": "Vent_PS1_3",
+    "targets": [
+     "Lid"
+    ]
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "length": "(PS1_X + 0*VENT_PITCH + VENT_W/2) - (PS1_X + 0*VENT_PITCH - VENT_W/2)",
+    "width": "(OLED_CY - OLED_HOLE_DY/2 - OLED_PEG_POST_R - LID_VENT_GAP) - (PS1_Y - LID_VENT_L/2)",
+    "height": "(Z_LID_TOP + 1) - (Z_CASE_TOP - 1)",
+    "corner": [
+     "PS1_X + 0*VENT_PITCH - VENT_W/2",
+     "PS1_Y - LID_VENT_L/2",
+     "Z_CASE_TOP - 1"
+    ],
+    "operation": "cut",
+    "name": "Vent_PS1_4",
+    "targets": [
+     "Lid"
+    ]
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "length": "(PS1_X + 1*VENT_PITCH + VENT_W/2) - (PS1_X + 1*VENT_PITCH - VENT_W/2)",
+    "width": "(OLED_CY - OLED_HOLE_DY/2 - OLED_PEG_POST_R - LID_VENT_GAP) - (PS1_Y - LID_VENT_L/2)",
+    "height": "(Z_LID_TOP + 1) - (Z_CASE_TOP - 1)",
+    "corner": [
+     "PS1_X + 1*VENT_PITCH - VENT_W/2",
+     "PS1_Y - LID_VENT_L/2",
+     "Z_CASE_TOP - 1"
+    ],
+    "operation": "cut",
+    "name": "Vent_PS1_5",
+    "targets": [
+     "Lid"
+    ]
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "length": "(PS1_X + 2*VENT_PITCH + VENT_W/2) - (PS1_X + 2*VENT_PITCH - VENT_W/2)",
+    "width": "(PS1_Y + LID_VENT_L/2) - (PS1_Y - LID_VENT_L/2)",
+    "height": "(Z_LID_TOP + 1) - (Z_CASE_TOP - 1)",
+    "corner": [
+     "PS1_X + 2*VENT_PITCH - VENT_W/2",
+     "PS1_Y - LID_VENT_L/2",
+     "Z_CASE_TOP - 1"
+    ],
+    "operation": "cut",
+    "name": "Vent_PS1_6",
+    "targets": [
+     "Lid"
+    ]
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "length": "(PS1_X + 3*VENT_PITCH + VENT_W/2) - (PS1_X + 3*VENT_PITCH - VENT_W/2)",
+    "width": "(PS1_Y + LID_VENT_L/2) - (PS1_Y - LID_VENT_L/2)",
+    "height": "(Z_LID_TOP + 1) - (Z_CASE_TOP - 1)",
+    "corner": [
+     "PS1_X + 3*VENT_PITCH - VENT_W/2",
+     "PS1_Y - LID_VENT_L/2",
+     "Z_CASE_TOP - 1"
+    ],
+    "operation": "cut",
+    "name": "Vent_PS1_7",
+    "targets": [
+     "Lid"
+    ]
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "length": "(K1_X + -3*VENT_PITCH + VENT_W/2) - (K1_X + -3*VENT_PITCH - VENT_W/2)",
+    "width": "(K1_Y + LID_VENT_L/2) - (K1_Y - LID_VENT_L/2)",
+    "height": "(Z_LID_TOP + 1) - (Z_CASE_TOP - 1)",
+    "corner": [
+     "K1_X + -3*VENT_PITCH - VENT_W/2",
+     "K1_Y - LID_VENT_L/2",
+     "Z_CASE_TOP - 1"
+    ],
+    "operation": "cut",
+    "name": "Vent_K1_1",
+    "targets": [
+     "Lid"
+    ]
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "length": "(K1_X + -2*VENT_PITCH + VENT_W/2) - (K1_X + -2*VENT_PITCH - VENT_W/2)",
+    "width": "(K1_Y + LID_VENT_L/2) - (K1_Y - LID_VENT_L/2)",
+    "height": "(Z_LID_TOP + 1) - (Z_CASE_TOP - 1)",
+    "corner": [
+     "K1_X + -2*VENT_PITCH - VENT_W/2",
+     "K1_Y - LID_VENT_L/2",
+     "Z_CASE_TOP - 1"
+    ],
+    "operation": "cut",
+    "name": "Vent_K1_2",
+    "targets": [
+     "Lid"
+    ]
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "length": "(K1_X + -1*VENT_PITCH + VENT_W/2) - (K1_X + -1*VENT_PITCH - VENT_W/2)",
+    "width": "(K1_Y + LID_VENT_L/2) - (K1_Y - LID_VENT_L/2)",
+    "height": "(Z_LID_TOP + 1) - (Z_CASE_TOP - 1)",
+    "corner": [
+     "K1_X + -1*VENT_PITCH - VENT_W/2",
+     "K1_Y - LID_VENT_L/2",
+     "Z_CASE_TOP - 1"
+    ],
+    "operation": "cut",
+    "name": "Vent_K1_3",
+    "targets": [
+     "Lid"
+    ]
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "length": "(K1_X + 0*VENT_PITCH + VENT_W/2) - (K1_X + 0*VENT_PITCH - VENT_W/2)",
+    "width": "(K1_Y + LID_VENT_L/2) - (K1_Y - LID_VENT_L/2)",
+    "height": "(Z_LID_TOP + 1) - (Z_CASE_TOP - 1)",
+    "corner": [
+     "K1_X + 0*VENT_PITCH - VENT_W/2",
+     "K1_Y - LID_VENT_L/2",
+     "Z_CASE_TOP - 1"
+    ],
+    "operation": "cut",
+    "name": "Vent_K1_4",
+    "targets": [
+     "Lid"
+    ]
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "length": "(K1_X + 1*VENT_PITCH + VENT_W/2) - (K1_X + 1*VENT_PITCH - VENT_W/2)",
+    "width": "(K1_Y + LID_VENT_L/2) - (K1_Y - LID_VENT_L/2)",
+    "height": "(Z_LID_TOP + 1) - (Z_CASE_TOP - 1)",
+    "corner": [
+     "K1_X + 1*VENT_PITCH - VENT_W/2",
+     "K1_Y - LID_VENT_L/2",
+     "Z_CASE_TOP - 1"
+    ],
+    "operation": "cut",
+    "name": "Vent_K1_5",
+    "targets": [
+     "Lid"
+    ]
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "length": "(K1_X + 2*VENT_PITCH + VENT_W/2) - (K1_X + 2*VENT_PITCH - VENT_W/2)",
+    "width": "(K1_Y + LID_VENT_L/2) - (K1_Y - LID_VENT_L/2)",
+    "height": "(Z_LID_TOP + 1) - (Z_CASE_TOP - 1)",
+    "corner": [
+     "K1_X + 2*VENT_PITCH - VENT_W/2",
+     "K1_Y - LID_VENT_L/2",
+     "Z_CASE_TOP - 1"
+    ],
+    "operation": "cut",
+    "name": "Vent_K1_6",
+    "targets": [
+     "Lid"
+    ]
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "length": "(K1_X + 3*VENT_PITCH + VENT_W/2) - (K1_X + 3*VENT_PITCH - VENT_W/2)",
+    "width": "(K1_Y + LID_VENT_L/2) - (K1_Y - LID_VENT_L/2)",
+    "height": "(Z_LID_TOP + 1) - (Z_CASE_TOP - 1)",
+    "corner": [
+     "K1_X + 3*VENT_PITCH - VENT_W/2",
+     "K1_Y - LID_VENT_L/2",
+     "Z_CASE_TOP - 1"
+    ],
+    "operation": "cut",
+    "name": "Vent_K1_7",
+    "targets": [
+     "Lid"
+    ]
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "length": "(OLED_CX + OLED_WIN_W/2 + 2.4) - (OLED_CX - OLED_WIN_W/2 - 2.4)",
+    "width": "(OLED_CY + OLED_WIN_DY + OLED_WIN_H/2 + 2.4) - (OLED_CY + OLED_WIN_DY - OLED_WIN_H/2 - 2.4)",
+    "height": "(Z_LID_TOP) - (Z_LID_TOP - INLAY)",
+    "corner": [
+     "OLED_CX - OLED_WIN_W/2 - 2.4",
+     "OLED_CY + OLED_WIN_DY - OLED_WIN_H/2 - 2.4",
+     "Z_LID_TOP - INLAY"
+    ],
+    "operation": "new",
+    "name": "AccFrame",
+    "body_name": "Accent"
+   }
+  },
+  {
+   "command": "solid.fillet",
+   "params": {
+    "edges": [
+     [
+      0.8500000000000001,
+      56.25000000000001,
+      39.1
+     ],
+     [
+      0.8500000000000001,
+      78.05000000000001,
+      39.1
+     ],
+     [
+      37.15,
+      56.25000000000001,
+      39.1
+     ],
+     [
+      37.15,
+      78.05000000000001,
+      39.1
+     ]
+    ],
+    "radius": "2.4",
+    "body": "Accent",
+    "name": "AccFrameCorners"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "length": "(OLED_CX + OLED_WIN_W/2 + 1.0) - (OLED_CX - OLED_WIN_W/2 - 1.0)",
+    "width": "(OLED_CY + OLED_WIN_DY + OLED_WIN_H/2 + 1.0) - (OLED_CY + OLED_WIN_DY - OLED_WIN_H/2 - 1.0)",
+    "height": "(Z_LID_TOP + 1) - (Z_LID_TOP - INLAY - 1)",
+    "corner": [
+     "OLED_CX - OLED_WIN_W/2 - 1.0",
+     "OLED_CY + OLED_WIN_DY - OLED_WIN_H/2 - 1.0",
+     "Z_LID_TOP - INLAY - 1"
+    ],
+    "operation": "cut",
+    "name": "AccFrameInner",
+    "targets": [
+     "Accent"
+    ]
+   }
+  },
+  {
+   "command": "solid.fillet",
+   "params": {
+    "edges": [
+     [
+      2.25,
+      57.650000000000006,
+      39.1
+     ],
+     [
+      2.25,
+      76.65,
+      39.1
+     ],
+     [
+      35.75,
+      57.650000000000006,
+      39.1
+     ],
+     [
+      35.75,
+      76.65,
+      39.1
+     ]
+    ],
+    "radius": "1.0",
+    "body": "Accent",
+    "name": "AccFrameInnerCorners"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "length": "(62.0) - (37.0)",
+    "width": "(BH - 71.0 + 0.8) - (BH - 71.0 - 0.8)",
+    "height": "(Z_LID_TOP) - (Z_LID_TOP - INLAY)",
+    "corner": [
+     "37.0",
+     "BH - 71.0 - 0.8",
+     "Z_LID_TOP - INLAY"
+    ],
+    "operation": "join",
+    "name": "AccLineIn",
+    "targets": [
+     "Accent"
+    ]
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "radius": "1.6",
+    "height": "(Z_LID_TOP) - (Z_LID_TOP - INLAY)",
+    "base": [
+     "62.0",
+     "BH - 71.0",
+     "Z_LID_TOP - INLAY"
+    ],
+    "axis": "Z",
+    "operation": "join",
+    "targets": [
+     "Accent"
+    ],
+    "name": "AccDotIn"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "radius": "1.6",
+    "height": "(Z_LID_TOP) - (Z_LID_TOP - INLAY)",
+    "base": [
+     "78.0",
+     "BH - 71.0",
+     "Z_LID_TOP - INLAY"
+    ],
+    "axis": "Z",
+    "operation": "join",
+    "targets": [
+     "Accent"
+    ],
+    "name": "AccDotOut"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "length": "(99.0) - (78.0)",
+    "width": "(BH - 71.0 + 0.8) - (BH - 71.0 - 0.8)",
+    "height": "(Z_LID_TOP) - (Z_LID_TOP - INLAY)",
+    "corner": [
+     "78.0",
+     "BH - 71.0 - 0.8",
+     "Z_LID_TOP - INLAY"
+    ],
+    "operation": "join",
+    "name": "AccLineOut",
+    "targets": [
+     "Accent"
+    ]
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "XY",
+    "offset": "Z_LID_TOP",
+    "name": "AccSymbolsSketch"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      61.6982,
+      15.7409
+     ],
+     [
+      62.3018,
+      14.2591
+     ],
+     [
+      75.8018,
+      19.7591
+     ],
+     [
+      75.1982,
+      21.2409
+     ]
+    ],
+    "closed": true
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      98.5,
+      17.8
+     ],
+     [
+      98.5,
+      12.2
+     ],
+     [
+      104.5,
+      15.0
+     ]
+    ],
+    "closed": true
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      43.2,
+      9.6
+     ],
+     [
+      39.8,
+      5.5
+     ],
+     [
+      41.8,
+      5.5
+     ],
+     [
+      40.8,
+      2.4
+     ],
+     [
+      44.2,
+      6.5
+     ],
+     [
+      42.2,
+      6.5
+     ]
+    ],
+    "closed": true
+   }
+  },
+  {
+   "command": "sketch.constraint.fix",
+   "params": {
+    "entities": [
+     "l1",
+     "l2",
+     "l3",
+     "l4",
+     "l5",
+     "l6",
+     "l7",
+     "l8",
+     "l9",
+     "l10",
+     "l11",
+     "l12",
+     "l13"
+    ]
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "sketch": "AccSymbolsSketch",
+    "distance": "INLAY",
+    "direction": "negative",
+    "operation": "join",
+    "targets": [
+     "Accent"
+    ],
+    "name": "AccSymbols"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "XY",
+    "offset": "Z_LID_TOP",
+    "name": "AccLabelsSketch"
+   }
+  },
+  {
+   "command": "sketch.text",
+   "params": {
+    "text": "QWIIC",
+    "at": [
+     "(QW_X0 + QW_X1)/2",
+     "BH - 1.3 - (LABEL_H)/2"
+    ],
+    "height": "LABEL_H",
+    "font": "Arial",
+    "bold": true,
+    "align": "center"
+   }
+  },
+  {
+   "command": "sketch.text",
+   "params": {
+    "text": "USB",
+    "at": [
+     "USB_X",
+     "BH - 1.3 - (LABEL_H)/2"
+    ],
+    "height": "LABEL_H",
+    "font": "Arial",
+    "bold": true,
+    "align": "center"
+   }
+  },
+  {
+   "command": "sketch.text",
+   "params": {
+    "text": "SD",
+    "at": [
+     "SD_X",
+     "BH - 1.3 - (LABEL_H)/2"
+    ],
+    "height": "LABEL_H",
+    "font": "Arial",
+    "bold": true,
+    "align": "center"
+   }
+  },
+  {
+   "command": "sketch.text",
+   "params": {
+    "text": "A",
+    "at": [
+     "BTN1_X",
+     "BH - 1.3 - (LABEL_H)/2"
+    ],
+    "height": "LABEL_H",
+    "font": "Arial",
+    "bold": true,
+    "align": "center"
+   }
+  },
+  {
+   "command": "sketch.text",
+   "params": {
+    "text": "B",
+    "at": [
+     "BTN2_X",
+     "BH - 1.3 - (LABEL_H)/2"
+    ],
+    "height": "LABEL_H",
+    "font": "Arial",
+    "bold": true,
+    "align": "center"
+   }
+  },
+  {
+   "command": "sketch.text",
+   "params": {
+    "text": "C",
+    "at": [
+     "BTN3_X",
+     "BH - 1.3 - (LABEL_H)/2"
+    ],
+    "height": "LABEL_H",
+    "font": "Arial",
+    "bold": true,
+    "align": "center"
+   }
+  },
+  {
+   "command": "sketch.text",
+   "params": {
+    "text": "RST",
+    "at": [
+     "BTN4_X - 1.2",
+     "BH - 1.3 - (3.0)/2"
+    ],
+    "height": "3.0",
+    "font": "Arial",
+    "bold": true,
+    "align": "center"
+   }
+  },
+  {
+   "command": "sketch.text",
+   "params": {
+    "text": "BOOT",
+    "at": [
+     "BTN5_X + 1.0",
+     "BH - 1.3 - (2.7)/2"
+    ],
+    "height": "2.7",
+    "font": "Arial",
+    "bold": true,
+    "align": "center"
+   }
+  },
+  {
+   "command": "sketch.text",
+   "params": {
+    "text": "AC IN",
+    "at": [
+     "21.0",
+     "BH - 71.0 - (6.0)/2"
+    ],
+    "height": "6.0",
+    "font": "Arial",
+    "bold": true,
+    "align": "center"
+   }
+  },
+  {
+   "command": "sketch.text",
+   "params": {
+    "text": "AC OUT",
+    "at": [
+     "124.0",
+     "BH - 71.0 - (6.0)/2"
+    ],
+    "height": "6.0",
+    "font": "Arial",
+    "bold": true,
+    "align": "center"
+   }
+  },
+  {
+   "command": "sketch.text",
+   "params": {
+    "text": "20 A MAX",
+    "at": [
+     "124.0",
+     "BH - 79.0 - (LABEL_H)/2"
+    ],
+    "height": "LABEL_H",
+    "font": "Arial",
+    "bold": true,
+    "align": "center"
+   }
+  },
+  {
+   "command": "sketch.text",
+   "params": {
+    "text": "ESP32-RELAY-B",
+    "at": [
+     "73.0",
+     "BH - 80.0 - (4.5)/2"
+    ],
+    "height": "4.5",
+    "font": "Arial",
+    "bold": true,
+    "align": "center"
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "sketch": "AccLabelsSketch",
+    "distance": "INLAY",
+    "direction": "negative",
+    "operation": "join",
+    "targets": [
+     "Accent"
+    ],
+    "name": "AccLabels"
+   }
+  },
+  {
+   "command": "solid.combine",
+   "params": {
+    "target": "Lid",
+    "tools": [
+     "Accent"
+    ],
+    "operation": "cut",
+    "name": "InlayPockets",
+    "keep_tools": true
+   }
+  },
+  {
+   "command": "appearance.assign",
+   "params": {
+    "bodies": [
+     "Lid"
+    ],
+    "color": "#1c1c1e"
+   }
+  },
+  {
+   "command": "appearance.assign",
+   "params": {
+    "bodies": [
+     "Accent"
+    ],
+    "color": "#ffd000"
+   }
+  },
+  {
+   "command": "body.print_face",
+   "params": {
+    "body": "Lid",
+    "point": [
+     60.0,
+     25.0,
+     39.4
+    ]
+   }
+  }
+ ]
+}

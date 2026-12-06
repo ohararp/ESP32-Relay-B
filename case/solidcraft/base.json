@@ -1,0 +1,2568 @@
+{
+ "commands": [
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "BW",
+    "expression": "146.0 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "BH",
+    "expression": "86.0 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "BT",
+    "expression": "1.6 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "WALL",
+    "expression": "2.4 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "WALL_IF",
+    "expression": "1.6 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "GAP",
+    "expression": "1.5 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "GAP_IF",
+    "expression": "0.6 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "STANDOFF_H",
+    "expression": "6.0 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "STANDOFF_R",
+    "expression": "4.0 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "INSERT_D",
+    "expression": "4.0 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "INSERT_DEPTH",
+    "expression": "7.0 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "EAR_R",
+    "expression": "4.5 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "EAR_OUT",
+    "expression": "3.5 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "EAR_INSET",
+    "expression": "6.0 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "EAR_DROP",
+    "expression": "3.0 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "HEADROOM",
+    "expression": "27.0 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "LID_LIP",
+    "expression": "1.6 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "LIP_REBATE",
+    "expression": "0.6 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "RIB_CLEAR",
+    "expression": "2.5 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "RIB_T",
+    "expression": "1.6 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "CORD_OD",
+    "expression": "8.6 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "CORD_Z",
+    "expression": "9.0 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "CLAMP_LEN",
+    "expression": "16.0 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "CLAMP_W",
+    "expression": "26.0 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "CLAMP_SCREW_SPACING",
+    "expression": "18.0 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "POST_H",
+    "expression": "4.0 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "POST_R",
+    "expression": "4.0 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "USB_W",
+    "expression": "12.0 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "USB_H",
+    "expression": "7.0 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "USB_Z",
+    "expression": "1.7 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "SD_W",
+    "expression": "16.0 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "SD_H",
+    "expression": "3.4 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "SD_Z",
+    "expression": "1.4 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "SD_NOTCH_W",
+    "expression": "9.0 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "SD_NOTCH_H",
+    "expression": "5.0 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "BTN_Z",
+    "expression": "1.75 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "BTN_TIP",
+    "expression": "0.9 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "BTN_GAP",
+    "expression": "0.3 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "BTN_BEAM_T",
+    "expression": "0.8 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "BTN_BEAM_W",
+    "expression": "3.8 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "BTN_BEAM_L",
+    "expression": "9.0 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "BTN_SLOT",
+    "expression": "0.5 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "BTN_RELIEF_D",
+    "expression": "0.9 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "BTN_PAD_TIP",
+    "expression": "2.0 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "BTN_PAD_L",
+    "expression": "2.0 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "BTN_ROOT",
+    "expression": "1.0 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "QW_W",
+    "expression": "9.0 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "QW_H",
+    "expression": "5.5 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "QW_Z",
+    "expression": "2.45 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "ANT_OVERHANG",
+    "expression": "5.3 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "ANT_MARGIN_L",
+    "expression": "2.0 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "ANT_MARGIN_R",
+    "expression": "0.7 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "ANT_WALL_R",
+    "expression": "1.2 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "VENT_W",
+    "expression": "1.8 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "VENT_PITCH",
+    "expression": "4.0 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "VENT_L",
+    "expression": "16.0 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "VENT_Z",
+    "expression": "5.0 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "R_OUT",
+    "expression": "4.0 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "ANT_X0",
+    "expression": "40.0 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "ANT_X1",
+    "expression": "58.0 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "USB_X",
+    "expression": "66.0 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "SD_X",
+    "expression": "110.0 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "HVB_Y",
+    "expression": "BH - 36.0"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "J3_Y",
+    "expression": "BH - 60.0"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "J4_Y",
+    "expression": "BH - 60.0"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "QW_X0",
+    "expression": "11.8 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "QW_X1",
+    "expression": "19.3 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "PS1_X",
+    "expression": "31.0 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "K1_X",
+    "expression": "90.0 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "BTN1_X",
+    "expression": "76.5 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "BTN2_X",
+    "expression": "86.0 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "BTN3_X",
+    "expression": "95.5 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "BTN4_X",
+    "expression": "123.0 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "BTN5_X",
+    "expression": "132.0 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "H1_X",
+    "expression": "4.0 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "H1_Y",
+    "expression": "BH - 4.0"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "H2_X",
+    "expression": "142.0 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "H2_Y",
+    "expression": "BH - 4.0"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "H3_X",
+    "expression": "4.0 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "H3_Y",
+    "expression": "BH - 82.0"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "H4_X",
+    "expression": "142.0 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "H4_Y",
+    "expression": "BH - 82.0"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "IX0",
+    "expression": "-GAP"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "IX1",
+    "expression": "BW + GAP"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "IY0",
+    "expression": "-GAP"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "IY1",
+    "expression": "BH + GAP_IF"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "OX0",
+    "expression": "IX0 - WALL"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "OX1",
+    "expression": "IX1 + WALL"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "OY0",
+    "expression": "IY0 - WALL"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "OY1",
+    "expression": "IY1 + WALL_IF"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "Z_BOARD",
+    "expression": "WALL + STANDOFF_H"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "Z_TOP",
+    "expression": "Z_BOARD + BT"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "Z_CASE_TOP",
+    "expression": "Z_TOP + HEADROOM"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "CORD_CZ",
+    "expression": "Z_TOP + CORD_Z"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "EAR_TOP",
+    "expression": "Z_CASE_TOP - EAR_DROP"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "AX0",
+    "expression": "ANT_X0 - ANT_MARGIN_L"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "AX1",
+    "expression": "ANT_X1 + ANT_MARGIN_R"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "length": "(OX1) - (OX0)",
+    "width": "(OY1) - (OY0)",
+    "height": "(Z_CASE_TOP) - (0)",
+    "corner": [
+     "OX0",
+     "OY0",
+     "0"
+    ],
+    "operation": "new",
+    "name": "Outer",
+    "body_name": "Base"
+   }
+  },
+  {
+   "command": "solid.fillet",
+   "params": {
+    "edges": [
+     [
+      -3.9,
+      -3.9,
+      18.5
+     ],
+     [
+      -3.9,
+      88.19999999999999,
+      18.5
+     ],
+     [
+      149.9,
+      -3.9,
+      18.5
+     ],
+     [
+      149.9,
+      88.19999999999999,
+      18.5
+     ]
+    ],
+    "radius": "R_OUT",
+    "body": "Base",
+    "name": "OuterCorners"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "length": "(IX1) - (IX0)",
+    "width": "(IY1) - (IY0)",
+    "height": "(Z_CASE_TOP + 1) - (WALL)",
+    "corner": [
+     "IX0",
+     "IY0",
+     "WALL"
+    ],
+    "operation": "cut",
+    "name": "Cavity",
+    "targets": [
+     "Base"
+    ]
+   }
+  },
+  {
+   "command": "solid.fillet",
+   "params": {
+    "edges": [
+     [
+      -1.5,
+      -1.5,
+      19.7
+     ],
+     [
+      -1.5,
+      86.6,
+      19.7
+     ],
+     [
+      147.5,
+      -1.5,
+      19.7
+     ],
+     [
+      147.5,
+      86.6,
+      19.7
+     ]
+    ],
+    "radius": "R_OUT - WALL",
+    "body": "Base",
+    "name": "InnerCorners"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "length": "(AX1 + ANT_WALL_R) - (AX0 - WALL_IF)",
+    "width": "(IY1 + ANT_OVERHANG + WALL_IF) - (IY1)",
+    "height": "(Z_CASE_TOP) - (0)",
+    "corner": [
+     "AX0 - WALL_IF",
+     "IY1",
+     "0"
+    ],
+    "operation": "join",
+    "name": "Blister",
+    "targets": [
+     "Base"
+    ]
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "radius": "STANDOFF_R",
+    "height": "(Z_BOARD) - (WALL - 0.1)",
+    "base": [
+     "H1_X",
+     "H1_Y",
+     "WALL - 0.1"
+    ],
+    "axis": "Z",
+    "operation": "join",
+    "targets": [
+     "Base"
+    ],
+    "name": "Standoff_H1"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "radius": "STANDOFF_R",
+    "height": "(Z_BOARD) - (WALL - 0.1)",
+    "base": [
+     "H2_X",
+     "H2_Y",
+     "WALL - 0.1"
+    ],
+    "axis": "Z",
+    "operation": "join",
+    "targets": [
+     "Base"
+    ],
+    "name": "Standoff_H2"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "radius": "STANDOFF_R",
+    "height": "(Z_BOARD) - (WALL - 0.1)",
+    "base": [
+     "H3_X",
+     "H3_Y",
+     "WALL - 0.1"
+    ],
+    "axis": "Z",
+    "operation": "join",
+    "targets": [
+     "Base"
+    ],
+    "name": "Standoff_H3"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "radius": "STANDOFF_R",
+    "height": "(Z_BOARD) - (WALL - 0.1)",
+    "base": [
+     "H4_X",
+     "H4_Y",
+     "WALL - 0.1"
+    ],
+    "axis": "Z",
+    "operation": "join",
+    "targets": [
+     "Base"
+    ],
+    "name": "Standoff_H4"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "length": "(IX1 + 0.1) - (IX0 - 0.1)",
+    "width": "(HVB_Y + RIB_T/2) - (HVB_Y - RIB_T/2)",
+    "height": "(Z_BOARD - RIB_CLEAR) - (WALL - 0.1)",
+    "corner": [
+     "IX0 - 0.1",
+     "HVB_Y - RIB_T/2",
+     "WALL - 0.1"
+    ],
+    "operation": "join",
+    "name": "BarrierRib",
+    "targets": [
+     "Base"
+    ]
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "length": "(OX0 + 0.1) - (OX0 - CLAMP_LEN)",
+    "width": "(J3_Y + CLAMP_W/2) - (J3_Y - CLAMP_W/2)",
+    "height": "(CORD_CZ) - (0)",
+    "corner": [
+     "OX0 - CLAMP_LEN",
+     "J3_Y - CLAMP_W/2",
+     "0"
+    ],
+    "operation": "join",
+    "name": "Boss_J3",
+    "targets": [
+     "Base"
+    ]
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "radius": "POST_R",
+    "height": "(CORD_CZ + POST_H) - (0)",
+    "base": [
+     "((OX0 - CLAMP_LEN) + (OX0 + 0.1))/2",
+     "J3_Y + -1*CLAMP_SCREW_SPACING/2",
+     "0"
+    ],
+    "axis": "Z",
+    "operation": "join",
+    "targets": [
+     "Base"
+    ],
+    "name": "Post_J3a"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "radius": "POST_R",
+    "height": "(CORD_CZ + POST_H) - (0)",
+    "base": [
+     "((OX0 - CLAMP_LEN) + (OX0 + 0.1))/2",
+     "J3_Y + 1*CLAMP_SCREW_SPACING/2",
+     "0"
+    ],
+    "axis": "Z",
+    "operation": "join",
+    "targets": [
+     "Base"
+    ],
+    "name": "Post_J3b"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "length": "(OX1 + CLAMP_LEN) - (OX1 - 0.1)",
+    "width": "(J4_Y + CLAMP_W/2) - (J4_Y - CLAMP_W/2)",
+    "height": "(CORD_CZ) - (0)",
+    "corner": [
+     "OX1 - 0.1",
+     "J4_Y - CLAMP_W/2",
+     "0"
+    ],
+    "operation": "join",
+    "name": "Boss_J4",
+    "targets": [
+     "Base"
+    ]
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "radius": "POST_R",
+    "height": "(CORD_CZ + POST_H) - (0)",
+    "base": [
+     "((OX1 - 0.1) + (OX1 + CLAMP_LEN))/2",
+     "J4_Y + -1*CLAMP_SCREW_SPACING/2",
+     "0"
+    ],
+    "axis": "Z",
+    "operation": "join",
+    "targets": [
+     "Base"
+    ],
+    "name": "Post_J4a"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "radius": "POST_R",
+    "height": "(CORD_CZ + POST_H) - (0)",
+    "base": [
+     "((OX1 - 0.1) + (OX1 + CLAMP_LEN))/2",
+     "J4_Y + 1*CLAMP_SCREW_SPACING/2",
+     "0"
+    ],
+    "axis": "Z",
+    "operation": "join",
+    "targets": [
+     "Base"
+    ],
+    "name": "Post_J4b"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "radius": "EAR_R",
+    "height": "(EAR_TOP) - (0)",
+    "base": [
+     "OX0 - EAR_OUT",
+     "OY0 + EAR_INSET",
+     "0"
+    ],
+    "axis": "Z",
+    "operation": "join",
+    "targets": [
+     "Base"
+    ],
+    "name": "Ear1"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "length": "(OX0 + 2) - (OX0 - EAR_OUT)",
+    "width": "(OY0 + EAR_INSET + EAR_R) - (OY0 + EAR_INSET - EAR_R)",
+    "height": "(EAR_TOP) - (0)",
+    "corner": [
+     "OX0 - EAR_OUT",
+     "OY0 + EAR_INSET - EAR_R",
+     "0"
+    ],
+    "operation": "join",
+    "name": "EarWeb1",
+    "targets": [
+     "Base"
+    ]
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "radius": "EAR_R",
+    "height": "(EAR_TOP) - (0)",
+    "base": [
+     "OX0 - EAR_OUT",
+     "OY1 - EAR_INSET",
+     "0"
+    ],
+    "axis": "Z",
+    "operation": "join",
+    "targets": [
+     "Base"
+    ],
+    "name": "Ear2"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "length": "(OX0 + 2) - (OX0 - EAR_OUT)",
+    "width": "(OY1 - EAR_INSET + EAR_R) - (OY1 - EAR_INSET - EAR_R)",
+    "height": "(EAR_TOP) - (0)",
+    "corner": [
+     "OX0 - EAR_OUT",
+     "OY1 - EAR_INSET - EAR_R",
+     "0"
+    ],
+    "operation": "join",
+    "name": "EarWeb2",
+    "targets": [
+     "Base"
+    ]
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "radius": "EAR_R",
+    "height": "(EAR_TOP) - (0)",
+    "base": [
+     "OX1 + EAR_OUT",
+     "OY0 + EAR_INSET",
+     "0"
+    ],
+    "axis": "Z",
+    "operation": "join",
+    "targets": [
+     "Base"
+    ],
+    "name": "Ear3"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "length": "(OX1 + EAR_OUT) - (OX1 - 2)",
+    "width": "(OY0 + EAR_INSET + EAR_R) - (OY0 + EAR_INSET - EAR_R)",
+    "height": "(EAR_TOP) - (0)",
+    "corner": [
+     "OX1 - 2",
+     "OY0 + EAR_INSET - EAR_R",
+     "0"
+    ],
+    "operation": "join",
+    "name": "EarWeb3",
+    "targets": [
+     "Base"
+    ]
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "radius": "EAR_R",
+    "height": "(EAR_TOP) - (0)",
+    "base": [
+     "OX1 + EAR_OUT",
+     "OY1 - EAR_INSET",
+     "0"
+    ],
+    "axis": "Z",
+    "operation": "join",
+    "targets": [
+     "Base"
+    ],
+    "name": "Ear4"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "length": "(OX1 + EAR_OUT) - (OX1 - 2)",
+    "width": "(OY1 - EAR_INSET + EAR_R) - (OY1 - EAR_INSET - EAR_R)",
+    "height": "(EAR_TOP) - (0)",
+    "corner": [
+     "OX1 - 2",
+     "OY1 - EAR_INSET - EAR_R",
+     "0"
+    ],
+    "operation": "join",
+    "name": "EarWeb4",
+    "targets": [
+     "Base"
+    ]
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "length": "(AX1) - (AX0)",
+    "width": "(IY1 + ANT_OVERHANG) - (IY1 - 1)",
+    "height": "(Z_CASE_TOP + 1) - (WALL)",
+    "corner": [
+     "AX0",
+     "IY1 - 1",
+     "WALL"
+    ],
+    "operation": "cut",
+    "name": "BlisterPocket",
+    "targets": [
+     "Base"
+    ]
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "radius": "INSERT_D/2",
+    "height": "(Z_BOARD + 1) - (Z_BOARD - INSERT_DEPTH)",
+    "base": [
+     "H1_X",
+     "H1_Y",
+     "Z_BOARD - INSERT_DEPTH"
+    ],
+    "axis": "Z",
+    "operation": "cut",
+    "targets": [
+     "Base"
+    ],
+    "name": "Insert_H1"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "radius": "INSERT_D/2",
+    "height": "(Z_BOARD + 1) - (Z_BOARD - INSERT_DEPTH)",
+    "base": [
+     "H2_X",
+     "H2_Y",
+     "Z_BOARD - INSERT_DEPTH"
+    ],
+    "axis": "Z",
+    "operation": "cut",
+    "targets": [
+     "Base"
+    ],
+    "name": "Insert_H2"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "radius": "INSERT_D/2",
+    "height": "(Z_BOARD + 1) - (Z_BOARD - INSERT_DEPTH)",
+    "base": [
+     "H3_X",
+     "H3_Y",
+     "Z_BOARD - INSERT_DEPTH"
+    ],
+    "axis": "Z",
+    "operation": "cut",
+    "targets": [
+     "Base"
+    ],
+    "name": "Insert_H3"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "radius": "INSERT_D/2",
+    "height": "(Z_BOARD + 1) - (Z_BOARD - INSERT_DEPTH)",
+    "base": [
+     "H4_X",
+     "H4_Y",
+     "Z_BOARD - INSERT_DEPTH"
+    ],
+    "axis": "Z",
+    "operation": "cut",
+    "targets": [
+     "Base"
+    ],
+    "name": "Insert_H4"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "radius": "INSERT_D/2",
+    "height": "(Z_CASE_TOP + 1) - (EAR_TOP - INSERT_DEPTH)",
+    "base": [
+     "OX0 - EAR_OUT",
+     "OY0 + EAR_INSET",
+     "EAR_TOP - INSERT_DEPTH"
+    ],
+    "axis": "Z",
+    "operation": "cut",
+    "targets": [
+     "Base"
+    ],
+    "name": "EarInsert1"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "radius": "INSERT_D/2",
+    "height": "(Z_CASE_TOP + 1) - (EAR_TOP - INSERT_DEPTH)",
+    "base": [
+     "OX0 - EAR_OUT",
+     "OY1 - EAR_INSET",
+     "EAR_TOP - INSERT_DEPTH"
+    ],
+    "axis": "Z",
+    "operation": "cut",
+    "targets": [
+     "Base"
+    ],
+    "name": "EarInsert2"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "radius": "INSERT_D/2",
+    "height": "(Z_CASE_TOP + 1) - (EAR_TOP - INSERT_DEPTH)",
+    "base": [
+     "OX1 + EAR_OUT",
+     "OY0 + EAR_INSET",
+     "EAR_TOP - INSERT_DEPTH"
+    ],
+    "axis": "Z",
+    "operation": "cut",
+    "targets": [
+     "Base"
+    ],
+    "name": "EarInsert3"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "radius": "INSERT_D/2",
+    "height": "(Z_CASE_TOP + 1) - (EAR_TOP - INSERT_DEPTH)",
+    "base": [
+     "OX1 + EAR_OUT",
+     "OY1 - EAR_INSET",
+     "EAR_TOP - INSERT_DEPTH"
+    ],
+    "axis": "Z",
+    "operation": "cut",
+    "targets": [
+     "Base"
+    ],
+    "name": "EarInsert4"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "radius": "CORD_OD/2 + 0.2",
+    "height": "(IX0 + 1) - ((OX0 - CLAMP_LEN) - 1)",
+    "base": [
+     "(OX0 - CLAMP_LEN) - 1",
+     "J3_Y",
+     "CORD_CZ"
+    ],
+    "axis": "X",
+    "operation": "cut",
+    "targets": [
+     "Base"
+    ],
+    "name": "CordBore_J3"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "length": "((OX0 + 0.1) + 1) - ((OX0 - CLAMP_LEN) - 1)",
+    "width": "(J3_Y + CORD_OD/2 + 0.2) - (J3_Y - CORD_OD/2 - 0.2)",
+    "height": "(CORD_CZ + 20) - (CORD_CZ)",
+    "corner": [
+     "(OX0 - CLAMP_LEN) - 1",
+     "J3_Y - CORD_OD/2 - 0.2",
+     "CORD_CZ"
+    ],
+    "operation": "cut",
+    "name": "CordChannel_J3",
+    "targets": [
+     "Base"
+    ]
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "radius": "INSERT_D/2",
+    "height": "(CORD_CZ + POST_H + 1) - (CORD_CZ + POST_H - INSERT_DEPTH)",
+    "base": [
+     "((OX0 - CLAMP_LEN) + (OX0 + 0.1))/2",
+     "J3_Y + -1*CLAMP_SCREW_SPACING/2",
+     "CORD_CZ + POST_H - INSERT_DEPTH"
+    ],
+    "axis": "Z",
+    "operation": "cut",
+    "targets": [
+     "Base"
+    ],
+    "name": "PostInsert_J3a"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "radius": "INSERT_D/2",
+    "height": "(CORD_CZ + POST_H + 1) - (CORD_CZ + POST_H - INSERT_DEPTH)",
+    "base": [
+     "((OX0 - CLAMP_LEN) + (OX0 + 0.1))/2",
+     "J3_Y + 1*CLAMP_SCREW_SPACING/2",
+     "CORD_CZ + POST_H - INSERT_DEPTH"
+    ],
+    "axis": "Z",
+    "operation": "cut",
+    "targets": [
+     "Base"
+    ],
+    "name": "PostInsert_J3b"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "radius": "CORD_OD/2 + 0.2",
+    "height": "((OX1 + CLAMP_LEN) + 1) - (IX1 - 1)",
+    "base": [
+     "IX1 - 1",
+     "J4_Y",
+     "CORD_CZ"
+    ],
+    "axis": "X",
+    "operation": "cut",
+    "targets": [
+     "Base"
+    ],
+    "name": "CordBore_J4"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "length": "((OX1 + CLAMP_LEN) + 1) - ((OX1 - 0.1) - 1)",
+    "width": "(J4_Y + CORD_OD/2 + 0.2) - (J4_Y - CORD_OD/2 - 0.2)",
+    "height": "(CORD_CZ + 20) - (CORD_CZ)",
+    "corner": [
+     "(OX1 - 0.1) - 1",
+     "J4_Y - CORD_OD/2 - 0.2",
+     "CORD_CZ"
+    ],
+    "operation": "cut",
+    "name": "CordChannel_J4",
+    "targets": [
+     "Base"
+    ]
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "radius": "INSERT_D/2",
+    "height": "(CORD_CZ + POST_H + 1) - (CORD_CZ + POST_H - INSERT_DEPTH)",
+    "base": [
+     "((OX1 - 0.1) + (OX1 + CLAMP_LEN))/2",
+     "J4_Y + -1*CLAMP_SCREW_SPACING/2",
+     "CORD_CZ + POST_H - INSERT_DEPTH"
+    ],
+    "axis": "Z",
+    "operation": "cut",
+    "targets": [
+     "Base"
+    ],
+    "name": "PostInsert_J4a"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "radius": "INSERT_D/2",
+    "height": "(CORD_CZ + POST_H + 1) - (CORD_CZ + POST_H - INSERT_DEPTH)",
+    "base": [
+     "((OX1 - 0.1) + (OX1 + CLAMP_LEN))/2",
+     "J4_Y + 1*CLAMP_SCREW_SPACING/2",
+     "CORD_CZ + POST_H - INSERT_DEPTH"
+    ],
+    "axis": "Z",
+    "operation": "cut",
+    "targets": [
+     "Base"
+    ],
+    "name": "PostInsert_J4b"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "length": "(USB_X + USB_W/2) - (USB_X - USB_W/2)",
+    "width": "(OY1 + 1) - (IY1 - 1)",
+    "height": "(Z_TOP + USB_Z + USB_H/2) - (Z_TOP + USB_Z - USB_H/2)",
+    "corner": [
+     "USB_X - USB_W/2",
+     "IY1 - 1",
+     "Z_TOP + USB_Z - USB_H/2"
+    ],
+    "operation": "cut",
+    "name": "USB",
+    "targets": [
+     "Base"
+    ]
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "length": "(SD_X + SD_W/2) - (SD_X - SD_W/2)",
+    "width": "(OY1 + 1) - (IY1 - 1)",
+    "height": "(Z_TOP + SD_Z + SD_H/2) - (Z_TOP + SD_Z - SD_H/2)",
+    "corner": [
+     "SD_X - SD_W/2",
+     "IY1 - 1",
+     "Z_TOP + SD_Z - SD_H/2"
+    ],
+    "operation": "cut",
+    "name": "SDSlot",
+    "targets": [
+     "Base"
+    ]
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "length": "(SD_X + SD_NOTCH_W/2) - (SD_X - SD_NOTCH_W/2)",
+    "width": "(OY1 + 1) - (IY1 - 1)",
+    "height": "(Z_TOP + SD_Z + SD_H/2 + SD_NOTCH_H) - (Z_TOP + SD_Z + SD_H/2 - 0.1)",
+    "corner": [
+     "SD_X - SD_NOTCH_W/2",
+     "IY1 - 1",
+     "Z_TOP + SD_Z + SD_H/2 - 0.1"
+    ],
+    "operation": "cut",
+    "name": "SDNotch",
+    "targets": [
+     "Base"
+    ]
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "XZ",
+    "offset": "IY1 - 0.2",
+    "name": "BtnPadPocketSketch"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      81.874,
+      -2.9819
+     ],
+     [
+      73.0352,
+      -11.8207
+     ],
+     [
+      76.4293,
+      -15.2148
+     ],
+     [
+      85.2681,
+      -6.376
+     ]
+    ],
+    "closed": true
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      91.374,
+      -2.9819
+     ],
+     [
+      82.5352,
+      -11.8207
+     ],
+     [
+      85.9293,
+      -15.2148
+     ],
+     [
+      94.7681,
+      -6.376
+     ]
+    ],
+    "closed": true
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      100.874,
+      -2.9819
+     ],
+     [
+      92.0352,
+      -11.8207
+     ],
+     [
+      95.4293,
+      -15.2148
+     ],
+     [
+      104.2681,
+      -6.376
+     ]
+    ],
+    "closed": true
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      128.374,
+      -2.9819
+     ],
+     [
+      119.5352,
+      -11.8207
+     ],
+     [
+      122.9293,
+      -15.2148
+     ],
+     [
+      131.7681,
+      -6.376
+     ]
+    ],
+    "closed": true
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      137.374,
+      -2.9819
+     ],
+     [
+      128.5352,
+      -11.8207
+     ],
+     [
+      131.9293,
+      -15.2148
+     ],
+     [
+      140.7681,
+      -6.376
+     ]
+    ],
+    "closed": true
+   }
+  },
+  {
+   "command": "sketch.constraint.fix",
+   "params": {
+    "entities": [
+     "l1",
+     "l2",
+     "l3",
+     "l4",
+     "l5",
+     "l6",
+     "l7",
+     "l8",
+     "l9",
+     "l10",
+     "l11",
+     "l12",
+     "l13",
+     "l14",
+     "l15",
+     "l16",
+     "l17",
+     "l18",
+     "l19",
+     "l20"
+    ]
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "sketch": "BtnPadPocketSketch",
+    "distance": "0.2 + BTN_TIP - GAP_IF + BTN_GAP",
+    "direction": "positive",
+    "operation": "cut",
+    "targets": [
+     "Base"
+    ],
+    "name": "BtnPadPocket"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "XZ",
+    "offset": "IY1 - 0.2",
+    "name": "BtnBeamPocketSketch"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      81.874,
+      -2.9819
+     ],
+     [
+      76.2172,
+      -8.6387
+     ],
+     [
+      79.6113,
+      -12.0328
+     ],
+     [
+      85.2681,
+      -6.376
+     ]
+    ],
+    "closed": true
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      91.374,
+      -2.9819
+     ],
+     [
+      85.7172,
+      -8.6387
+     ],
+     [
+      89.1113,
+      -12.0328
+     ],
+     [
+      94.7681,
+      -6.376
+     ]
+    ],
+    "closed": true
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      100.874,
+      -2.9819
+     ],
+     [
+      95.2172,
+      -8.6387
+     ],
+     [
+      98.6113,
+      -12.0328
+     ],
+     [
+      104.2681,
+      -6.376
+     ]
+    ],
+    "closed": true
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      128.374,
+      -2.9819
+     ],
+     [
+      122.7172,
+      -8.6387
+     ],
+     [
+      126.1113,
+      -12.0328
+     ],
+     [
+      131.7681,
+      -6.376
+     ]
+    ],
+    "closed": true
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      137.374,
+      -2.9819
+     ],
+     [
+      131.7172,
+      -8.6387
+     ],
+     [
+      135.1113,
+      -12.0328
+     ],
+     [
+      140.7681,
+      -6.376
+     ]
+    ],
+    "closed": true
+   }
+  },
+  {
+   "command": "sketch.constraint.fix",
+   "params": {
+    "entities": [
+     "l1",
+     "l2",
+     "l3",
+     "l4",
+     "l5",
+     "l6",
+     "l7",
+     "l8",
+     "l9",
+     "l10",
+     "l11",
+     "l12",
+     "l13",
+     "l14",
+     "l15",
+     "l16",
+     "l17",
+     "l18",
+     "l19",
+     "l20"
+    ]
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "sketch": "BtnBeamPocketSketch",
+    "distance": "0.2 + WALL_IF - BTN_BEAM_T",
+    "direction": "positive",
+    "operation": "cut",
+    "targets": [
+     "Base"
+    ],
+    "name": "BtnBeamPocket"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "XZ",
+    "offset": "IY1 - 0.2",
+    "name": "BtnSlotsSketch"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      81.1669,
+      -3.689
+     ],
+     [
+      73.0352,
+      -11.8207
+     ],
+     [
+      76.4293,
+      -15.2148
+     ],
+     [
+      84.561,
+      -7.0831
+     ],
+     [
+      84.2075,
+      -6.7295
+     ],
+     [
+      76.4293,
+      -14.5077
+     ],
+     [
+      73.7423,
+      -11.8207
+     ],
+     [
+      81.5205,
+      -4.0425
+     ]
+    ],
+    "closed": true
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      90.6669,
+      -3.689
+     ],
+     [
+      82.5352,
+      -11.8207
+     ],
+     [
+      85.9293,
+      -15.2148
+     ],
+     [
+      94.061,
+      -7.0831
+     ],
+     [
+      93.7075,
+      -6.7295
+     ],
+     [
+      85.9293,
+      -14.5077
+     ],
+     [
+      83.2423,
+      -11.8207
+     ],
+     [
+      91.0205,
+      -4.0425
+     ]
+    ],
+    "closed": true
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      100.1669,
+      -3.689
+     ],
+     [
+      92.0352,
+      -11.8207
+     ],
+     [
+      95.4293,
+      -15.2148
+     ],
+     [
+      103.561,
+      -7.0831
+     ],
+     [
+      103.2075,
+      -6.7295
+     ],
+     [
+      95.4293,
+      -14.5077
+     ],
+     [
+      92.7423,
+      -11.8207
+     ],
+     [
+      100.5205,
+      -4.0425
+     ]
+    ],
+    "closed": true
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      127.6669,
+      -3.689
+     ],
+     [
+      119.5352,
+      -11.8207
+     ],
+     [
+      122.9293,
+      -15.2148
+     ],
+     [
+      131.061,
+      -7.0831
+     ],
+     [
+      130.7075,
+      -6.7295
+     ],
+     [
+      122.9293,
+      -14.5077
+     ],
+     [
+      120.2423,
+      -11.8207
+     ],
+     [
+      128.0205,
+      -4.0425
+     ]
+    ],
+    "closed": true
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      136.6669,
+      -3.689
+     ],
+     [
+      128.5352,
+      -11.8207
+     ],
+     [
+      131.9293,
+      -15.2148
+     ],
+     [
+      140.061,
+      -7.0831
+     ],
+     [
+      139.7075,
+      -6.7295
+     ],
+     [
+      131.9293,
+      -14.5077
+     ],
+     [
+      129.2423,
+      -11.8207
+     ],
+     [
+      137.0205,
+      -4.0425
+     ]
+    ],
+    "closed": true
+   }
+  },
+  {
+   "command": "sketch.constraint.fix",
+   "params": {
+    "entities": [
+     "l1",
+     "l2",
+     "l3",
+     "l4",
+     "l5",
+     "l6",
+     "l7",
+     "l8",
+     "l9",
+     "l10",
+     "l11",
+     "l12",
+     "l13",
+     "l14",
+     "l15",
+     "l16",
+     "l17",
+     "l18",
+     "l19",
+     "l20",
+     "l21",
+     "l22",
+     "l23",
+     "l24",
+     "l25",
+     "l26",
+     "l27",
+     "l28",
+     "l29",
+     "l30",
+     "l31",
+     "l32",
+     "l33",
+     "l34",
+     "l35",
+     "l36",
+     "l37",
+     "l38",
+     "l39",
+     "l40"
+    ]
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "sketch": "BtnSlotsSketch",
+    "distance": "WALL_IF + 1.2",
+    "direction": "positive",
+    "operation": "cut",
+    "targets": [
+     "Base"
+    ],
+    "name": "BtnSlots"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "radius": "BTN_RELIEF_D/2",
+    "height": "(OY1 + 1) - (IY1 - 0.2)",
+    "base": [
+     "81.3437",
+     "IY1 - 0.2",
+     "3.8658"
+    ],
+    "axis": "Y",
+    "operation": "cut",
+    "targets": [
+     "Base"
+    ],
+    "name": "BtnRelief1a"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "radius": "BTN_RELIEF_D/2",
+    "height": "(OY1 + 1) - (IY1 - 0.2)",
+    "base": [
+     "84.3842",
+     "IY1 - 0.2",
+     "6.9063"
+    ],
+    "axis": "Y",
+    "operation": "cut",
+    "targets": [
+     "Base"
+    ],
+    "name": "BtnRelief1b"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "radius": "BTN_RELIEF_D/2",
+    "height": "(OY1 + 1) - (IY1 - 0.2)",
+    "base": [
+     "90.8437",
+     "IY1 - 0.2",
+     "3.8658"
+    ],
+    "axis": "Y",
+    "operation": "cut",
+    "targets": [
+     "Base"
+    ],
+    "name": "BtnRelief2a"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "radius": "BTN_RELIEF_D/2",
+    "height": "(OY1 + 1) - (IY1 - 0.2)",
+    "base": [
+     "93.8842",
+     "IY1 - 0.2",
+     "6.9063"
+    ],
+    "axis": "Y",
+    "operation": "cut",
+    "targets": [
+     "Base"
+    ],
+    "name": "BtnRelief2b"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "radius": "BTN_RELIEF_D/2",
+    "height": "(OY1 + 1) - (IY1 - 0.2)",
+    "base": [
+     "100.3437",
+     "IY1 - 0.2",
+     "3.8658"
+    ],
+    "axis": "Y",
+    "operation": "cut",
+    "targets": [
+     "Base"
+    ],
+    "name": "BtnRelief3a"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "radius": "BTN_RELIEF_D/2",
+    "height": "(OY1 + 1) - (IY1 - 0.2)",
+    "base": [
+     "103.3842",
+     "IY1 - 0.2",
+     "6.9063"
+    ],
+    "axis": "Y",
+    "operation": "cut",
+    "targets": [
+     "Base"
+    ],
+    "name": "BtnRelief3b"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "radius": "BTN_RELIEF_D/2",
+    "height": "(OY1 + 1) - (IY1 - 0.2)",
+    "base": [
+     "127.8437",
+     "IY1 - 0.2",
+     "3.8658"
+    ],
+    "axis": "Y",
+    "operation": "cut",
+    "targets": [
+     "Base"
+    ],
+    "name": "BtnRelief4a"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "radius": "BTN_RELIEF_D/2",
+    "height": "(OY1 + 1) - (IY1 - 0.2)",
+    "base": [
+     "130.8842",
+     "IY1 - 0.2",
+     "6.9063"
+    ],
+    "axis": "Y",
+    "operation": "cut",
+    "targets": [
+     "Base"
+    ],
+    "name": "BtnRelief4b"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "radius": "BTN_RELIEF_D/2",
+    "height": "(OY1 + 1) - (IY1 - 0.2)",
+    "base": [
+     "136.8437",
+     "IY1 - 0.2",
+     "3.8658"
+    ],
+    "axis": "Y",
+    "operation": "cut",
+    "targets": [
+     "Base"
+    ],
+    "name": "BtnRelief5a"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "radius": "BTN_RELIEF_D/2",
+    "height": "(OY1 + 1) - (IY1 - 0.2)",
+    "base": [
+     "139.8842",
+     "IY1 - 0.2",
+     "6.9063"
+    ],
+    "axis": "Y",
+    "operation": "cut",
+    "targets": [
+     "Base"
+    ],
+    "name": "BtnRelief5b"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "length": "(QW_X1 + QW_W/2) - (QW_X0 - QW_W/2)",
+    "width": "(OY1 + 1) - (IY1 - 1)",
+    "height": "(Z_TOP + QW_Z + QW_H/2) - (Z_TOP + QW_Z - QW_H/2)",
+    "corner": [
+     "QW_X0 - QW_W/2",
+     "IY1 - 1",
+     "Z_TOP + QW_Z - QW_H/2"
+    ],
+    "operation": "cut",
+    "name": "Qwiic",
+    "targets": [
+     "Base"
+    ]
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "length": "(PS1_X + -2*VENT_PITCH + VENT_W/2) - (PS1_X + -2*VENT_PITCH - VENT_W/2)",
+    "width": "(IY0 + 1) - (OY0 - 1)",
+    "height": "(Z_TOP + VENT_Z + VENT_L) - (Z_TOP + VENT_Z)",
+    "corner": [
+     "PS1_X + -2*VENT_PITCH - VENT_W/2",
+     "OY0 - 1",
+     "Z_TOP + VENT_Z"
+    ],
+    "operation": "cut",
+    "name": "Vent_PS1_1",
+    "targets": [
+     "Base"
+    ]
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "length": "(PS1_X + -1*VENT_PITCH + VENT_W/2) - (PS1_X + -1*VENT_PITCH - VENT_W/2)",
+    "width": "(IY0 + 1) - (OY0 - 1)",
+    "height": "(Z_TOP + VENT_Z + VENT_L) - (Z_TOP + VENT_Z)",
+    "corner": [
+     "PS1_X + -1*VENT_PITCH - VENT_W/2",
+     "OY0 - 1",
+     "Z_TOP + VENT_Z"
+    ],
+    "operation": "cut",
+    "name": "Vent_PS1_2",
+    "targets": [
+     "Base"
+    ]
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "length": "(PS1_X + 0*VENT_PITCH + VENT_W/2) - (PS1_X + 0*VENT_PITCH - VENT_W/2)",
+    "width": "(IY0 + 1) - (OY0 - 1)",
+    "height": "(Z_TOP + VENT_Z + VENT_L) - (Z_TOP + VENT_Z)",
+    "corner": [
+     "PS1_X + 0*VENT_PITCH - VENT_W/2",
+     "OY0 - 1",
+     "Z_TOP + VENT_Z"
+    ],
+    "operation": "cut",
+    "name": "Vent_PS1_3",
+    "targets": [
+     "Base"
+    ]
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "length": "(PS1_X + 1*VENT_PITCH + VENT_W/2) - (PS1_X + 1*VENT_PITCH - VENT_W/2)",
+    "width": "(IY0 + 1) - (OY0 - 1)",
+    "height": "(Z_TOP + VENT_Z + VENT_L) - (Z_TOP + VENT_Z)",
+    "corner": [
+     "PS1_X + 1*VENT_PITCH - VENT_W/2",
+     "OY0 - 1",
+     "Z_TOP + VENT_Z"
+    ],
+    "operation": "cut",
+    "name": "Vent_PS1_4",
+    "targets": [
+     "Base"
+    ]
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "length": "(PS1_X + 2*VENT_PITCH + VENT_W/2) - (PS1_X + 2*VENT_PITCH - VENT_W/2)",
+    "width": "(IY0 + 1) - (OY0 - 1)",
+    "height": "(Z_TOP + VENT_Z + VENT_L) - (Z_TOP + VENT_Z)",
+    "corner": [
+     "PS1_X + 2*VENT_PITCH - VENT_W/2",
+     "OY0 - 1",
+     "Z_TOP + VENT_Z"
+    ],
+    "operation": "cut",
+    "name": "Vent_PS1_5",
+    "targets": [
+     "Base"
+    ]
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "length": "(K1_X + -2*VENT_PITCH + VENT_W/2) - (K1_X + -2*VENT_PITCH - VENT_W/2)",
+    "width": "(IY0 + 1) - (OY0 - 1)",
+    "height": "(Z_TOP + VENT_Z + VENT_L) - (Z_TOP + VENT_Z)",
+    "corner": [
+     "K1_X + -2*VENT_PITCH - VENT_W/2",
+     "OY0 - 1",
+     "Z_TOP + VENT_Z"
+    ],
+    "operation": "cut",
+    "name": "Vent_K1_1",
+    "targets": [
+     "Base"
+    ]
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "length": "(K1_X + -1*VENT_PITCH + VENT_W/2) - (K1_X + -1*VENT_PITCH - VENT_W/2)",
+    "width": "(IY0 + 1) - (OY0 - 1)",
+    "height": "(Z_TOP + VENT_Z + VENT_L) - (Z_TOP + VENT_Z)",
+    "corner": [
+     "K1_X + -1*VENT_PITCH - VENT_W/2",
+     "OY0 - 1",
+     "Z_TOP + VENT_Z"
+    ],
+    "operation": "cut",
+    "name": "Vent_K1_2",
+    "targets": [
+     "Base"
+    ]
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "length": "(K1_X + 0*VENT_PITCH + VENT_W/2) - (K1_X + 0*VENT_PITCH - VENT_W/2)",
+    "width": "(IY0 + 1) - (OY0 - 1)",
+    "height": "(Z_TOP + VENT_Z + VENT_L) - (Z_TOP + VENT_Z)",
+    "corner": [
+     "K1_X + 0*VENT_PITCH - VENT_W/2",
+     "OY0 - 1",
+     "Z_TOP + VENT_Z"
+    ],
+    "operation": "cut",
+    "name": "Vent_K1_3",
+    "targets": [
+     "Base"
+    ]
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "length": "(K1_X + 1*VENT_PITCH + VENT_W/2) - (K1_X + 1*VENT_PITCH - VENT_W/2)",
+    "width": "(IY0 + 1) - (OY0 - 1)",
+    "height": "(Z_TOP + VENT_Z + VENT_L) - (Z_TOP + VENT_Z)",
+    "corner": [
+     "K1_X + 1*VENT_PITCH - VENT_W/2",
+     "OY0 - 1",
+     "Z_TOP + VENT_Z"
+    ],
+    "operation": "cut",
+    "name": "Vent_K1_4",
+    "targets": [
+     "Base"
+    ]
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "length": "(K1_X + 2*VENT_PITCH + VENT_W/2) - (K1_X + 2*VENT_PITCH - VENT_W/2)",
+    "width": "(IY0 + 1) - (OY0 - 1)",
+    "height": "(Z_TOP + VENT_Z + VENT_L) - (Z_TOP + VENT_Z)",
+    "corner": [
+     "K1_X + 2*VENT_PITCH - VENT_W/2",
+     "OY0 - 1",
+     "Z_TOP + VENT_Z"
+    ],
+    "operation": "cut",
+    "name": "Vent_K1_5",
+    "targets": [
+     "Base"
+    ]
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "length": "(IX1 + LIP_REBATE) - (IX0 - LIP_REBATE)",
+    "width": "(IY1 + LIP_REBATE) - (IY0 - LIP_REBATE)",
+    "height": "(Z_CASE_TOP + 1) - (Z_CASE_TOP - LID_LIP)",
+    "corner": [
+     "IX0 - LIP_REBATE",
+     "IY0 - LIP_REBATE",
+     "Z_CASE_TOP - LID_LIP"
+    ],
+    "operation": "new",
+    "name": "LipTool",
+    "body_name": "LipTool"
+   }
+  },
+  {
+   "command": "solid.fillet",
+   "params": {
+    "edges": [
+     [
+      -2.1,
+      -2.1,
+      37.0
+     ],
+     [
+      -2.1,
+      87.19999999999999,
+      37.0
+     ],
+     [
+      148.1,
+      -2.1,
+      37.0
+     ],
+     [
+      148.1,
+      87.19999999999999,
+      37.0
+     ]
+    ],
+    "radius": "R_OUT - LIP_REBATE",
+    "body": "LipTool",
+    "name": "LipToolCorners"
+   }
+  },
+  {
+   "command": "solid.combine",
+   "params": {
+    "target": "Base",
+    "tools": [
+     "LipTool"
+    ],
+    "operation": "cut",
+    "name": "LipRebate"
+   }
+  },
+  {
+   "command": "appearance.assign",
+   "params": {
+    "bodies": [
+     "Base"
+    ],
+    "color": "#1c1c1e"
+   }
+  },
+  {
+   "command": "body.print_face",
+   "params": {
+    "body": "Base",
+    "point": [
+     73.0,
+     53.0,
+     0
+    ]
+   }
+  }
+ ]
+}

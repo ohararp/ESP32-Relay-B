@@ -1,7 +1,7 @@
 #! python 3
-"""ESP32-Relay-B enclosure - Rhino 8 Python (RhinoCommon) script.
+"""ESP32-Relay-B enclosure - Rhino 8 / 9 Python (RhinoCommon) script.
 
-Run inside Rhino 8 (ScriptEditor > open this file > Run) with the document units set to millimetres, or from a shell
+Run inside Rhino 8 or 9 (ScriptEditor > open this file > Run) with the document units set to millimetres, or from a shell
 with Rhino running:  "/Applications/Rhino 8.app/Contents/Resources/bin/rhinocode" script <path to this file>
 (the path must not contain spaces: symlink the project folder somewhere like /tmp/relayb first).
 It reads board_geometry.json (written by tools/build_pcb.py next to this script) and builds, on CASE::* layers:
@@ -10,7 +10,8 @@ It reads board_geometry.json (written by tools/build_pcb.py next to this script)
              the case), 4 lid ears outside the end walls (inserts; the lid screws never pass the board), cord entries through both end walls with clamp-bar strain-relief bosses on the
              OUTSIDE of the walls (AC in at X-, AC out at X+; inside, the terminal blocks sit right at the board edge),
              a thin "interface" wall on the LV side (Y+) with the USB-C opening, the
-             microSD slot + finger notch, five button holes for the side-actuated switches (A/B/C, RESET, BOOT), two
+             microSD slot + finger notch, five flush "diving board" tongues over the side-actuated switches (A/B/C,
+             RESET, BOOT: cut into the wall, leaning 45 deg so they print without support, see BTN_* below), two
              openings for the Qwiic jacks J5/J6 (external I2C sensors; the lid OLED uses the internal J7 port), an antenna blister
              (the WROOM antenna overhangs the board edge), vent slots over the PSU / relay, a barrier rib on the floor
              under the HV/LV slot line (stops 2.5 mm below the board so clipped THT leads clear it).
@@ -65,7 +66,8 @@ EAR_R, EAR_OUT, EAR_INSET, EAR_DROP = 4.5, 3.5, 6.0, 3.0   # lid ears on the end
 SCREW_CLEAR_D = 3.4
 # Lid <-> base interfaces. A printed lid came out ~0.3 % shorter than its base (0.25 mm per end over the 154 mm length), so
 # everything that locates the lid lengthwise needs more room than that:
-EAR_CLR = 0.8              # hanging part of a lid ear -> end wall outer face (0.3 jammed on the print)
+EAR_CLR = 0.5              # hanging part of a lid ear -> end wall outer face. 0.3 jammed on a print whose lid came out 0.3 %
+                           # short; 0.5 gives the ears the same play as the lid screws have in their holes (was 0.8)
 EAR_Z_CLR = 0.15           # hanging part of a lid ear -> top of the base pilaster (the lid plate seats on the walls first)
 LID_SCREW_D, LID_HEAD_D = 4.0, 6.6    # lid ear holes / counterbores: 0.5 mm radial play for the M3 screw and its 5.5 mm head
 HEADROOM = 27.0            # board top -> lid underside (IRM-10 21.5, relay ~20, terminal blocks 15): 3 mm more than the parts
@@ -87,7 +89,16 @@ POCKET_CLR = 0.3                      # radial + depth clearance of the clamp-ba
 USB_W, USB_H, USB_Z = 12.0, 7.0, 1.7          # opening in the interface wall, centre above the board top
 SD_W, SD_H, SD_Z = 16.0, 3.4, 1.4              # card slot
 SD_NOTCH_W, SD_NOTCH_H = 9.0, 5.0              # finger notch below the slot (card is recessed by the wall)
-BTN_HOLE_D, BTN_Z = 3.8, 1.75                  # side-actuated TS365CA: button 3 x 1.5 mm, 3.5 mm tall body
+BTN_Z = 1.75                                   # side-actuated TS365CA: plunger 3 x 1.5 mm, its centre above the board top
+# Buttons: one "diving board" per switch, cut into the interface wall. The tongue leans 45 deg (root low and toward X+, tip
+# at the plunger), so every slot edge is a 45 deg overhang at worst and the base still prints floor down without support;
+# bending then loads the layers half in tension, half in shear. The outside stays flush, the tongue is thinned from inside.
+BTN_TIP, BTN_GAP = 0.9, 0.3                    # plunger tip beyond the board edge (released, from the board model); pad -> tip at rest
+BTN_BEAM_T, BTN_BEAM_W, BTN_BEAM_L = 0.8, 3.8, 9.0   # tongue: thickness, width, root -> plunger centre
+BTN_SLOT, BTN_RELIEF_D = 0.5, 0.9              # slot round the tongue, round relief holes at the slot ends
+BTN_PAD_TIP, BTN_PAD_L, BTN_ROOT = 2.0, 2.0, 1.0   # pad (thicker) beyond / before the plunger centre; thinned zone past the slot ends
+BTN_TRAVEL, BTN_FORCE, PETG_E = 0.25, 2.5, 2000.0  # switch travel (not on the product pages: assumed), operating force N, MPa
+BTN_LAND, BTN_PAD_MARGIN, BTN_STRAIN_MAX = 0.7, 0.2, 0.010   # least wall left round a flexure, pad beyond the plunger face, root strain
 QW_W, QW_H, QW_Z = 9.0, 5.5, 2.45              # Qwiic jack openings: JST SH plug ~6 x 4.2 mm with latch, receptacle 2.9 mm tall
 ANT_OVERHANG = EP["antenna"]["overhang"] + 0.5
 ANT_MARGIN_L, ANT_MARGIN_R, ANT_WALL_R = 2.0, 0.7, 1.2   # blister pocket margins; the X+ side is thin and tight because the
@@ -151,6 +162,13 @@ def cyl(cx, cy, z0, z1, r):
 def cyl_x(cy, cz, x0, x1, r):
     circle = rg.Circle(rg.Plane(pt(min(x0, x1), cy, cz), rg.Vector3d.XAxis), r)
     return rg.Cylinder(circle, abs(x1 - x0)).ToBrep(True, True)
+
+def wall_solid(pts, y0, y1):
+    """Closed polygon [(x, z), ...] in the plane of the interface wall, extruded from y0 to y1."""
+    b = poly_solid(pts, 0.0, abs(y1 - y0))                      # (x, z) drawn as (x, y), extruded along +Z ...
+    b.Transform(rg.Transform.Translation(0, max(y0, y1), 0) * rg.Transform.Rotation(math.pi / 2, rg.Vector3d.XAxis, rg.Point3d.Origin))
+    if b.SolidOrientation == rg.BrepSolidOrientation.Inward: b.Flip()
+    return b                                                    # ... then turned so that +Z -> -Y and y -> Z
 
 def cyl_y(cx, cz, y0, y1, r):
     circle = rg.Circle(rg.Plane(pt(cx, min(y0, y1), cz), rg.Vector3d.YAxis), r)
@@ -322,8 +340,7 @@ cuts.append(box(ux - USB_W / 2, IY1 - 1, Z_TOP + USB_Z - USB_H / 2, ux + USB_W /
 sx = X(EP["microsd"]["x"])
 cuts.append(box(sx - SD_W / 2, IY1 - 1, Z_TOP + SD_Z - SD_H / 2, sx + SD_W / 2, OY1 + 1, Z_TOP + SD_Z + SD_H / 2))
 cuts.append(box(sx - SD_NOTCH_W / 2, IY1 - 1, Z_TOP + SD_Z + SD_H / 2 - 0.1, sx + SD_NOTCH_W / 2, OY1 + 1, Z_TOP + SD_Z + SD_H / 2 + SD_NOTCH_H))
-for b in EP["buttons"]:
-    cuts.append(cyl_y(X(b["x"]), Z_TOP + BTN_Z, IY1 - 1, OY1 + 1, BTN_HOLE_D / 2))
+# buttons: the tongues are cut after everything else, see BUTTON FLEXURES below
 # Qwiic jacks J5/J6 open toward the wall, 7.5 mm apart: one shared rectangular opening so both SH plugs reach them
 qxs = [feat(ref)[0] for ref in ("J5", "J6")]
 cuts.append(box(min(qxs) - QW_W / 2, IY1 - 1, Z_TOP + QW_Z - QW_H / 2, max(qxs) + QW_W / 2, OY1 + 1, Z_TOP + QW_Z + QW_H / 2))
@@ -337,6 +354,113 @@ for ref in ("PS1", "K1"):
 cuts.append(cut(rounded_box(IX0 - 0.6, IY0 - 0.6, Z_CASE_TOP - LID_LIP, IX1 + 0.6, IY1 + 0.6, Z_CASE_TOP + 1, 3.4),
                 [rounded_box(IX0, IY0, Z_CASE_TOP - LID_LIP - 1, IX1, IY1, Z_CASE_TOP + 2, 4.0 - WALL)]))
 base = cut(base, cuts)
+
+# ----------------------------------------------------------------------------- BUTTON FLEXURES ("diving boards")
+# Tongue coordinates: s along the tongue from the plunger centre toward the tip, n across it.
+N_BTN = len(EP["buttons"])
+_C45 = math.sqrt(0.5)
+BTN_ZC = Z_TOP + BTN_Z
+def flex_xz(i, s, n):
+    """model (x, z) of tongue point (s, n) of button i"""
+    return (X(EP["buttons"][i]["x"]) + (n - s) * _C45, BTN_ZC + (s + n) * _C45)
+_S1 = BTN_PAD_TIP                                    # tongue tip
+_S0 = -BTN_BEAM_L - BTN_ROOT                         # end of the thinned zone, past the root
+_NO = BTN_BEAM_W / 2 + BTN_SLOT                      # outer edge of the slots
+_NM = BTN_BEAM_W / 2 + BTN_SLOT / 2                  # slot centre line
+_RC = [(-BTN_BEAM_L, sg * _NM) for sg in (-1, 1)]    # relief hole centres at the slot ends
+def flex_rect(i, s0, s1, n0, n1):
+    return [flex_xz(i, s, n) for (s, n) in ((s0, n0), (s1, n0), (s1, n1), (s0, n1))]
+def flex_u(i):
+    return [flex_xz(i, s, n) for (s, n) in ((-BTN_BEAM_L, -_NO), (_S1 + BTN_SLOT, -_NO), (_S1 + BTN_SLOT, _NO), (-BTN_BEAM_L, _NO),
+                                             (-BTN_BEAM_L, BTN_BEAM_W / 2), (_S1, BTN_BEAM_W / 2), (_S1, -BTN_BEAM_W / 2), (-BTN_BEAM_L, -BTN_BEAM_W / 2))]
+def flex_cut(i):
+    """everything cut for button i, as convex pieces in the wall plane: the thinned zone with its slots, the relief holes"""
+    r = BTN_RELIEF_D / 2
+    return [flex_rect(i, _S0, _S1 + BTN_SLOT, -_NO, _NO)] + [flex_rect(i, cs - r, cs + r, cn - r, cn + r) for (cs, cn) in _RC]
+def _seg_d(p, a, b):
+    ax, ay = b[0] - a[0], b[1] - a[1]; t = max(0.0, min(1.0, ((p[0] - a[0]) * ax + (p[1] - a[1]) * ay) / (ax * ax + ay * ay)))
+    return math.hypot(p[0] - a[0] - t * ax, p[1] - a[1] - t * ay)
+def _inside(p, poly):
+    sg = [(poly[(k + 1) % len(poly)][0] - q[0]) * (p[1] - q[1]) - (poly[(k + 1) % len(poly)][1] - q[1]) * (p[0] - q[0]) for k, q in enumerate(poly)]
+    return all(v >= 0 for v in sg) or all(v <= 0 for v in sg)
+def poly_gap(A, B):
+    """distance between two convex polygons (0 when a corner of one lies in the other)"""
+    if any(_inside(q, B) for q in A) or any(_inside(q, A) for q in B): return 0.0
+    return min(min(_seg_d(q, B[k], B[(k + 1) % len(B)]) for q in A for k in range(len(B))),
+               min(_seg_d(q, A[k], A[(k + 1) % len(A)]) for q in B for k in range(len(A))))
+def _wr(x0, x1, z0, z1): return [(x0, z0), (x1, z0), (x1, z1), (x0, z1)]
+WALL_OPENINGS = {"USB-C": _wr(ux - USB_W / 2, ux + USB_W / 2, Z_TOP + USB_Z - USB_H / 2, Z_TOP + USB_Z + USB_H / 2),
+                 "microSD": _wr(sx - SD_W / 2, sx + SD_W / 2, Z_TOP + SD_Z - SD_H / 2, Z_TOP + SD_Z + SD_H / 2),
+                 "microSD notch": _wr(sx - SD_NOTCH_W / 2, sx + SD_NOTCH_W / 2, Z_TOP + SD_Z + SD_H / 2, Z_TOP + SD_Z + SD_H / 2 + SD_NOTCH_H),
+                 "Qwiic": _wr(min(qxs) - QW_W / 2, max(qxs) + QW_W / 2, Z_TOP + QW_Z - QW_H / 2, Z_TOP + QW_Z + QW_H / 2),
+                 "antenna blister": _wr(ax0 - WALL_IF, ax1 + ANT_WALL_R, 0, Z_CASE_TOP)}
+BTN_PAD_T = WALL_IF - (BTN_TIP - GAP_IF + BTN_GAP)   # what is left of the wall at the pad
+BTN_DEFL = BTN_GAP + BTN_TRAVEL                      # pad travel at the plunger to close the switch
+BTN_STRAIN = 1.5 * BTN_BEAM_T * BTN_DEFL / BTN_BEAM_L ** 2
+BTN_K = PETG_E * BTN_BEAM_W * BTN_BEAM_T ** 3 / (4 * BTN_BEAM_L ** 3)   # N/mm at the plunger
+BTN_LANDS = {}
+for _i in range(N_BTN):
+    _cutp = flex_cut(_i)
+    assert min(z for _q in _cutp for (_x, z) in _q) >= WALL + 0.5, "button %d: the flexure runs into the floor" % (_i + 1)
+    assert max(z for _q in _cutp for (_x, z) in _q) <= Z_CASE_TOP - LID_LIP - 2.0, "button %d: the flexure runs into the lid lip" % (_i + 1)
+    assert max(x for _q in _cutp for (x, _z) in _q) <= IX1 - (4.0 - WALL) - 1.0, "button %d: the flexure runs into the case corner" % (_i + 1)
+    _others = [("tongue -> " + k, [v]) for k, v in WALL_OPENINGS.items()] + [("between tongues", flex_cut(j)) for j in range(N_BTN) if j != _i]
+    for _k, _polys in _others:
+        _d = min(poly_gap(a, b) for a in _cutp for b in _polys)
+        if _k not in BTN_LANDS or _d < BTN_LANDS[_k][0]: BTN_LANDS[_k] = (_d, _i + 1)
+    _reach = (EP["buttons"][_i]["width"] + EP["buttons"][_i]["height"]) / 2 * _C45      # plunger face, seen along / across the tongue
+    assert BTN_BEAM_W / 2 - _reach >= BTN_PAD_MARGIN - 1e-9 and min(BTN_PAD_TIP, BTN_PAD_L) - _reach >= BTN_PAD_MARGIN - 1e-9, \
+        "button %d: the pad does not cover the plunger face by %.1f mm" % (_i + 1, BTN_PAD_MARGIN)
+assert BTN_TIP - GAP_IF + BTN_GAP > 0, "the plunger stops short of the wall: the pad would have to stand proud of the inner face"
+assert BTN_PAD_T >= BTN_BEAM_T, "the pad is thinner than the tongue"
+assert BTN_TRAVEL <= BTN_TIP - 0.05 - 0.2, "the pad meets the switch housing before the switch closes"   # plunger stands 0.85 mm proud of it
+assert BTN_RELIEF_D > BTN_SLOT and BTN_ROOT >= BTN_RELIEF_D / 2, "relief holes: smaller than the slot, or outside the thinned zone"
+assert BTN_SLOT >= 0.45, "a slot under 0.45 mm welds shut on a 0.4 mm nozzle"
+assert BTN_STRAIN <= BTN_STRAIN_MAX, "button tongue: %.2f %% bending strain at the root, over %.1f %%" % (BTN_STRAIN * 100, BTN_STRAIN_MAX * 100)
+for _k, (_d, _i) in BTN_LANDS.items():
+    assert _d >= BTN_LAND - 1e-9, "%s: %.2f mm of wall left at button %d, under %.1f" % (_k, _d, _i, BTN_LAND)
+# Cut in four passes so that no cutter face lies in a face that is already there: the slots, the relief holes, then the
+# thinned zone (root zone full width, the rest ending in the middle of the slots) and last the shallower pad pocket.
+_yi = IY1 - 0.2                                      # start just inside the cavity (the H2 standoff is 0.8 mm behind the wall)
+def _plan(i, s_end):
+    """thinned zone in the wall plane: full width past the slot ends, then narrowed to the slot centre lines"""
+    sw = -BTN_BEAM_L + 0.2
+    return [flex_xz(i, s, n) for (s, n) in ((_S0, -_NO), (sw, -_NO), (sw, -_NM), (s_end, -_NM), (s_end, _NM), (sw, _NM), (sw, _NO), (_S0, _NO))]
+base = cut(base, [wall_solid(flex_u(i), _yi, OY1 + 1) for i in range(N_BTN)])
+base = cut(base, [cyl_y(flex_xz(i, cs, cn)[0], flex_xz(i, cs, cn)[1], _yi, OY1 + 1, BTN_RELIEF_D / 2) for i in range(N_BTN) for (cs, cn) in _RC])
+base = cut(base, [wall_solid(_plan(i, -BTN_PAD_L), _yi, OY1 - BTN_BEAM_T) for i in range(N_BTN)])
+base = cut(base, [wall_solid(flex_rect(i, -BTN_PAD_L - 0.5, _S1 + BTN_SLOT / 2, -_NM, _NM), _yi, IY1 + BTN_TIP - GAP_IF + BTN_GAP) for i in range(N_BTN)])
+assert base.IsSolid and base.IsValid, "the base is not a closed solid after the button flexures"
+
+def flex_report(base):
+    """The tongues as built: every slot open and as wide as drawn (5 places per tongue), the wall left at the tongue,
+    its root and the pad.  Slot width = twice the distance from a point on the slot centre line to the base; thickness =
+    the length of a line through the wall that lies inside the base."""
+    ym = OY1 - BTN_BEAM_T / 2
+    w, t = [], {"beam": [], "root": [], "pad": []}
+    for i in range(N_BTN):
+        for (s, n) in (((_S1 - BTN_BEAM_L) / 2, -_NM), ((_S1 - BTN_BEAM_L) / 2, _NM), (_S1 + BTN_SLOT / 2, 0.0), (-BTN_BEAM_L + 1.0, -_NM), (-BTN_BEAM_L + 1.0, _NM)):
+            x, z = flex_xz(i, s, n); p = pt(x, ym, z)
+            assert not base.IsPointInside(p, 0.001, True), "button %d: a slot is not open" % (i + 1)
+            w.append(2 * p.DistanceTo(base.ClosestPoint(p)))
+        for tag, s in (("beam", -(BTN_BEAM_L + BTN_PAD_L) / 2), ("root", -BTN_BEAM_L - BTN_ROOT / 2), ("pad", 0.0)):
+            x, z = flex_xz(i, s, 0.0)
+            ok, _crv, hits = rg.Intersect.Intersection.CurveBrep(rg.LineCurve(pt(x, IY1 - 0.15, z), pt(x, OY1 + 1.5, z)), base, TOL)
+            ys = sorted(h.Y for h in (hits or []))
+            assert len(ys) >= 2, "button %d: no wall at the tongue %s" % (i + 1, tag)
+            t[tag].append(ys[-1] - ys[0])
+    print("Button flexures, %d tongues measured on the built base:" % N_BTN)
+    print("  %-72s %.2f .. %.2f mm  (drawn %.2f)" % ("slot width, 5 places per tongue", min(w), max(w), BTN_SLOT))
+    for tag, label, want in (("beam", "(mid length)", BTN_BEAM_T), ("root", "root, past the slot ends", BTN_BEAM_T), ("pad", "pad, over the plunger", BTN_PAD_T)):
+        print("  %-72s %.2f .. %.2f mm  (drawn %.2f)" % ("wall left at the tongue " + label, min(t[tag]), max(t[tag]), want))
+        assert all(abs(v - want) < 0.02 for v in t[tag]), "tongue %s thickness is off: %s" % (tag, t[tag])
+    assert all(abs(v - BTN_SLOT) < 0.02 for v in w), "a button slot is not %.2f mm wide: %s" % (BTN_SLOT, w)
+    for k in sorted(BTN_LANDS):
+        print("  %-72s min %.2f mm  (button %d, need %.1f)" % ("wall left, " + k, BTN_LANDS[k][0], BTN_LANDS[k][1], BTN_LAND))
+    print("  %-72s %.2f mm at the plunger (%.2f gap + %.2f travel, the travel assumed)" % ("pad travel to close the switch", BTN_DEFL, BTN_GAP, BTN_TRAVEL))
+    print("  %-72s %.2f %% at the root (limit %.1f %%), %.1f N/mm: %.1f N for the tongue + %.1f N for the switch" % (
+        "bending strain / stiffness (PETG, E %.0f MPa)" % PETG_E, BTN_STRAIN * 100, BTN_STRAIN_MAX * 100, BTN_K, BTN_K * BTN_DEFL, BTN_FORCE))
+flex_report(base)
 add(base, "CASE::BASE", COL_BODY)
 
 # ----------------------------------------------------------------------------- LID
@@ -653,6 +777,13 @@ def board_check(meshes):
     for p in pts:
         ex, ey, ez = max(dx0 - p.X, 0, p.X - dx1), max(dy0 - p.Y, 0, p.Y - dy1), max(dz0 - p.Z, 0, p.Z - dz1)
         note("parts -> display module (PCB + %.1f mm behind it)" % OLED_BACK, math.sqrt(ex * ex + ey * ey + ez * ez), p)
+    # the button pads against the switch plungers: the gap the tongues are designed round, measured on the board model
+    btn_gap = []
+    for i in range(N_BTN):
+        bx = X(EP["buttons"][i]["x"])
+        tip = [p for p in pts if abs(p.X - bx) < 2.0 and p.Y > IY1 + 0.1 and abs(p.Z - BTN_ZC) < 1.5]
+        assert tip, "button %d: no plunger found past the inner wall face" % (i + 1)
+        btn_gap.append((min(p.DistanceTo(base.ClosestPoint(p)) for p in tip), max(p.Y for p in tip) - BH))
     clen = sum(l.Length for (_, l) in cross)
     print("Assembly check, board model in the case (%d surface points of %d parts):" % (len(pts), len(meshes)))
     print("  board points inside the base or lid: %d, surface crossings: %d (%.2f mm)" % (len(inside), len(cross), clen))
@@ -663,7 +794,11 @@ def board_check(meshes):
         print("  INSIDE THE %s: near %s, board x %.2f y %.2f, %.2f mm above the board" % (part.upper(), near(p), p.X, BH - p.Y, p.Z - Z_TOP))
     for part, l in sorted(cross, key=lambda c: -c[1].Length)[:8]:
         print("  CROSSES THE %s: near %s, board x %.2f y %.2f, %.2f mm above the board" % (part.upper(), near(l.From), l.From.X, BH - l.From.Y, l.From.Z - Z_TOP))
+    print("  %-72s %.2f .. %.2f mm  (drawn %.2f; plunger tips %.2f .. %.2f mm past the board edge)" % (
+        "button pad -> plunger tip, %d switches" % N_BTN, min(g for g, _ in btn_gap), max(g for g, _ in btn_gap), BTN_GAP,
+        min(y for _, y in btn_gap), max(y for _, y in btn_gap)))
     assert not inside and clen < 0.5, "the board model interferes with the case"
+    assert all(abs(g - BTN_GAP) < 0.08 for g, _ in btn_gap), "a button pad is not %.2f mm from its plunger: %s" % (BTN_GAP, btn_gap)
     assert res["parts -> lid"][0] >= 1.0, "a part is closer than 1 mm to the lid"
     assert res["parts -> display module (PCB + %.1f mm behind it)" % OLED_BACK][0] >= 0.3, "a part touches the display module"
     assert res["board edge -> walls"][0] >= GAP_IF - 0.15, "board edge closer to a wall than GAP_IF"

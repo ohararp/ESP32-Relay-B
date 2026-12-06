@@ -1,0 +1,484 @@
+{
+ "commands": [
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "OLED_PCB_W",
+    "expression": "35.5 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "OLED_PCB_H",
+    "expression": "33.7 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "OLED_PCB_T",
+    "expression": "1.6 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "OLED_HOLE_DX",
+    "expression": "30.3 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "OLED_HOLE_DY",
+    "expression": "28.0 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "OLED_HOLE_D",
+    "expression": "3.0 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "OLED_WIN_W",
+    "expression": "31.5 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "OLED_WIN_H",
+    "expression": "17.0 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "OLED_WIN_DY",
+    "expression": "1.0 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "OLED_GLASS",
+    "expression": "1.85 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "OLED_GLASS_W",
+    "expression": "34.5 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "OLED_GLASS_H",
+    "expression": "23.0 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "OLED_BACK",
+    "expression": "1.5 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "OLED_FLAT_POST",
+    "expression": "2.6 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "OLED_FLAT_PEG",
+    "expression": "1.5 mm"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "length": "(OLED_PCB_W/2) - (-OLED_PCB_W/2)",
+    "width": "(OLED_PCB_H/2) - (-OLED_PCB_H/2)",
+    "height": "(0) - (-OLED_PCB_T)",
+    "corner": [
+     "-OLED_PCB_W/2",
+     "-OLED_PCB_H/2",
+     "-OLED_PCB_T"
+    ],
+    "operation": "new",
+    "name": "PCB",
+    "body_name": "OledPCB"
+   }
+  },
+  {
+   "command": "solid.fillet",
+   "params": {
+    "edges": [
+     [
+      -17.75,
+      -16.85,
+      -0.8
+     ],
+     [
+      -17.75,
+      16.85,
+      -0.8
+     ],
+     [
+      17.75,
+      -16.85,
+      -0.8
+     ],
+     [
+      17.75,
+      16.85,
+      -0.8
+     ]
+    ],
+    "radius": "1.0",
+    "body": "OledPCB",
+    "name": "PCBCorners"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "radius": "OLED_HOLE_D/2",
+    "height": "(1) - (-OLED_PCB_T - 1)",
+    "base": [
+     "-1*OLED_HOLE_DX/2",
+     "-1*OLED_HOLE_DY/2",
+     "-OLED_PCB_T - 1"
+    ],
+    "axis": "Z",
+    "operation": "cut",
+    "targets": [
+     "OledPCB"
+    ],
+    "name": "Hole1"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "radius": "OLED_HOLE_D/2",
+    "height": "(1) - (-OLED_PCB_T - 1)",
+    "base": [
+     "-1*OLED_HOLE_DX/2",
+     "1*OLED_HOLE_DY/2",
+     "-OLED_PCB_T - 1"
+    ],
+    "axis": "Z",
+    "operation": "cut",
+    "targets": [
+     "OledPCB"
+    ],
+    "name": "Hole2"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "radius": "OLED_HOLE_D/2",
+    "height": "(1) - (-OLED_PCB_T - 1)",
+    "base": [
+     "1*OLED_HOLE_DX/2",
+     "-1*OLED_HOLE_DY/2",
+     "-OLED_PCB_T - 1"
+    ],
+    "axis": "Z",
+    "operation": "cut",
+    "targets": [
+     "OledPCB"
+    ],
+    "name": "Hole3"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "radius": "OLED_HOLE_D/2",
+    "height": "(1) - (-OLED_PCB_T - 1)",
+    "base": [
+     "1*OLED_HOLE_DX/2",
+     "1*OLED_HOLE_DY/2",
+     "-OLED_PCB_T - 1"
+    ],
+    "axis": "Z",
+    "operation": "cut",
+    "targets": [
+     "OledPCB"
+    ],
+    "name": "Hole4"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "length": "(OLED_GLASS_W/2) - (-OLED_GLASS_W/2)",
+    "width": "(-OLED_HOLE_DY/2 + OLED_FLAT_PEG + OLED_GLASS_H) - (-OLED_HOLE_DY/2 + OLED_FLAT_PEG)",
+    "height": "(OLED_GLASS) - (0)",
+    "corner": [
+     "-OLED_GLASS_W/2",
+     "-OLED_HOLE_DY/2 + OLED_FLAT_PEG",
+     "0"
+    ],
+    "operation": "new",
+    "name": "Glass",
+    "body_name": "OledGlass"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "length": "(14.7) - (-14.7)",
+    "width": "(OLED_WIN_DY + 7.35) - (OLED_WIN_DY - 7.35)",
+    "height": "(OLED_GLASS + 0.02) - (OLED_GLASS)",
+    "corner": [
+     "-14.7",
+     "OLED_WIN_DY - 7.35",
+     "OLED_GLASS"
+    ],
+    "operation": "new",
+    "name": "Active",
+    "body_name": "OledActive"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "length": "(OLED_PCB_W/2 - 4) - (-OLED_PCB_W/2 + 4)",
+    "width": "(OLED_PCB_H/2 - 5) - (-OLED_PCB_H/2 + 1)",
+    "height": "(-OLED_PCB_T) - (-OLED_PCB_T - OLED_BACK)",
+    "corner": [
+     "-OLED_PCB_W/2 + 4",
+     "-OLED_PCB_H/2 + 1",
+     "-OLED_PCB_T - OLED_BACK"
+    ],
+    "operation": "new",
+    "name": "Back",
+    "body_name": "OledBack"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "length": "(5.08) - (-5.08)",
+    "width": "(OLED_PCB_H/2 - 1.8 + 1.27) - (OLED_PCB_H/2 - 1.8 - 1.27)",
+    "height": "(-OLED_PCB_T) - (-OLED_PCB_T - 2.54)",
+    "corner": [
+     "-5.08",
+     "OLED_PCB_H/2 - 1.8 - 1.27",
+     "-OLED_PCB_T - 2.54"
+    ],
+    "operation": "new",
+    "name": "Header",
+    "body_name": "OledHeader"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "length": "(-3.49) - (-4.13)",
+    "width": "(OLED_PCB_H/2 - 1.8 + 0.32) - (OLED_PCB_H/2 - 1.8 - 1.27 - 6.0)",
+    "height": "(-OLED_PCB_T - 0.95) - (-OLED_PCB_T - 1.59)",
+    "corner": [
+     "-4.13",
+     "OLED_PCB_H/2 - 1.8 - 1.27 - 6.0",
+     "-OLED_PCB_T - 1.59"
+    ],
+    "operation": "new",
+    "name": "PinLeg1",
+    "body_name": "OledPin1"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "length": "(-3.49) - (-4.13)",
+    "width": "(OLED_PCB_H/2 - 1.8 + 0.32) - (OLED_PCB_H/2 - 1.8 - 0.32)",
+    "height": "(1.0) - (-OLED_PCB_T - 1.59)",
+    "corner": [
+     "-4.13",
+     "OLED_PCB_H/2 - 1.8 - 0.32",
+     "-OLED_PCB_T - 1.59"
+    ],
+    "operation": "join",
+    "name": "PinStub1",
+    "targets": [
+     "OledPin1"
+    ]
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "length": "(-0.95) - (-1.59)",
+    "width": "(OLED_PCB_H/2 - 1.8 + 0.32) - (OLED_PCB_H/2 - 1.8 - 1.27 - 6.0)",
+    "height": "(-OLED_PCB_T - 0.95) - (-OLED_PCB_T - 1.59)",
+    "corner": [
+     "-1.59",
+     "OLED_PCB_H/2 - 1.8 - 1.27 - 6.0",
+     "-OLED_PCB_T - 1.59"
+    ],
+    "operation": "new",
+    "name": "PinLeg2",
+    "body_name": "OledPin2"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "length": "(-0.95) - (-1.59)",
+    "width": "(OLED_PCB_H/2 - 1.8 + 0.32) - (OLED_PCB_H/2 - 1.8 - 0.32)",
+    "height": "(1.0) - (-OLED_PCB_T - 1.59)",
+    "corner": [
+     "-1.59",
+     "OLED_PCB_H/2 - 1.8 - 0.32",
+     "-OLED_PCB_T - 1.59"
+    ],
+    "operation": "join",
+    "name": "PinStub2",
+    "targets": [
+     "OledPin2"
+    ]
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "length": "(1.59) - (0.95)",
+    "width": "(OLED_PCB_H/2 - 1.8 + 0.32) - (OLED_PCB_H/2 - 1.8 - 1.27 - 6.0)",
+    "height": "(-OLED_PCB_T - 0.95) - (-OLED_PCB_T - 1.59)",
+    "corner": [
+     "0.95",
+     "OLED_PCB_H/2 - 1.8 - 1.27 - 6.0",
+     "-OLED_PCB_T - 1.59"
+    ],
+    "operation": "new",
+    "name": "PinLeg3",
+    "body_name": "OledPin3"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "length": "(1.59) - (0.95)",
+    "width": "(OLED_PCB_H/2 - 1.8 + 0.32) - (OLED_PCB_H/2 - 1.8 - 0.32)",
+    "height": "(1.0) - (-OLED_PCB_T - 1.59)",
+    "corner": [
+     "0.95",
+     "OLED_PCB_H/2 - 1.8 - 0.32",
+     "-OLED_PCB_T - 1.59"
+    ],
+    "operation": "join",
+    "name": "PinStub3",
+    "targets": [
+     "OledPin3"
+    ]
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "length": "(4.13) - (3.49)",
+    "width": "(OLED_PCB_H/2 - 1.8 + 0.32) - (OLED_PCB_H/2 - 1.8 - 1.27 - 6.0)",
+    "height": "(-OLED_PCB_T - 0.95) - (-OLED_PCB_T - 1.59)",
+    "corner": [
+     "3.49",
+     "OLED_PCB_H/2 - 1.8 - 1.27 - 6.0",
+     "-OLED_PCB_T - 1.59"
+    ],
+    "operation": "new",
+    "name": "PinLeg4",
+    "body_name": "OledPin4"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "length": "(4.13) - (3.49)",
+    "width": "(OLED_PCB_H/2 - 1.8 + 0.32) - (OLED_PCB_H/2 - 1.8 - 0.32)",
+    "height": "(1.0) - (-OLED_PCB_T - 1.59)",
+    "corner": [
+     "3.49",
+     "OLED_PCB_H/2 - 1.8 - 0.32",
+     "-OLED_PCB_T - 1.59"
+    ],
+    "operation": "join",
+    "name": "PinStub4",
+    "targets": [
+     "OledPin4"
+    ]
+   }
+  },
+  {
+   "command": "appearance.assign",
+   "params": {
+    "bodies": [
+     "OledPCB"
+    ],
+    "color": "#143c82"
+   }
+  },
+  {
+   "command": "appearance.assign",
+   "params": {
+    "bodies": [
+     "OledGlass"
+    ],
+    "color": "#0f0f12"
+   }
+  },
+  {
+   "command": "appearance.assign",
+   "params": {
+    "bodies": [
+     "OledActive"
+    ],
+    "color": "#3c82c8"
+   }
+  },
+  {
+   "command": "appearance.assign",
+   "params": {
+    "bodies": [
+     "OledBack"
+    ],
+    "color": "#464646"
+   }
+  },
+  {
+   "command": "appearance.assign",
+   "params": {
+    "bodies": [
+     "OledHeader"
+    ],
+    "color": "#191919"
+   }
+  },
+  {
+   "command": "appearance.assign",
+   "params": {
+    "bodies": [
+     "OledPin1",
+     "OledPin2",
+     "OledPin3",
+     "OledPin4"
+    ],
+    "color": "#d2b45a"
+   }
+  }
+ ]
+}
