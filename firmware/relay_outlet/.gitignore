@@ -1,0 +1,20 @@
+# ESP-IDF build output
+build/
+
+# Managed components — restored from dependencies.lock via `idf.py reconfigure`
+managed_components/
+
+# Local build config, generated from sdkconfig.defaults
+sdkconfig
+sdkconfig.old
+
+# macOS / editors
+.DS_Store
+*.swp
+*.swo
+.cache/
+.vscode/
+compile_commands.json
+
+# Extra build directories (one per ESP-IDF version)
+build-*/

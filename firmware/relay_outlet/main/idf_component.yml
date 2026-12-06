@@ -1,0 +1,6 @@
+dependencies:
+  idf: ">=6.0"
+  espressif/mdns: "*"
+  espressif/led_strip: "*"
+  espressif/mqtt: "*"
+  espressif/cjson: "*"

@@ -1,0 +1,48 @@
+# Target: ESP32-S3-WROOM-1-N16R8 on the ESP32-Relay-B board (rev B)
+CONFIG_IDF_TARGET="esp32s3"
+
+# 16 MB flash
+CONFIG_ESPTOOLPY_FLASHSIZE_16MB=y
+CONFIG_ESPTOOLPY_FLASHMODE_QIO=y
+
+# 8 MB octal PSRAM (live sample ring, relay event ring)
+CONFIG_SPIRAM=y
+CONFIG_SPIRAM_MODE_OCT=y
+CONFIG_SPIRAM_SPEED_80M=y
+CONFIG_SPIRAM_TRY_ALLOCATE_WIFI_LWIP=y
+# Keep booting (without PSRAM) if the module differs from N16R8.
+CONFIG_SPIRAM_IGNORE_NOTFOUND=y
+
+# Console on the native USB-C port (USB Serial/JTAG); UART0 is only on test pads.
+CONFIG_ESP_CONSOLE_USB_SERIAL_JTAG=y
+
+# Custom partition table: two OTA app slots for firmware upload from the web page
+CONFIG_PARTITION_TABLE_CUSTOM=y
+CONFIG_PARTITION_TABLE_CUSTOM_FILENAME="partitions.csv"
+
+# OTA rollback: a new image boots as "pending" and is reverted by the bootloader
+# unless the app confirms it with esp_ota_mark_app_valid_cancel_rollback().
+CONFIG_BOOTLOADER_APP_ROLLBACK_ENABLE=y
+
+# GPIO ISRs for the meter pulses and the zero-cross detector must run with the flash cache off.
+CONFIG_GPIO_CTRL_FUNC_IN_IRAM=y
+# The zero-cross relay timer fires from the esp_timer ISR for low jitter.
+CONFIG_ESP_TIMER_SUPPORTS_ISR_DISPATCH_METHOD=y
+
+# FATFS long file names for the SD card logs
+CONFIG_FATFS_LFN_HEAP=y
+CONFIG_FATFS_MAX_LFN=255
+
+# Main task touches FATFS during init
+CONFIG_ESP_MAIN_TASK_STACK_SIZE=8192
+
+# HTTP server
+CONFIG_HTTPD_MAX_REQ_HDR_LEN=1024
+
+# SNTP
+CONFIG_LWIP_SNTP_MAX_SERVERS=2
+
+# Several browsers plus the MQTT connection at once
+CONFIG_LWIP_MAX_SOCKETS=16
+
+CONFIG_LOG_MAXIMUM_LEVEL_INFO=y

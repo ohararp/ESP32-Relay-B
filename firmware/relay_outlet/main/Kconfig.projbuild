@@ -1,0 +1,29 @@
+menu "Relay Outlet Configuration"
+
+    config OUTLET_HOSTNAME
+        string "Default hostname"
+        default "relay-b"
+        help
+            Default network / mDNS hostname. Used until a hostname is saved
+            from the web page.
+
+    config OUTLET_NTP_SERVER
+        string "Default NTP server"
+        default "pool.ntp.org"
+
+    config OUTLET_TZ
+        string "Default time zone (POSIX TZ string)"
+        default "EST5EDT,M3.2.0/2,M11.1.0"
+        help
+            Default time zone. Used until a time zone is saved from the web page.
+
+    config OUTLET_SIM_SIGNALS
+        bool "Bench test: generate meter and zero-cross signals internally"
+        default n
+        help
+            Drives square waves onto the CF, CF1 and zero-cross inputs from
+            inside the chip so the firmware can be exercised on a bare module
+            or a YD-ESP32-S3 breakout. NEVER enable this in a build for the
+            ESP32-Relay-B board: the pins would fight the optocouplers.
+
+endmenu
