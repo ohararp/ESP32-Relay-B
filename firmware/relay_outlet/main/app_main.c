@@ -1,6 +1,4 @@
 // ESP32-Relay-B metered outlet firmware: start-up.
-#include <stdio.h>
-
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
 #include "driver/gpio.h"
@@ -12,23 +10,14 @@
 #include "board.h"
 #include "i2c_bus.h"
 #include "net_wifi.h"
+#include "relay_ctrl.h"
 #include "rgb.h"
 #include "settings.h"
 #include "sntp_time.h"
+#include "ui.h"
+#include "zcd.h"
 
 static const char *TAG = "app";
-
-// The relay must be off before anything else runs.
-static void relay_safe_off(void)
-{
-    gpio_config_t io = {
-        .pin_bit_mask = 1ULL << BOARD_RELAY_GPIO,
-        .mode = GPIO_MODE_OUTPUT,
-        .pull_down_en = GPIO_PULLDOWN_ENABLE,
-    };
-    gpio_config(&io);
-    gpio_set_level(BOARD_RELAY_GPIO, 0);
-}
 
 static void gpio_setup(void)
 {
@@ -101,7 +90,7 @@ static void confirm_ota_image(void)
 
 void app_main(void)
 {
-    relay_safe_off();
+    relay_ctrl_init(BOARD_RELAY_GPIO); // relay off before anything else runs
 
     esp_err_t err = nvs_flash_init();
     if (err == ESP_ERR_NVS_NO_FREE_PAGES || err == ESP_ERR_NVS_NEW_VERSION_FOUND) {
@@ -112,10 +101,18 @@ void app_main(void)
     ESP_ERROR_CHECK(settings_init());
 
     gpio_setup();
+    // Interrupt handlers for the zero-cross and meter inputs stay in RAM so
+    // flash writes (settings, logs, firmware upload) do not delay them.
+    ESP_ERROR_CHECK(gpio_install_isr_service(ESP_INTR_FLAG_IRAM));
+    ESP_ERROR_CHECK(zcd_init(BOARD_ZCD_GPIO));
+
     if (i2c_bus_init(BOARD_I2C_SDA_GPIO, BOARD_I2C_SCL_GPIO) == ESP_OK) {
         probe_bus();
     }
     rgb_init(BOARD_RGB_GPIO);
+
+    relay_ctrl_start(); // applies the power-on state
+    ui_start();
 
     sntp_time_setup_tz();
     ESP_ERROR_CHECK(net_wifi_start(setup_requested()));
@@ -124,10 +121,4 @@ void app_main(void)
     confirm_ota_image();
 
     ESP_LOGI(TAG, "relay_outlet started");
-    bool on = false;
-    while (true) {
-        on = !on;
-        gpio_set_level(BOARD_LED_GPIO, on);
-        vTaskDelay(pdMS_TO_TICKS(500));
-    }
 }
