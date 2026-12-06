@@ -1,0 +1,172 @@
+# relay_outlet: metered, networked outlet firmware (ESP-IDF)
+
+Firmware that makes the ESP32-Relay-B board (rev B) a general-purpose switched outlet with power metering:
+
+- **Local control**: three side buttons and the lid display (1.3" SH1106, 128 x 64).
+- **Web page** on the local network: relay button and countdown timer, live readings, history chart
+  (2 hours / day / week), energy per day, weekly schedule, settings, calibration, CSV log download, firmware upload.
+- **Metering** with the BL0937B: power, voltage, current, power factor, energy (lifetime and per day), cost.
+- **Zero-cross switching**: the relay is driven one operate / release time ahead of a predicted mains zero crossing.
+- **Logging** to the microSD card, one CSV per day, and a 15-day history in RAM for the charts.
+- **MQTT** with Home Assistant discovery (off until a broker is set).
+- **Wi-Fi setup** through the outlet's own access point; NTP time with a configurable time zone.
+- **Behaviours**: state after a power cut, schedules, countdown timer, overload cutoff.
+
+The Qwiic ports are not used. The pin map, the meter scale factors and the hardware bring-up order are in
+[`../README.md`](../README.md); the one place for GPIO numbers in the code is `main/board.h`.
+
+> **Status (2026-12-06): written before the boards arrived.** Everything builds, the pure logic is unit-tested on the
+> host and the web page has been exercised against a mock device, but **nothing has run on hardware yet**: not the
+> display layout, the SD card, Wi-Fi setup, firmware upload, MQTT, or the zero-cross and meter timing. Expect to tune
+> at bring-up; the checklist is at the end of this file.
+
+## Build and flash
+
+ESP-IDF v6.0 or later (`main/idf_component.yml`). Built so far with **v6.0** only; v6.1.1 is the intended release
+version and its migration guide lists no change for any driver used here.
+
+```sh
+. ~/.espressif/tools/activate_idf_v6.0.sh     # or the activation script of a newer version
+cd firmware/relay_outlet
+idf.py build
+idf.py -p /dev/cu.usbmodemXXXX flash monitor  # first flash over USB-C: hold BOOT, tap RESET
+```
+
+Later updates go through **Device > Firmware update** on the web page (`build/relay_outlet.bin`). A new image that
+does not finish start-up is rolled back by the bootloader. A restart from the web page or after an upload puts the
+relay back in its previous state, but it is open for about two seconds while the chip restarts.
+
+To build with a second ESP-IDF version side by side, give it its own build directory:
+`idf.py -B build-v6.1 -D SDKCONFIG=build-v6.1/sdkconfig build`.
+
+## First start: Wi-Fi
+
+With no network saved the outlet starts an open access point named after its hostname (`relay-b-xxxx`, the last four
+digits come from the MAC address, so several outlets can coexist). Join it, open `http://192.168.4.1/`, pick the
+network and enter the password. The outlet restarts and is then at `http://relay-b-xxxx.local/`. The display shows
+these instructions while in setup mode.
+
+To change the network later: hold **B + C** while powering up, or use the menu item *Wi-Fi setup*.
+For bench work the network can be compiled in instead (`idf.py menuconfig` > *Relay Outlet Configuration* >
+*Bench only: Wi-Fi network name*); it is used only while nothing has been saved.
+
+## Buttons and display
+
+| Button | Normal | In the menu |
+|---|---|---|
+| **A** | Toggle the relay. After an overload trip the first press only clears the trip. | + |
+| **B** | Next page. Hold 1.5 s: settings menu. | Next item. Hold 1.5 s: save and leave. |
+| **C** | Graph page: next range (1 h / 24 h / 7 d). Other pages: display off. Hold 1.5 s: close the SD card. | - |
+
+Pages: **Power** (watts in large digits, volts, amps, power factor, frequency), **Energy** (today, cost, total,
+on-time), **Graph** (mean power as bars), **Network** (name, address, Wi-Fi, time, MQTT, SD card, mains).
+Menu: state after a power cut, countdown timer, overload limit, display policy, Wi-Fi setup. The menu saves and
+closes after 15 s without a press.
+
+The display switches off 2 minutes after the last button press unless a browser has the page open (or set
+*Display: Always on*). With the display off, B and C only light it; A always switches.
+
+RGB LED: green = idle and healthy, blue = relay on, yellow = no Wi-Fi, clock or SD card, red blinking = overload trip.
+The green LED blinks once a second while the firmware runs.
+
+## Behaviour details
+
+- **After a power cut**: stay off (default), switch on, or return to the previous state.
+- **Schedule**: up to 8 entries (time, on or off, weekdays), evaluated once per minute of local time and only while
+  the clock is set. An entry that falls in the hour skipped by a daylight-saving change does not run that day.
+- **Countdown timer**: switches on now and off after the chosen time; switching off any other way cancels it.
+- **Overload cutoff**: opens the relay when the current stays above the limit (default 16 A) for the delay
+  (default 10 s) and latches. Clear it with button A or on the web page. This is a convenience, not a safety device:
+  the branch breaker protects the wiring, and the 20 A path has no fuse on the board.
+- **Clock**: there is no battery-backed clock, so after power-up the time is unknown until the first NTP answer.
+  Until then nothing is logged and schedules do not run; switching and energy counting work normally.
+- **Energy total**: kept in the EEPROM (written every 0.01 kWh, at most once a minute, and when the relay opens),
+  so a power cut loses at most a minute of energy.
+- **Switching rate**: at most one switch per second.
+
+## SD card
+
+FAT32. Files in `/logs`:
+
+| File | Content |
+|---|---|
+| `YYYY-MM-DD.csv` | `epoch,iso8601,relay,power_w,voltage_v,current_a,pf,energy_kwh,freq_hz`. A row when the power changes by 1 W or 2 % (at most every 5 s), on every switch, and at least every 5 min. |
+| `daily.csv` | `date,energy_kwh,cost,on_minutes`, one line per finished day. |
+| `events.csv` | `epoch,iso8601,relay,source` for every switch (button, web, mqtt, schedule, timer, overload, boot). |
+
+The card can be pulled at any time; hold C first for a clean close. A new card is mounted automatically. After a
+restart the charts are refilled from the last 7 days on the card.
+
+## Calibration
+
+The meter reads within the tolerance of the shunt, divider and reference (a few percent) out of the box. To
+calibrate: connect a steady resistive load (100 W lamp or a heater) and a reference meter, open *Calibration* on
+the web page, type what the reference shows for volts, amps and watts, and apply. The three gains are stored.
+First check at bring-up: the voltage must read about 120 V. A reading of a few volts means the SEL polarity is
+inverted (see `SEL_LEVEL_CURRENT` in `components/bl0937/bl0937.c`).
+
+Zero-cross timing: *Settings > Relay closing time / opening time* are the relay's mechanical delays (defaults 8 ms
+and 5 ms). Tune them with a scope on the load side so the contact closes at the voltage zero.
+
+## MQTT and Home Assistant
+
+Set *MQTT broker* on the web page (for example `mqtt://192.168.1.10:1883`), optionally user and password; the outlet
+restarts and appears in Home Assistant as one device with a switch, the meter sensors and an overload indicator.
+
+| Topic | |
+|---|---|
+| `<hostname>/status` | `online` / `offline` (last will), retained |
+| `<hostname>/state` | JSON: `relay`, `overload`, `power`, `voltage`, `current`, `power_factor`, `energy`, `energy_today`, `frequency`, `rssi`, `source`; every 10 s and on every switch |
+| `<hostname>/relay/set` | `ON`, `OFF` or `TOGGLE` |
+
+## Security
+
+There is no login. Anyone on the local network can switch the relay, change settings and upload firmware, and the
+setup access point is open. Requests that change something must carry the header `X-Outlet: 1`, which stops a web
+page on another site from driving the outlet through a visitor's browser; it is not authentication. Keep the outlet
+off untrusted networks. The MQTT password is stored unencrypted in flash.
+
+## Code map
+
+| Component | Role |
+|---|---|
+| `main/` | `app_main.c` start-up order, `board.h` pins, `ui.c` buttons / display pages / LEDs, `sim_signals.c` bench signals |
+| `settings` | Everything changeable, as versioned NVS blobs: network, outlet, calibration, schedule |
+| `zcd`, `relay_ctrl` | Zero-cross tracker and the only code that drives the relay |
+| `bl0937`, `meter` | Pulse measurement; power, energy, cost, overload, logging decisions |
+| `live_buf`, `sd_log`, `eeprom_at24` | Chart history in PSRAM, SD card files, energy checkpoint |
+| `scheduler` | Weekly schedule and countdown timer |
+| `oled`, `rgb`, `i2c_bus` | Display driver and status LED |
+| `net_wifi`, `sntp_time`, `web_server`, `mqtt_ha` | Network |
+
+`i2c_bus`, `rgb`, and parts of `eeprom_at24`, `net_wifi`, `sntp_time`, `sd_log`, `oled`, `live_buf` and `web_server`
+come from the [attic-logger](https://github.com/ohararp/attic-logger) firmware.
+
+## Tests and tools
+
+```sh
+make -C test/host test            # unit tests of the pure logic, plain C on the host
+python3 tools/mock_device.py      # the web page with simulated data at http://localhost:8080/
+```
+
+Host tests cover the meter scale factors against `../README.md`, frequency measurement, the zero-cross tracker,
+energy checkpoint selection and corruption, overload timing, the SD logging decision and schedule evaluation.
+
+**Bench build without the board** (`sdkconfig.sim`): generates 120 V / 8.333 A / 1000 W / 60 Hz on the meter and
+zero-cross inputs from inside the chip, so the firmware can run on a bare ESP32-S3 module or the YD-ESP32-S3
+breakout (same pin map). **Never flash it to the ESP32-Relay-B board**: the pins would drive against the
+optocouplers. On a board that runs attic_logger it overwrites part of that firmware's EEPROM sample history.
+
+```sh
+idf.py -B build-sim -D SDKCONFIG=build-sim/sdkconfig -D "SDKCONFIG_DEFAULTS=sdkconfig.defaults;sdkconfig.sim" build
+```
+
+## Bring-up checklist (not done yet)
+
+1. USB only, no mains: boots, display pages, buttons, relay clicks from button A, I2C scan shows 0x50 and 0x3C,
+   SD card mounts, Wi-Fi setup, web page, firmware upload and a rollback with a deliberately bad image.
+2. Mains, no load, lid on: voltage about 120 V, mains frequency 60 Hz on the Network page, relay switches are
+   logged as "zero-cross".
+3. 100 W lamp: power, current, power factor; calibrate; pull the plug and check the energy total survives.
+4. Scope on the load: tune the closing and opening times.
+5. Leave it running for a day: day file, `daily.csv` at midnight, week chart after a restart, Home Assistant entities.

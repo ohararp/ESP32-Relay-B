@@ -1,7 +1,9 @@
 # ESP32-Relay-B firmware notes
 
 The board carries a bare ESP32-S3-WROOM-1 (N16R8) with native USB, so anything that targets a DevKitC-1 style
-board runs here: ESPHome (`esphome/esp32-relay-b.yaml`), the `attic_logger` ESP-IDF project, or Arduino.
+board runs here: the `relay_outlet` ESP-IDF project in this folder (a metered, networked outlet with a web page,
+display UI, SD logging and MQTT: see [`relay_outlet/README.md`](relay_outlet/README.md)), ESPHome
+(`esphome/esp32-relay-b.yaml`), the `attic_logger` ESP-IDF project, or Arduino.
 First flash over USB-C (hold BOOT, tap RESET, release BOOT; both are side buttons at the LV edge, right of the microSD), then OTA.
 
 ## Pin map (rev B)
@@ -70,6 +72,13 @@ The ZCD gives a symmetric pulse around every mains zero crossing. Firmware recip
 
 ESPHome: the stock `gpio` switch does not do this; wrap steps 1-3 in a small external component that exposes a
 `switch` and subscribe `relay` to it. The `pulse_counter` sensor in the YAML only checks that the ZCD is alive.
+
+## relay_outlet (ESP-IDF)
+
+`relay_outlet/` implements the two recipes above (pulse timestamps in GPIO interrupts with SEL cycling, and
+zero-cross timed switching with separate closing / opening lead times) together with the web page, display, SD card
+logs, schedules and MQTT. It was written before the boards arrived and has not run on hardware yet; its README
+has the bring-up checklist.
 
 ## attic_logger (ESP-IDF)
 
