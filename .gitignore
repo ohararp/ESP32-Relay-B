@@ -7,6 +7,12 @@ fp-info-cache
 .DS_Store
 .history/
 __pycache__/
+*.kicad_prl
+
+# Scratch renders, CAD backups and lock files
+tmp/
+*.stepbak
+.~*.lock
 
 # Large regenerable outputs (run tools/make_outputs.sh)
 out/autoroute/
