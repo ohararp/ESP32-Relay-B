@@ -347,3 +347,21 @@ Set the inserts with a soldering iron at about 220 C (PETG), flush with the surf
 clamp-bar counterbores are 6.0 x 3.2 mm, so the 5.5 x 3.0 mm cap heads sit flush; the lid ears have plain 4.0 mm holes
 (a counterbore there broke out through the side of the ear). The clamp posts stand 4 mm proud of
 the boss face and drop into pockets in the clamp bar, so the bar seats on the boss and the groove grips the cord.
+
+## Licence
+
+Copyright (c) 2026 OHARARP LLC.
+
+| What | Licence |
+|---|---|
+| Hardware: the KiCad project, the generator scripts in `tools/`, the enclosure in `case/`, the outputs in `out/` and `production/`, `bom/` and `docs/` | [CERN Open Hardware Licence Version 2 - Permissive](LICENSE) (`CERN-OHL-P-2.0`) |
+| Firmware: everything under `firmware/` | [MIT](firmware/LICENSE) |
+
+The hardware source is licensed under CERN-OHL-P v2. You may redistribute and modify it under the terms of that
+licence. It is distributed WITHOUT ANY EXPRESS OR IMPLIED WARRANTY, INCLUDING OF MERCHANTABILITY, SATISFACTORY QUALITY
+AND FITNESS FOR A PARTICULAR PURPOSE; see the licence for the applicable conditions. This is a mains-voltage design
+that has not been lab evaluated: anyone who builds it is responsible for its safety.
+
+Not covered, because it belongs to others: the symbols, footprints and 3D models in `libs/` that were imported from
+LCSC / EasyEDA or come from the part manufacturers; Chart.js in `firmware/relay_outlet/components/web_server/www/chart.min.js`
+(MIT, its notice is in the file); the 8 x 8 font in `firmware/relay_outlet/components/oled/include/font8x8.h` (public domain).
