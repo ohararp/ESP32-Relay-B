@@ -55,7 +55,7 @@ POS = {
  "R10": (108.0, 26.8, 90), "C8": (110.5, 26.8, 90),
  "R23": (118.0, 26.8, 90), "R22": (120.5, 26.8, 90), "R20": (123.0, 26.8, 90), "RZ3": (125.5, 29.5, 0),
  "SW1": (123.0, 2.4, 0), "SW2": (132.0, 2.4, 0),                       # RESET / BOOT: side-actuated at the edge, right of the microSD, above the coin cell
- "B1": (131.5, 15.0, 90),                                               # CR1220 holder (DNP)
+ "B1": (131.5, 15.0, 90),                                               # CR1220 holder
  "U6": (136.0, 29.0, 0), "C6": (141.0, 32.0, 90), "R6": (144.0, 26.0, 90), "R7": (144.0, 29.5, 90),
  "J8": (51.0, 30.68, 270),                                              # EXP header (DNP), pins x 51..28.1
  "TP1": (75.0, 29.8, 0), "TP2": (75.0, 32.3, 0), "TP3": (115.0, 18.5, 0),
@@ -117,6 +117,8 @@ for ref, c in comps.items():
     fp.SetPath(pcbnew.KIID_PATH("/" + c["tstamp"])); fp.SetSheetfile(f"{NAME}.kicad_sch"); fp.SetSheetname("/")
     if c["dnp"]:
         fp.SetAttributes(fp.GetAttributes() | pcbnew.FP_DNP)
+    if ref == "B1":            # the CR1220 cell in the holder (tools/make_3d_models.py); the holder's own model comes with the library footprint
+        m3_ = pcbnew.FP_3DMODEL(); m3_.m_Filename = "${KIPRJMOD}/libs/" + NAME + ".3dshapes/CR1220.wrl"; fp.Models().push_back(m3_)
     if c.get("nobom"):
         fp.SetAttributes(fp.GetAttributes() | pcbnew.FP_EXCLUDE_FROM_BOM)
     else:
@@ -571,8 +573,8 @@ def block(label, x0, y0, x1, y1, size=0.9):
 for args_ in (("ESP32-S3-WROOM-1 + USB-C / ESD\n(U1 J1 U3)", 36.0, 0.8, 69.2, 21.6),
               ("QWIIC x2 + OLED PORT (I2C)\nPWR LEDS", 8.0, 0.8, 35.5, 21.6),
               ("BUTTONS A B C + STATUS / RGB LED", 72.4, 0.8, 102.2, 21.6),
-              ("microSD +\nRTC U4 (DNP)", 102.7, 0.8, 118.4, 24.6),
-              ("RESET / BOOT\nCR1220 B1 (DNP)", 118.8, 0.8, 137.5, 21.6),
+              ("microSD +\nRTC U4", 102.7, 0.8, 118.4, 24.6),
+              ("RESET / BOOT\nCR1220 B1", 118.8, 0.8, 137.5, 21.6),
               ("EEPROM U6", 134.5, 25.0, 145.2, 33.6),
               ("OPTOS U8 U9 U10", 104.2, 25.2, 123.8, 42.8),
               ("ZCD ZC1", 124.2, 25.2, 134.0, 47.6),

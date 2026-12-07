@@ -1,5 +1,6 @@
 #! python 3
-"""3D models for the two parts that have no vendor model: the Mean Well IRM-10 supply (PS1) and the TR5 fuse (F1).
+"""3D models for the parts that have no vendor model: the Mean Well IRM-10 supply (PS1), the TR5 fuse (F1) and the
+CR1220 coin cell that sits in the B1 holder (a second model on that footprint; the holder is the Harwin vendor model).
 
 Run inside Rhino 8 (it writes the STEP files), like case/esp32_relay_b_case.py:
   "/Applications/Rhino 8.app/Contents/Resources/bin/rhinocode" script <path to this file, without spaces>
@@ -11,6 +12,8 @@ Model coordinates are the footprint's, with y flipped (KiCad: footprint y points
 board top.  Dimensions come from the datasheets:
   IRM-10: body 45.7 x 25.4 x 21.5 mm, pins 1.0 mm dia, 3.5 mm long          (meanwell.com IRM-10-SPEC.PDF)
   TR5:    body 8.5 mm dia x 8.0 mm, leads 0.6 mm dia on a 5.08 mm pitch     (Littelfuse 372 / 382 series)
+  CR1220: 12.5 mm dia x 2.0 mm (IEC 60086), + can up, 10 mm dia negative cap down.  Position from the S8411-45R model:
+          ring axis 0.7 mm off the footprint origin, cavity floor 1.58 mm above the board, 12.8 mm bore
 """
 import os, math
 import Rhino, System
@@ -19,6 +22,8 @@ import Rhino.Geometry as rg
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(HERE, "..", "libs", "ESP32-Relay-B.3dshapes")
 BODY, PIN = (30, 30, 30), (200, 200, 205)
+CELL = (214, 214, 218)
+CELL_Z = 1.75              # underside of the cell: cavity floor 1.58 mm + the lower contact spring
 BOARD_T = 1.6
 
 def box(x0, y0, z0, x1, y1, z1):
@@ -33,6 +38,7 @@ PARTS = {
                        [(cyl(px, -py, -3.5, 0, 0.5), PIN) for (px, py) in ((0, 0), (0, 10.75), (38.5, 10.75), (38.5, 2.75))],
     "Fuse_TR5":        [(cyl(0, 0, 0, 8.0, 4.25), BODY)] +
                        [(cyl(px, 0, -BOARD_T - 2.0, 0, 0.3), PIN) for px in (-2.54, 2.54)],
+    "CR1220":          [(cyl(0, 0.7, CELL_Z + 0.3, CELL_Z + 2.0, 6.25), CELL), (cyl(0, 0.7, CELL_Z, CELL_Z + 0.3, 5.0), PIN)],
 }
 
 def brep(s):

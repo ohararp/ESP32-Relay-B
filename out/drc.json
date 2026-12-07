@@ -1,7 +1,7 @@
 {
     "$schema": "https://schemas.kicad.org/drc.v1.json",
     "coordinate_units": "mm",
-    "date": "2026-11-29T11:00:10",
+    "date": "2026-12-07T13:05:36",
     "ignored_checks": [
         {
             "description": "Thermal relief connection to zone incomplete",
@@ -65,9 +65,882 @@
         "warning",
         "exclusion"
     ],
-    "kicad_version": "10.0.1",
+    "kicad_version": "10.0.8",
     "schematic_parity": [],
     "source": "ESP32-Relay-B.kicad_pcb",
     "unconnected_items": [],
-    "violations": []
+    "violations": [
+        {
+            "description": "Items not allowed",
+            "items": [
+                {
+                    "description": "Track [GND] on F.Cu, length 1.0000 mm",
+                    "pos": {
+                        "x": 72.85,
+                        "y": 1.2
+                    },
+                    "uuid": "9d823415-0c9a-4b5c-911f-1e572638b702"
+                }
+            ],
+            "severity": "error",
+            "type": "items_not_allowed"
+        },
+        {
+            "description": "Items not allowed (keepout area)",
+            "items": [
+                {
+                    "description": "NPTH pad of SW2",
+                    "pos": {
+                        "x": 131.0,
+                        "y": 3.0
+                    },
+                    "uuid": "d60fcdaa-a661-44ce-873f-7d65d3bff7d9"
+                }
+            ],
+            "severity": "error",
+            "type": "items_not_allowed"
+        },
+        {
+            "description": "Items not allowed (keepout area)",
+            "items": [
+                {
+                    "description": "NPTH pad of SW2",
+                    "pos": {
+                        "x": 133.0,
+                        "y": 3.0
+                    },
+                    "uuid": "1f246a29-88b2-42c8-a1a2-0daf9e38dd20"
+                }
+            ],
+            "severity": "error",
+            "type": "items_not_allowed"
+        },
+        {
+            "description": "Items not allowed (keepout area)",
+            "items": [
+                {
+                    "description": "NPTH pad of Card1",
+                    "pos": {
+                        "x": 114.95,
+                        "y": 4.12
+                    },
+                    "uuid": "d8ebcd91-9079-497d-884b-4391bf4a7bcd"
+                }
+            ],
+            "severity": "error",
+            "type": "items_not_allowed"
+        },
+        {
+            "description": "Items not allowed (keepout area)",
+            "items": [
+                {
+                    "description": "NPTH pad of Card1",
+                    "pos": {
+                        "x": 106.95,
+                        "y": 4.12
+                    },
+                    "uuid": "2487bf14-95eb-4996-8fd1-02e424e4e640"
+                }
+            ],
+            "severity": "error",
+            "type": "items_not_allowed"
+        },
+        {
+            "description": "Items not allowed (keepout area)",
+            "items": [
+                {
+                    "description": "NPTH pad of H4",
+                    "pos": {
+                        "x": 142.0,
+                        "y": 82.0
+                    },
+                    "uuid": "4bf0289f-7ffb-4bc9-9a74-872091476f0d"
+                }
+            ],
+            "severity": "error",
+            "type": "items_not_allowed"
+        },
+        {
+            "description": "Items not allowed (keepout area)",
+            "items": [
+                {
+                    "description": "NPTH pad of B1",
+                    "pos": {
+                        "x": 127.775,
+                        "y": 15.0
+                    },
+                    "uuid": "bcc1e04e-c9df-474b-bac8-1bda3ee6d975"
+                }
+            ],
+            "severity": "error",
+            "type": "items_not_allowed"
+        },
+        {
+            "description": "Items not allowed (keepout area)",
+            "items": [
+                {
+                    "description": "NPTH pad of B1",
+                    "pos": {
+                        "x": 135.225,
+                        "y": 15.0
+                    },
+                    "uuid": "38e0f985-9c4a-4a23-8116-88af17cbd433"
+                }
+            ],
+            "severity": "error",
+            "type": "items_not_allowed"
+        },
+        {
+            "description": "Items not allowed (keepout area 'island_gap')",
+            "items": [
+                {
+                    "description": "PTH pad 2 [/L_IN] of K1",
+                    "pos": {
+                        "x": 81.1,
+                        "y": 43.62
+                    },
+                    "uuid": "9c292b7b-87d0-4c66-89bc-b2da4c08494e"
+                }
+            ],
+            "severity": "error",
+            "type": "items_not_allowed"
+        },
+        {
+            "description": "Items not allowed (keepout area 'island_gap')",
+            "items": [
+                {
+                    "description": "PTH pad 5 [/L_SW] of K1",
+                    "pos": {
+                        "x": 98.9,
+                        "y": 41.08
+                    },
+                    "uuid": "b8d79b56-83ac-4d88-8eee-94dc86e0e60e"
+                }
+            ],
+            "severity": "error",
+            "type": "items_not_allowed"
+        },
+        {
+            "description": "Items not allowed (keepout area 'island_gap')",
+            "items": [
+                {
+                    "description": "Pad 2 [/DRP2] of D3 on F.Cu",
+                    "pos": {
+                        "x": 102.7,
+                        "y": 66.5
+                    },
+                    "uuid": "636aaa8b-14b0-46fa-8825-60d04bb03650"
+                }
+            ],
+            "severity": "error",
+            "type": "items_not_allowed"
+        },
+        {
+            "description": "Items not allowed (keepout area)",
+            "items": [
+                {
+                    "description": "NPTH pad of SW1",
+                    "pos": {
+                        "x": 122.0,
+                        "y": 3.0
+                    },
+                    "uuid": "447709d9-725f-43da-9235-03a582175535"
+                }
+            ],
+            "severity": "error",
+            "type": "items_not_allowed"
+        },
+        {
+            "description": "Items not allowed (keepout area)",
+            "items": [
+                {
+                    "description": "NPTH pad of SW1",
+                    "pos": {
+                        "x": 124.0,
+                        "y": 3.0
+                    },
+                    "uuid": "1bfa015c-b8b8-4897-bece-196697711fa4"
+                }
+            ],
+            "severity": "error",
+            "type": "items_not_allowed"
+        },
+        {
+            "description": "Items not allowed (keepout area)",
+            "items": [
+                {
+                    "description": "NPTH pad of J1",
+                    "pos": {
+                        "x": 68.89,
+                        "y": 5.52
+                    },
+                    "uuid": "f148a878-b3b0-47e7-bc65-12fba6d8352d"
+                }
+            ],
+            "severity": "error",
+            "type": "items_not_allowed"
+        },
+        {
+            "description": "Items not allowed (keepout area)",
+            "items": [
+                {
+                    "description": "NPTH pad of J1",
+                    "pos": {
+                        "x": 63.11,
+                        "y": 5.52
+                    },
+                    "uuid": "36f77819-8813-4c34-a6eb-29b9c742832f"
+                }
+            ],
+            "severity": "error",
+            "type": "items_not_allowed"
+        },
+        {
+            "description": "Items not allowed (keepout area of U1)",
+            "items": [
+                {
+                    "description": "PTH pad 1 [GND] of J1",
+                    "pos": {
+                        "x": 70.32,
+                        "y": 1.82
+                    },
+                    "uuid": "cea6e316-ac6f-4df5-b204-372d467af913"
+                }
+            ],
+            "severity": "error",
+            "type": "items_not_allowed"
+        },
+        {
+            "description": "Items not allowed (keepout area of U1)",
+            "items": [
+                {
+                    "description": "PTH pad 1 [GND] of J1",
+                    "pos": {
+                        "x": 61.68,
+                        "y": 1.82
+                    },
+                    "uuid": "b285e0df-05c2-4168-8ad2-a1aa5d1ea824"
+                }
+            ],
+            "severity": "error",
+            "type": "items_not_allowed"
+        },
+        {
+            "description": "Items not allowed (keepout area)",
+            "items": [
+                {
+                    "description": "Pad A1 [GND] of J1 on F.Cu",
+                    "pos": {
+                        "x": 69.2,
+                        "y": 6.57
+                    },
+                    "uuid": "2dd18605-f2c2-4461-ad51-15ea40d93faf"
+                }
+            ],
+            "severity": "error",
+            "type": "items_not_allowed"
+        },
+        {
+            "description": "Items not allowed (keepout area)",
+            "items": [
+                {
+                    "description": "Pad A4 [VBUS] of J1 on F.Cu",
+                    "pos": {
+                        "x": 68.4,
+                        "y": 6.57
+                    },
+                    "uuid": "a4416f5d-92f3-4695-81b5-0de087c1f289"
+                }
+            ],
+            "severity": "error",
+            "type": "items_not_allowed"
+        },
+        {
+            "description": "Items not allowed (keepout area)",
+            "items": [
+                {
+                    "description": "Pad A9 [VBUS] of J1 on F.Cu",
+                    "pos": {
+                        "x": 63.6,
+                        "y": 6.57
+                    },
+                    "uuid": "1864e6dd-5b34-401c-9996-e3baa678409e"
+                }
+            ],
+            "severity": "error",
+            "type": "items_not_allowed"
+        },
+        {
+            "description": "Items not allowed (keepout area)",
+            "items": [
+                {
+                    "description": "Pad A12 [GND] of J1 on F.Cu",
+                    "pos": {
+                        "x": 62.8,
+                        "y": 6.57
+                    },
+                    "uuid": "be068997-531b-4924-a17e-c50be78f1fbb"
+                }
+            ],
+            "severity": "error",
+            "type": "items_not_allowed"
+        },
+        {
+            "description": "Items not allowed (keepout area of U1)",
+            "items": [
+                {
+                    "description": "Footprint J1",
+                    "pos": {
+                        "x": 66.0,
+                        "y": 4.2
+                    },
+                    "uuid": "453e4017-2435-4cf6-8944-921dc92dcbf8"
+                }
+            ],
+            "severity": "error",
+            "type": "items_not_allowed"
+        },
+        {
+            "description": "Items not allowed (keepout area 'island_gap')",
+            "items": [
+                {
+                    "description": "Pad 1 [/VDIV1] of R14 on F.Cu",
+                    "pos": {
+                        "x": 106.5375,
+                        "y": 79.0
+                    },
+                    "uuid": "2b9a5722-eec4-4d45-b6f5-6511b77e57d3"
+                }
+            ],
+            "severity": "error",
+            "type": "items_not_allowed"
+        },
+        {
+            "description": "Items not allowed (keepout area 'island_gap')",
+            "items": [
+                {
+                    "description": "Pad 2 [/VDIV2] of R14 on F.Cu",
+                    "pos": {
+                        "x": 109.4625,
+                        "y": 79.0
+                    },
+                    "uuid": "e74c69ed-539c-4821-b913-e6e5faa33627"
+                }
+            ],
+            "severity": "error",
+            "type": "items_not_allowed"
+        },
+        {
+            "description": "Items not allowed (keepout area 'island_gap')",
+            "items": [
+                {
+                    "description": "Pad 1 [/DRP1] of RD2 on F.Cu",
+                    "pos": {
+                        "x": 93.3375,
+                        "y": 66.0
+                    },
+                    "uuid": "a59d4be5-9126-42ba-904e-b377add8da87"
+                }
+            ],
+            "severity": "error",
+            "type": "items_not_allowed"
+        },
+        {
+            "description": "Items not allowed (keepout area 'island_gap')",
+            "items": [
+                {
+                    "description": "Pad 2 [/DRP2] of RD2 on F.Cu",
+                    "pos": {
+                        "x": 96.2625,
+                        "y": 66.0
+                    },
+                    "uuid": "51c14df1-f004-40b5-9d54-edb308a70aa0"
+                }
+            ],
+            "severity": "error",
+            "type": "items_not_allowed"
+        },
+        {
+            "description": "Items not allowed (keepout area)",
+            "items": [
+                {
+                    "description": "NPTH pad of H3",
+                    "pos": {
+                        "x": 4.0,
+                        "y": 82.0
+                    },
+                    "uuid": "27a8491c-bd47-4050-a9d3-9a2d12d33dcb"
+                }
+            ],
+            "severity": "error",
+            "type": "items_not_allowed"
+        },
+        {
+            "description": "Items not allowed (keepout area 'island_gap')",
+            "items": [
+                {
+                    "description": "Pad 1 [/DRP2] of D4 on F.Cu",
+                    "pos": {
+                        "x": 99.0,
+                        "y": 65.5
+                    },
+                    "uuid": "03a4f21c-75ec-40de-9d64-07611951b355"
+                }
+            ],
+            "severity": "error",
+            "type": "items_not_allowed"
+        },
+        {
+            "description": "Items not allowed (keepout area 'island_gap')",
+            "items": [
+                {
+                    "description": "Pad 2 [/N_OUT] of D4 on F.Cu",
+                    "pos": {
+                        "x": 99.0,
+                        "y": 69.5
+                    },
+                    "uuid": "b989c2d6-4f98-4c91-b8cd-2be07b79cf8c"
+                }
+            ],
+            "severity": "error",
+            "type": "items_not_allowed"
+        },
+        {
+            "description": "Items not allowed (keepout area 'island_gap')",
+            "items": [
+                {
+                    "description": "Pad 1 [/ZC_AC1] of ZC1 on F.Cu",
+                    "pos": {
+                        "x": 128.73,
+                        "y": 41.0
+                    },
+                    "uuid": "873c54d6-8842-4799-95b2-8e5f20f52a31"
+                }
+            ],
+            "severity": "error",
+            "type": "items_not_allowed"
+        },
+        {
+            "description": "Items not allowed (keepout area 'island_gap')",
+            "items": [
+                {
+                    "description": "Pad 2 [/ZC_AC2] of ZC1 on F.Cu",
+                    "pos": {
+                        "x": 131.27,
+                        "y": 41.0
+                    },
+                    "uuid": "a608460c-df8a-4aa6-91dc-fe2633e55cd9"
+                }
+            ],
+            "severity": "error",
+            "type": "items_not_allowed"
+        },
+        {
+            "description": "Items not allowed (keepout area 'island_gap')",
+            "items": [
+                {
+                    "description": "Pad 1 [/VDIV3] of R16 on F.Cu",
+                    "pos": {
+                        "x": 116.5375,
+                        "y": 79.0
+                    },
+                    "uuid": "b1176803-a089-4d6c-afd0-f43c52602c91"
+                }
+            ],
+            "severity": "error",
+            "type": "items_not_allowed"
+        },
+        {
+            "description": "Items not allowed (keepout area 'island_gap')",
+            "items": [
+                {
+                    "description": "Pad 2 [/VDIV4] of R16 on F.Cu",
+                    "pos": {
+                        "x": 119.4625,
+                        "y": 79.0
+                    },
+                    "uuid": "cd284dab-e6f1-4c53-a01c-e1e0a0ecafa1"
+                }
+            ],
+            "severity": "error",
+            "type": "items_not_allowed"
+        },
+        {
+            "description": "Items not allowed (keepout area 'island_gap')",
+            "items": [
+                {
+                    "description": "Pad 1 [/VDIV4] of R17 on F.Cu",
+                    "pos": {
+                        "x": 121.5375,
+                        "y": 79.0
+                    },
+                    "uuid": "def43473-1478-404f-ae2b-841c13778384"
+                }
+            ],
+            "severity": "error",
+            "type": "items_not_allowed"
+        },
+        {
+            "description": "Items not allowed (keepout area 'island_gap')",
+            "items": [
+                {
+                    "description": "Pad 1 [/VDIV2] of R15 on F.Cu",
+                    "pos": {
+                        "x": 111.5375,
+                        "y": 79.0
+                    },
+                    "uuid": "b7eff910-bb2e-4c32-857c-92d5b4c6c87b"
+                }
+            ],
+            "severity": "error",
+            "type": "items_not_allowed"
+        },
+        {
+            "description": "Items not allowed (keepout area 'island_gap')",
+            "items": [
+                {
+                    "description": "Pad 2 [/VDIV3] of R15 on F.Cu",
+                    "pos": {
+                        "x": 114.4625,
+                        "y": 79.0
+                    },
+                    "uuid": "a4721157-9690-4192-903e-0bf776f71f7a"
+                }
+            ],
+            "severity": "error",
+            "type": "items_not_allowed"
+        },
+        {
+            "description": "Items not allowed (keepout area 'island_gap')",
+            "items": [
+                {
+                    "description": "Pad 1 [/L_FUSED] of R13 on F.Cu",
+                    "pos": {
+                        "x": 101.5375,
+                        "y": 79.0
+                    },
+                    "uuid": "da63a4ca-ad3f-46ac-aea7-e6e56eee7bb8"
+                }
+            ],
+            "severity": "error",
+            "type": "items_not_allowed"
+        },
+        {
+            "description": "Items not allowed (keepout area 'island_gap')",
+            "items": [
+                {
+                    "description": "Pad 2 [/VDIV1] of R13 on F.Cu",
+                    "pos": {
+                        "x": 104.4625,
+                        "y": 79.0
+                    },
+                    "uuid": "4b5e8b47-6a9d-42a0-87fa-0b1ab970254e"
+                }
+            ],
+            "severity": "error",
+            "type": "items_not_allowed"
+        },
+        {
+            "description": "Items not allowed (keepout area 'island_gap')",
+            "items": [
+                {
+                    "description": "Pad 1 [/L_FUSED] of RD1 on F.Cu",
+                    "pos": {
+                        "x": 85.5375,
+                        "y": 66.0
+                    },
+                    "uuid": "2c151595-1944-4c1b-8859-97dd1a81aeb6"
+                }
+            ],
+            "severity": "error",
+            "type": "items_not_allowed"
+        },
+        {
+            "description": "Items not allowed (keepout area 'island_gap')",
+            "items": [
+                {
+                    "description": "Pad 2 [/DRP1] of RD1 on F.Cu",
+                    "pos": {
+                        "x": 91.4625,
+                        "y": 66.0
+                    },
+                    "uuid": "3b1042d5-6614-4a38-a031-32dbe4098405"
+                }
+            ],
+            "severity": "error",
+            "type": "items_not_allowed"
+        },
+        {
+            "description": "Items not allowed (keepout area 'island_gap')",
+            "items": [
+                {
+                    "description": "Pad 1 [/L_FUSED] of RZ1 on F.Cu",
+                    "pos": {
+                        "x": 128.5,
+                        "y": 46.4625
+                    },
+                    "uuid": "03ae976c-0906-42fe-922d-88ae77068ff9"
+                }
+            ],
+            "severity": "error",
+            "type": "items_not_allowed"
+        },
+        {
+            "description": "Items not allowed (keepout area 'island_gap')",
+            "items": [
+                {
+                    "description": "Pad 2 [/ZC_AC1] of RZ1 on F.Cu",
+                    "pos": {
+                        "x": 128.5,
+                        "y": 43.5375
+                    },
+                    "uuid": "48091548-b9c1-4c37-b71e-05b843fc1618"
+                }
+            ],
+            "severity": "error",
+            "type": "items_not_allowed"
+        },
+        {
+            "description": "Items not allowed (keepout area)",
+            "items": [
+                {
+                    "description": "NPTH pad of BB1",
+                    "pos": {
+                        "x": 85.0,
+                        "y": 3.0
+                    },
+                    "uuid": "8b5619d1-b3bc-449d-a74f-e93bea624c15"
+                }
+            ],
+            "severity": "error",
+            "type": "items_not_allowed"
+        },
+        {
+            "description": "Items not allowed (keepout area)",
+            "items": [
+                {
+                    "description": "NPTH pad of BB1",
+                    "pos": {
+                        "x": 87.0,
+                        "y": 3.0
+                    },
+                    "uuid": "4bc35745-1dac-446d-b0b4-89f6f3d3d89d"
+                }
+            ],
+            "severity": "error",
+            "type": "items_not_allowed"
+        },
+        {
+            "description": "Items not allowed (keepout area)",
+            "items": [
+                {
+                    "description": "NPTH pad of BC1",
+                    "pos": {
+                        "x": 94.5,
+                        "y": 3.0
+                    },
+                    "uuid": "18261273-5aab-4549-b3ad-46238e36a2c7"
+                }
+            ],
+            "severity": "error",
+            "type": "items_not_allowed"
+        },
+        {
+            "description": "Items not allowed (keepout area)",
+            "items": [
+                {
+                    "description": "NPTH pad of BC1",
+                    "pos": {
+                        "x": 96.5,
+                        "y": 3.0
+                    },
+                    "uuid": "33e98ff8-649e-4f7e-a186-625df38e6fb9"
+                }
+            ],
+            "severity": "error",
+            "type": "items_not_allowed"
+        },
+        {
+            "description": "Items not allowed (keepout area 'island_gap')",
+            "items": [
+                {
+                    "description": "PTH pad 1 [/DRP1] of CD1",
+                    "pos": {
+                        "x": 86.5,
+                        "y": 59.0
+                    },
+                    "uuid": "33afec19-37b6-4e6b-9c93-5874bbe58cf4"
+                }
+            ],
+            "severity": "error",
+            "type": "items_not_allowed"
+        },
+        {
+            "description": "Items not allowed (keepout area 'island_gap')",
+            "items": [
+                {
+                    "description": "PTH pad 2 [/DRP2] of CD1",
+                    "pos": {
+                        "x": 101.5,
+                        "y": 59.0
+                    },
+                    "uuid": "01b6cb8f-b255-4541-86eb-b3347ca77316"
+                }
+            ],
+            "severity": "error",
+            "type": "items_not_allowed"
+        },
+        {
+            "description": "Items not allowed (keepout area)",
+            "items": [
+                {
+                    "description": "NPTH pad of BA1",
+                    "pos": {
+                        "x": 75.5,
+                        "y": 3.0
+                    },
+                    "uuid": "5de51dec-e193-4fc5-ad44-d7eb12f8d13d"
+                }
+            ],
+            "severity": "error",
+            "type": "items_not_allowed"
+        },
+        {
+            "description": "Items not allowed (keepout area)",
+            "items": [
+                {
+                    "description": "NPTH pad of BA1",
+                    "pos": {
+                        "x": 77.5,
+                        "y": 3.0
+                    },
+                    "uuid": "ddf9217a-0931-4bea-90d5-175c55841b3a"
+                }
+            ],
+            "severity": "error",
+            "type": "items_not_allowed"
+        },
+        {
+            "description": "Items not allowed (keepout area of U1)",
+            "items": [
+                {
+                    "description": "Pad 3 [GND] of BA1 on F.Cu",
+                    "pos": {
+                        "x": 72.85,
+                        "y": 1.2
+                    },
+                    "uuid": "029b0887-ea9d-468d-b0ed-5a1a3297dece"
+                }
+            ],
+            "severity": "error",
+            "type": "items_not_allowed"
+        },
+        {
+            "description": "Items not allowed (keepout area of U1)",
+            "items": [
+                {
+                    "description": "Footprint BA1",
+                    "pos": {
+                        "x": 76.5,
+                        "y": 2.4
+                    },
+                    "uuid": "f6643fba-101b-46c7-8829-15f55abd21dc"
+                }
+            ],
+            "severity": "error",
+            "type": "items_not_allowed"
+        },
+        {
+            "description": "Hole clearance violation (board setup constraints hole clearance 0.3500 mm; actual 0.1786 mm)",
+            "items": [
+                {
+                    "description": "Pad A12 [GND] of J1 on F.Cu",
+                    "pos": {
+                        "x": 62.8,
+                        "y": 6.57
+                    },
+                    "uuid": "be068997-531b-4924-a17e-c50be78f1fbb"
+                },
+                {
+                    "description": "NPTH pad of J1",
+                    "pos": {
+                        "x": 63.11,
+                        "y": 5.52
+                    },
+                    "uuid": "36f77819-8813-4c34-a6eb-29b9c742832f"
+                }
+            ],
+            "severity": "error",
+            "type": "hole_clearance"
+        },
+        {
+            "description": "Hole clearance violation (board setup constraints hole clearance 0.3500 mm; actual 0.1786 mm)",
+            "items": [
+                {
+                    "description": "Pad A1 [GND] of J1 on F.Cu",
+                    "pos": {
+                        "x": 69.2,
+                        "y": 6.57
+                    },
+                    "uuid": "2dd18605-f2c2-4461-ad51-15ea40d93faf"
+                },
+                {
+                    "description": "NPTH pad of J1",
+                    "pos": {
+                        "x": 68.89,
+                        "y": 5.52
+                    },
+                    "uuid": "f148a878-b3b0-47e7-bc65-12fba6d8352d"
+                }
+            ],
+            "severity": "error",
+            "type": "hole_clearance"
+        },
+        {
+            "description": "Hole clearance violation (board setup constraints hole clearance 0.3500 mm; actual 0.2296 mm)",
+            "items": [
+                {
+                    "description": "Pad A4 [VBUS] of J1 on F.Cu",
+                    "pos": {
+                        "x": 68.4,
+                        "y": 6.57
+                    },
+                    "uuid": "a4416f5d-92f3-4695-81b5-0de087c1f289"
+                },
+                {
+                    "description": "NPTH pad of J1",
+                    "pos": {
+                        "x": 68.89,
+                        "y": 5.52
+                    },
+                    "uuid": "f148a878-b3b0-47e7-bc65-12fba6d8352d"
+                }
+            ],
+            "severity": "error",
+            "type": "hole_clearance"
+        },
+        {
+            "description": "Hole clearance violation (board setup constraints hole clearance 0.3500 mm; actual 0.2296 mm)",
+            "items": [
+                {
+                    "description": "Pad A9 [VBUS] of J1 on F.Cu",
+                    "pos": {
+                        "x": 63.6,
+                        "y": 6.57
+                    },
+                    "uuid": "1864e6dd-5b34-401c-9996-e3baa678409e"
+                },
+                {
+                    "description": "NPTH pad of J1",
+                    "pos": {
+                        "x": 63.11,
+                        "y": 5.52
+                    },
+                    "uuid": "36f77819-8813-4c34-a6eb-29b9c742832f"
+                }
+            ],
+            "severity": "error",
+            "type": "hole_clearance"
+        }
+    ]
 }

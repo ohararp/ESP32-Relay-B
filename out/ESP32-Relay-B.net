@@ -2,8 +2,8 @@
 	(version "E")
 	(design
 		(source "/Users/ohararp/My Drive/OHARARP/KiCad/ESP32-Relay-B/ESP32-Relay-B.kicad_sch")
-		(date "2026-11-29T10:59:45")
-		(tool "Eeschema 10.0.1")
+		(date "2026-12-07T13:04:36")
+		(tool "Eeschema 10.0.8")
 		(textvar
 			(name "BOARD_NAME") "ESP32-Relay-B")
 		(textvar
@@ -60,7 +60,7 @@
 	(components
 		(comp
 			(ref "B1")
-			(value "CR1220 holder (DNP)")
+			(value "CR1220 holder")
 			(footprint "SamacSys_Parts:S8411-45R_1")
 			(datasheet "https://www.lcsc.com/product-detail/C5199899.html")
 			(description "RTC backup cell")
@@ -85,14 +85,11 @@
 			)
 			(property
 				(name "Sheetname")
-				(value "")
+				(value "ESP32-Relay-B")
 			)
 			(property
 				(name "Sheetfile")
 				(value "ESP32-Relay-B.kicad_sch")
-			)
-			(property
-				(name "dnp")
 			)
 			(sheetpath
 				(names "/")
@@ -140,7 +137,7 @@
 			)
 			(property
 				(name "Sheetname")
-				(value "")
+				(value "ESP32-Relay-B")
 			)
 			(property
 				(name "Sheetfile")
@@ -202,7 +199,7 @@
 			)
 			(property
 				(name "Sheetname")
-				(value "")
+				(value "ESP32-Relay-B")
 			)
 			(property
 				(name "Sheetfile")
@@ -264,7 +261,7 @@
 			)
 			(property
 				(name "Sheetname")
-				(value "")
+				(value "ESP32-Relay-B")
 			)
 			(property
 				(name "Sheetfile")
@@ -326,7 +323,7 @@
 			)
 			(property
 				(name "Sheetname")
-				(value "")
+				(value "ESP32-Relay-B")
 			)
 			(property
 				(name "Sheetfile")
@@ -386,7 +383,7 @@
 			)
 			(property
 				(name "Sheetname")
-				(value "")
+				(value "ESP32-Relay-B")
 			)
 			(property
 				(name "Sheetfile")
@@ -446,7 +443,7 @@
 			)
 			(property
 				(name "Sheetname")
-				(value "")
+				(value "ESP32-Relay-B")
 			)
 			(property
 				(name "Sheetfile")
@@ -506,14 +503,11 @@
 			)
 			(property
 				(name "Sheetname")
-				(value "")
+				(value "ESP32-Relay-B")
 			)
 			(property
 				(name "Sheetfile")
 				(value "ESP32-Relay-B.kicad_sch")
-			)
-			(property
-				(name "dnp")
 			)
 			(property
 				(name "ki_keywords")
@@ -569,7 +563,7 @@
 			)
 			(property
 				(name "Sheetname")
-				(value "")
+				(value "ESP32-Relay-B")
 			)
 			(property
 				(name "Sheetfile")
@@ -629,7 +623,7 @@
 			)
 			(property
 				(name "Sheetname")
-				(value "")
+				(value "ESP32-Relay-B")
 			)
 			(property
 				(name "Sheetfile")
@@ -689,7 +683,7 @@
 			)
 			(property
 				(name "Sheetname")
-				(value "")
+				(value "ESP32-Relay-B")
 			)
 			(property
 				(name "Sheetfile")
@@ -749,7 +743,7 @@
 			)
 			(property
 				(name "Sheetname")
-				(value "")
+				(value "ESP32-Relay-B")
 			)
 			(property
 				(name "Sheetfile")
@@ -809,7 +803,7 @@
 			)
 			(property
 				(name "Sheetname")
-				(value "")
+				(value "ESP32-Relay-B")
 			)
 			(property
 				(name "Sheetfile")
@@ -869,7 +863,7 @@
 			)
 			(property
 				(name "Sheetname")
-				(value "")
+				(value "ESP32-Relay-B")
 			)
 			(property
 				(name "Sheetfile")
@@ -929,7 +923,7 @@
 			)
 			(property
 				(name "Sheetname")
-				(value "")
+				(value "ESP32-Relay-B")
 			)
 			(property
 				(name "Sheetfile")
@@ -989,7 +983,7 @@
 			)
 			(property
 				(name "Sheetname")
-				(value "")
+				(value "ESP32-Relay-B")
 			)
 			(property
 				(name "Sheetfile")
@@ -1049,7 +1043,7 @@
 			)
 			(property
 				(name "Sheetname")
-				(value "")
+				(value "ESP32-Relay-B")
 			)
 			(property
 				(name "Sheetfile")
@@ -1109,7 +1103,7 @@
 			)
 			(property
 				(name "Sheetname")
-				(value "")
+				(value "ESP32-Relay-B")
 			)
 			(property
 				(name "Sheetfile")
@@ -1169,7 +1163,7 @@
 			)
 			(property
 				(name "Sheetname")
-				(value "")
+				(value "ESP32-Relay-B")
 			)
 			(property
 				(name "Sheetfile")
@@ -1229,7 +1223,7 @@
 			)
 			(property
 				(name "Sheetname")
-				(value "")
+				(value "ESP32-Relay-B")
 			)
 			(property
 				(name "Sheetfile")
@@ -1289,7 +1283,7 @@
 			)
 			(property
 				(name "Sheetname")
-				(value "")
+				(value "ESP32-Relay-B")
 			)
 			(property
 				(name "Sheetfile")
@@ -1349,7 +1343,7 @@
 			)
 			(property
 				(name "Sheetname")
-				(value "")
+				(value "ESP32-Relay-B")
 			)
 			(property
 				(name "Sheetfile")
@@ -1434,7 +1428,7 @@
 			)
 			(property
 				(name "Sheetname")
-				(value "")
+				(value "ESP32-Relay-B")
 			)
 			(property
 				(name "Sheetfile")
@@ -1494,7 +1488,7 @@
 			)
 			(property
 				(name "Sheetname")
-				(value "")
+				(value "ESP32-Relay-B")
 			)
 			(property
 				(name "Sheetfile")
@@ -1554,7 +1548,7 @@
 			)
 			(property
 				(name "Sheetname")
-				(value "")
+				(value "ESP32-Relay-B")
 			)
 			(property
 				(name "Sheetfile")
@@ -1614,7 +1608,7 @@
 			)
 			(property
 				(name "Sheetname")
-				(value "")
+				(value "ESP32-Relay-B")
 			)
 			(property
 				(name "Sheetfile")
@@ -1677,7 +1671,7 @@
 			)
 			(property
 				(name "Sheetname")
-				(value "")
+				(value "ESP32-Relay-B")
 			)
 			(property
 				(name "Sheetfile")
@@ -1737,7 +1731,7 @@
 			)
 			(property
 				(name "Sheetname")
-				(value "")
+				(value "ESP32-Relay-B")
 			)
 			(property
 				(name "Sheetfile")
@@ -1789,7 +1783,7 @@
 			)
 			(property
 				(name "Sheetname")
-				(value "")
+				(value "ESP32-Relay-B")
 			)
 			(property
 				(name "Sheetfile")
@@ -1849,7 +1843,7 @@
 			)
 			(property
 				(name "Sheetname")
-				(value "")
+				(value "ESP32-Relay-B")
 			)
 			(property
 				(name "Sheetfile")
@@ -1909,7 +1903,7 @@
 			)
 			(property
 				(name "Sheetname")
-				(value "")
+				(value "ESP32-Relay-B")
 			)
 			(property
 				(name "Sheetfile")
@@ -1969,7 +1963,7 @@
 			)
 			(property
 				(name "Sheetname")
-				(value "")
+				(value "ESP32-Relay-B")
 			)
 			(property
 				(name "Sheetfile")
@@ -2029,7 +2023,7 @@
 			)
 			(property
 				(name "Sheetname")
-				(value "")
+				(value "ESP32-Relay-B")
 			)
 			(property
 				(name "Sheetfile")
@@ -2083,7 +2077,7 @@
 			)
 			(property
 				(name "Sheetname")
-				(value "")
+				(value "ESP32-Relay-B")
 			)
 			(property
 				(name "Sheetfile")
@@ -2134,7 +2128,7 @@
 			)
 			(property
 				(name "Sheetname")
-				(value "")
+				(value "ESP32-Relay-B")
 			)
 			(property
 				(name "Sheetfile")
@@ -2185,7 +2179,7 @@
 			)
 			(property
 				(name "Sheetname")
-				(value "")
+				(value "ESP32-Relay-B")
 			)
 			(property
 				(name "Sheetfile")
@@ -2232,7 +2226,7 @@
 			)
 			(property
 				(name "Sheetname")
-				(value "")
+				(value "ESP32-Relay-B")
 			)
 			(property
 				(name "Sheetfile")
@@ -2285,7 +2279,7 @@
 			)
 			(property
 				(name "Sheetname")
-				(value "")
+				(value "ESP32-Relay-B")
 			)
 			(property
 				(name "Sheetfile")
@@ -2374,7 +2368,7 @@
 			)
 			(property
 				(name "Sheetname")
-				(value "")
+				(value "ESP32-Relay-B")
 			)
 			(property
 				(name "Sheetfile")
@@ -2433,7 +2427,7 @@
 			)
 			(property
 				(name "Sheetname")
-				(value "")
+				(value "ESP32-Relay-B")
 			)
 			(property
 				(name "Sheetfile")
@@ -2492,7 +2486,7 @@
 			)
 			(property
 				(name "Sheetname")
-				(value "")
+				(value "ESP32-Relay-B")
 			)
 			(property
 				(name "Sheetfile")
@@ -2556,7 +2550,7 @@
 			)
 			(property
 				(name "Sheetname")
-				(value "")
+				(value "ESP32-Relay-B")
 			)
 			(property
 				(name "Sheetfile")
@@ -2620,7 +2614,7 @@
 			)
 			(property
 				(name "Sheetname")
-				(value "")
+				(value "ESP32-Relay-B")
 			)
 			(property
 				(name "Sheetfile")
@@ -2680,7 +2674,7 @@
 			)
 			(property
 				(name "Sheetname")
-				(value "")
+				(value "ESP32-Relay-B")
 			)
 			(property
 				(name "Sheetfile")
@@ -2767,7 +2761,7 @@
 			)
 			(property
 				(name "Sheetname")
-				(value "")
+				(value "ESP32-Relay-B")
 			)
 			(property
 				(name "Sheetfile")
@@ -2830,7 +2824,7 @@
 			)
 			(property
 				(name "Sheetname")
-				(value "")
+				(value "ESP32-Relay-B")
 			)
 			(property
 				(name "Sheetfile")
@@ -2892,7 +2886,7 @@
 			)
 			(property
 				(name "Sheetname")
-				(value "")
+				(value "ESP32-Relay-B")
 			)
 			(property
 				(name "Sheetfile")
@@ -2954,7 +2948,7 @@
 			)
 			(property
 				(name "Sheetname")
-				(value "")
+				(value "ESP32-Relay-B")
 			)
 			(property
 				(name "Sheetfile")
@@ -3020,7 +3014,7 @@
 			)
 			(property
 				(name "Sheetname")
-				(value "")
+				(value "ESP32-Relay-B")
 			)
 			(property
 				(name "Sheetfile")
@@ -3072,7 +3066,7 @@
 			)
 			(property
 				(name "Sheetname")
-				(value "")
+				(value "ESP32-Relay-B")
 			)
 			(property
 				(name "Sheetfile")
@@ -3135,7 +3129,7 @@
 			)
 			(property
 				(name "Sheetname")
-				(value "")
+				(value "ESP32-Relay-B")
 			)
 			(property
 				(name "Sheetfile")
@@ -3195,7 +3189,7 @@
 			)
 			(property
 				(name "Sheetname")
-				(value "")
+				(value "ESP32-Relay-B")
 			)
 			(property
 				(name "Sheetfile")
@@ -3255,7 +3249,7 @@
 			)
 			(property
 				(name "Sheetname")
-				(value "")
+				(value "ESP32-Relay-B")
 			)
 			(property
 				(name "Sheetfile")
@@ -3315,7 +3309,7 @@
 			)
 			(property
 				(name "Sheetname")
-				(value "")
+				(value "ESP32-Relay-B")
 			)
 			(property
 				(name "Sheetfile")
@@ -3375,14 +3369,11 @@
 			)
 			(property
 				(name "Sheetname")
-				(value "")
+				(value "ESP32-Relay-B")
 			)
 			(property
 				(name "Sheetfile")
 				(value "ESP32-Relay-B.kicad_sch")
-			)
-			(property
-				(name "dnp")
 			)
 			(property
 				(name "ki_keywords")
@@ -3438,7 +3429,7 @@
 			)
 			(property
 				(name "Sheetname")
-				(value "")
+				(value "ESP32-Relay-B")
 			)
 			(property
 				(name "Sheetfile")
@@ -3498,7 +3489,7 @@
 			)
 			(property
 				(name "Sheetname")
-				(value "")
+				(value "ESP32-Relay-B")
 			)
 			(property
 				(name "Sheetfile")
@@ -3558,7 +3549,7 @@
 			)
 			(property
 				(name "Sheetname")
-				(value "")
+				(value "ESP32-Relay-B")
 			)
 			(property
 				(name "Sheetfile")
@@ -3618,7 +3609,7 @@
 			)
 			(property
 				(name "Sheetname")
-				(value "")
+				(value "ESP32-Relay-B")
 			)
 			(property
 				(name "Sheetfile")
@@ -3678,7 +3669,7 @@
 			)
 			(property
 				(name "Sheetname")
-				(value "")
+				(value "ESP32-Relay-B")
 			)
 			(property
 				(name "Sheetfile")
@@ -3738,7 +3729,7 @@
 			)
 			(property
 				(name "Sheetname")
-				(value "")
+				(value "ESP32-Relay-B")
 			)
 			(property
 				(name "Sheetfile")
@@ -3798,7 +3789,7 @@
 			)
 			(property
 				(name "Sheetname")
-				(value "")
+				(value "ESP32-Relay-B")
 			)
 			(property
 				(name "Sheetfile")
@@ -3858,7 +3849,7 @@
 			)
 			(property
 				(name "Sheetname")
-				(value "")
+				(value "ESP32-Relay-B")
 			)
 			(property
 				(name "Sheetfile")
@@ -3918,7 +3909,7 @@
 			)
 			(property
 				(name "Sheetname")
-				(value "")
+				(value "ESP32-Relay-B")
 			)
 			(property
 				(name "Sheetfile")
@@ -3978,7 +3969,7 @@
 			)
 			(property
 				(name "Sheetname")
-				(value "")
+				(value "ESP32-Relay-B")
 			)
 			(property
 				(name "Sheetfile")
@@ -4038,7 +4029,7 @@
 			)
 			(property
 				(name "Sheetname")
-				(value "")
+				(value "ESP32-Relay-B")
 			)
 			(property
 				(name "Sheetfile")
@@ -4098,7 +4089,7 @@
 			)
 			(property
 				(name "Sheetname")
-				(value "")
+				(value "ESP32-Relay-B")
 			)
 			(property
 				(name "Sheetfile")
@@ -4158,7 +4149,7 @@
 			)
 			(property
 				(name "Sheetname")
-				(value "")
+				(value "ESP32-Relay-B")
 			)
 			(property
 				(name "Sheetfile")
@@ -4218,7 +4209,7 @@
 			)
 			(property
 				(name "Sheetname")
-				(value "")
+				(value "ESP32-Relay-B")
 			)
 			(property
 				(name "Sheetfile")
@@ -4278,7 +4269,7 @@
 			)
 			(property
 				(name "Sheetname")
-				(value "")
+				(value "ESP32-Relay-B")
 			)
 			(property
 				(name "Sheetfile")
@@ -4338,7 +4329,7 @@
 			)
 			(property
 				(name "Sheetname")
-				(value "")
+				(value "ESP32-Relay-B")
 			)
 			(property
 				(name "Sheetfile")
@@ -4398,7 +4389,7 @@
 			)
 			(property
 				(name "Sheetname")
-				(value "")
+				(value "ESP32-Relay-B")
 			)
 			(property
 				(name "Sheetfile")
@@ -4458,7 +4449,7 @@
 			)
 			(property
 				(name "Sheetname")
-				(value "")
+				(value "ESP32-Relay-B")
 			)
 			(property
 				(name "Sheetfile")
@@ -4518,7 +4509,7 @@
 			)
 			(property
 				(name "Sheetname")
-				(value "")
+				(value "ESP32-Relay-B")
 			)
 			(property
 				(name "Sheetfile")
@@ -4578,7 +4569,7 @@
 			)
 			(property
 				(name "Sheetname")
-				(value "")
+				(value "ESP32-Relay-B")
 			)
 			(property
 				(name "Sheetfile")
@@ -4638,7 +4629,7 @@
 			)
 			(property
 				(name "Sheetname")
-				(value "")
+				(value "ESP32-Relay-B")
 			)
 			(property
 				(name "Sheetfile")
@@ -4698,7 +4689,7 @@
 			)
 			(property
 				(name "Sheetname")
-				(value "")
+				(value "ESP32-Relay-B")
 			)
 			(property
 				(name "Sheetfile")
@@ -4758,7 +4749,7 @@
 			)
 			(property
 				(name "Sheetname")
-				(value "")
+				(value "ESP32-Relay-B")
 			)
 			(property
 				(name "Sheetfile")
@@ -4818,7 +4809,7 @@
 			)
 			(property
 				(name "Sheetname")
-				(value "")
+				(value "ESP32-Relay-B")
 			)
 			(property
 				(name "Sheetfile")
@@ -4878,7 +4869,7 @@
 			)
 			(property
 				(name "Sheetname")
-				(value "")
+				(value "ESP32-Relay-B")
 			)
 			(property
 				(name "Sheetfile")
@@ -4941,7 +4932,7 @@
 			)
 			(property
 				(name "Sheetname")
-				(value "")
+				(value "ESP32-Relay-B")
 			)
 			(property
 				(name "Sheetfile")
@@ -5004,7 +4995,7 @@
 			)
 			(property
 				(name "Sheetname")
-				(value "")
+				(value "ESP32-Relay-B")
 			)
 			(property
 				(name "Sheetfile")
@@ -5064,7 +5055,7 @@
 			)
 			(property
 				(name "Sheetname")
-				(value "")
+				(value "ESP32-Relay-B")
 			)
 			(property
 				(name "Sheetfile")
@@ -5124,7 +5115,7 @@
 			)
 			(property
 				(name "Sheetname")
-				(value "")
+				(value "ESP32-Relay-B")
 			)
 			(property
 				(name "Sheetfile")
@@ -5184,7 +5175,7 @@
 			)
 			(property
 				(name "Sheetname")
-				(value "")
+				(value "ESP32-Relay-B")
 			)
 			(property
 				(name "Sheetfile")
@@ -5244,7 +5235,7 @@
 			)
 			(property
 				(name "Sheetname")
-				(value "")
+				(value "ESP32-Relay-B")
 			)
 			(property
 				(name "Sheetfile")
@@ -5304,7 +5295,7 @@
 			)
 			(property
 				(name "Sheetname")
-				(value "")
+				(value "ESP32-Relay-B")
 			)
 			(property
 				(name "Sheetfile")
@@ -5356,7 +5347,7 @@
 			)
 			(property
 				(name "Sheetname")
-				(value "")
+				(value "ESP32-Relay-B")
 			)
 			(property
 				(name "Sheetfile")
@@ -5418,7 +5409,7 @@
 			)
 			(property
 				(name "Sheetname")
-				(value "")
+				(value "ESP32-Relay-B")
 			)
 			(property
 				(name "Sheetfile")
@@ -5474,7 +5465,7 @@
 			)
 			(property
 				(name "Sheetname")
-				(value "")
+				(value "ESP32-Relay-B")
 			)
 			(property
 				(name "Sheetfile")
@@ -5525,7 +5516,7 @@
 			)
 			(property
 				(name "Sheetname")
-				(value "")
+				(value "ESP32-Relay-B")
 			)
 			(property
 				(name "Sheetfile")
@@ -5576,7 +5567,7 @@
 			)
 			(property
 				(name "Sheetname")
-				(value "")
+				(value "ESP32-Relay-B")
 			)
 			(property
 				(name "Sheetfile")
@@ -5633,7 +5624,7 @@
 			)
 			(property
 				(name "Sheetname")
-				(value "")
+				(value "ESP32-Relay-B")
 			)
 			(property
 				(name "Sheetfile")
@@ -5810,7 +5801,7 @@
 			)
 			(property
 				(name "Sheetname")
-				(value "")
+				(value "ESP32-Relay-B")
 			)
 			(property
 				(name "Sheetfile")
@@ -5873,7 +5864,7 @@
 			)
 			(property
 				(name "Sheetname")
-				(value "")
+				(value "ESP32-Relay-B")
 			)
 			(property
 				(name "Sheetfile")
@@ -5920,10 +5911,10 @@
 		)
 		(comp
 			(ref "U4")
-			(value "DS3231MZ (DNP)")
+			(value "DS3231MZ")
 			(footprint "Package_SO:SOIC-8_3.9x4.9mm_P1.27mm")
 			(datasheet "https://www.lcsc.com/product-detail/C107410.html")
-			(description "RTC 0x68, footprint only in rev B (cost)")
+			(description "RTC 0x68, CR1220 backup cell in B1")
 			(fields
 				(field
 					(name "LCSC") "C107410")
@@ -5932,7 +5923,7 @@
 				(field
 					(name "Datasheet") "https://www.lcsc.com/product-detail/C107410.html")
 				(field
-					(name "Description") "RTC 0x68, footprint only in rev B (cost)")
+					(name "Description") "RTC 0x68, CR1220 backup cell in B1")
 			)
 			(libsource
 				(lib "Timer_RTC")
@@ -5945,14 +5936,11 @@
 			)
 			(property
 				(name "Sheetname")
-				(value "")
+				(value "ESP32-Relay-B")
 			)
 			(property
 				(name "Sheetfile")
 				(value "ESP32-Relay-B.kicad_sch")
-			)
-			(property
-				(name "dnp")
 			)
 			(property
 				(name "ki_keywords")
@@ -6026,7 +6014,7 @@
 			)
 			(property
 				(name "Sheetname")
-				(value "")
+				(value "ESP32-Relay-B")
 			)
 			(property
 				(name "Sheetfile")
@@ -6104,7 +6092,7 @@
 			)
 			(property
 				(name "Sheetname")
-				(value "")
+				(value "ESP32-Relay-B")
 			)
 			(property
 				(name "Sheetfile")
@@ -6178,7 +6166,7 @@
 			)
 			(property
 				(name "Sheetname")
-				(value "")
+				(value "ESP32-Relay-B")
 			)
 			(property
 				(name "Sheetfile")
@@ -6240,7 +6228,7 @@
 			)
 			(property
 				(name "Sheetname")
-				(value "")
+				(value "ESP32-Relay-B")
 			)
 			(property
 				(name "Sheetfile")
@@ -6302,7 +6290,7 @@
 			)
 			(property
 				(name "Sheetname")
-				(value "")
+				(value "ESP32-Relay-B")
 			)
 			(property
 				(name "Sheetfile")
@@ -6364,7 +6352,7 @@
 			)
 			(property
 				(name "Sheetname")
-				(value "")
+				(value "ESP32-Relay-B")
 			)
 			(property
 				(name "Sheetfile")
@@ -6423,7 +6411,7 @@
 			)
 			(property
 				(name "Sheetname")
-				(value "")
+				(value "ESP32-Relay-B")
 			)
 			(property
 				(name "Sheetfile")
@@ -6489,7 +6477,7 @@
 			)
 			(property
 				(name "Sheetname")
-				(value "")
+				(value "ESP32-Relay-B")
 			)
 			(property
 				(name "Sheetfile")

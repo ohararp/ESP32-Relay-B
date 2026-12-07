@@ -20347,7 +20347,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(in_pos_files yes)
-		(dnp yes)
+		(dnp no)
 		(fields_autoplaced yes)
 		(uuid "630231d9-dd2b-4cd0-9809-e6d7b25cb394")
 		(property "Reference" "U4"
@@ -20361,7 +20361,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "DS3231MZ (DNP)"
+		(property "Value" "DS3231MZ"
 			(at 485.14 129.54 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -20394,7 +20394,7 @@
 				)
 			)
 		)
-		(property "Description" "RTC 0x68, footprint only in rev B (cost)"
+		(property "Description" "RTC 0x68, CR1220 backup cell in B1"
 			(at 487.68 121.92 0)
 			(hide yes)
 			(show_name no)
@@ -20660,7 +20660,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(in_pos_files yes)
-		(dnp yes)
+		(dnp no)
 		(fields_autoplaced yes)
 		(uuid "c98651bd-db45-414d-8e6f-a05661e6f095")
 		(property "Reference" "B1"
@@ -20674,7 +20674,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "CR1220 holder (DNP)"
+		(property "Value" "CR1220 holder"
 			(at 474.98 148.59 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -20959,7 +20959,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(in_pos_files yes)
-		(dnp yes)
+		(dnp no)
 		(fields_autoplaced yes)
 		(uuid "eed4d23b-3a4a-4e3f-8a4d-68e0da46c4c7")
 		(property "Reference" "C5"
@@ -21226,7 +21226,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(in_pos_files yes)
-		(dnp yes)
+		(dnp no)
 		(fields_autoplaced yes)
 		(uuid "68fb2358-8cb2-4de8-929f-8bba5c8d459f")
 		(property "Reference" "R5"
@@ -23453,7 +23453,7 @@
 		)
 		(uuid "4298538b-6383-49ae-b35e-fe992edef9be")
 	)
-	(text "I2C PORTS, EEPROM, RTC (DNP), microSD"
+	(text "I2C PORTS, EEPROM, RTC, microSD"
 		(exclude_from_sim no)
 		(at 458.47 34.29 0)
 		(effects
@@ -23465,7 +23465,7 @@
 		)
 		(uuid "8ec8e098-bc3b-4eef-9ac8-3c6fafea713b")
 	)
-	(text "SDA / SCL (GPIO8 / 9) with 4.7k pull-ups: two Qwiic jacks J5 / J6, the JST-XH OLED port J7 (lid-mounted 0.96\" SSD1306\nat 0x3C), AT24CS32 EEPROM U6 (0x50, unique serial).  DS3231MZ RTC U4 + CR1220 B1 are footprint-only (DNP).  microSD on\nSPI (GPIO10-13), card detect GPIO38."
+	(text "SDA / SCL (GPIO8 / 9) with 4.7k pull-ups: two Qwiic jacks J5 / J6, the JST-XH OLED port J7 (lid-mounted 0.96\" SSD1306\nat 0x3C), AT24CS32 EEPROM U6 (0x50, unique serial).  DS3231MZ RTC U4 (0x68) + CR1220 backup cell B1.  microSD on\nSPI (GPIO10-13), card detect GPIO38."
 		(exclude_from_sim no)
 		(at 458.47 36.83 0)
 		(effects

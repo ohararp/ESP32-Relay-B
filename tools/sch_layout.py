@@ -271,8 +271,8 @@ UI = dict(
 
 OX, OY = 182, 16
 I2C_STORAGE = dict(
-    key="I2C_STORAGE", title="I2C PORTS, EEPROM, RTC (DNP), microSD",
-    note="SDA / SCL (GPIO8 / 9) with 4.7k pull-ups: two Qwiic jacks J5 / J6, the JST-XH OLED port J7 (lid-mounted 0.96\" SSD1306 at 0x3C), AT24CS32 EEPROM U6 (0x50, unique serial).  DS3231MZ RTC U4 + CR1220 B1 are footprint-only (DNP).  microSD on SPI (GPIO10-13), card detect GPIO38.",
+    key="I2C_STORAGE", title="I2C PORTS, EEPROM, RTC, microSD",
+    note="SDA / SCL (GPIO8 / 9) with 4.7k pull-ups: two Qwiic jacks J5 / J6, the JST-XH OLED port J7 (lid-mounted 0.96\" SSD1306 at 0x3C), AT24CS32 EEPROM U6 (0x50, unique serial).  DS3231MZ RTC U4 (0x68) + CR1220 backup cell B1.  microSD on SPI (GPIO10-13), card detect GPIO38.",
     box=(OX - 2, OY - 2, OX + 48, OY + 54),
     place={
         "R6": (OX + 6.5, OY + 7.5, 0), "R7": (OX + 4.5, OY + 15, 180),       # SDA pull-up above its rail, SCL pull-up below (no crossing)

@@ -35,7 +35,7 @@ MQTT; see [Firmware](#firmware)), ESPHome (`firmware/esphome/esp32-relay-b.yaml`
 ```
  ┌───────────────────────────────────────────────────────────────────────────────────┐ LV edge (case wall): USB-C, microSD, buttons
  │ Qwiic Qwiic OLED  [WROOM antenna out]  [USB-C]  [A][B][C] LEDs [microSD]  RST BOOT  │
- │ ORing+LDO  EXP hdr        relay coil pads       opto LV pads   EEPROM RTC(DNP) ...  │
+ │ ORing+LDO  EXP hdr        relay coil pads       opto LV pads   EEPROM RTC      ...  │
  │ ═══ slot ═══════════════╦═════ K1 ═════╦══ U10 U9 U8 ZC1 ════════════════════════ │
  │ J3  fuse │ IRM-10-5 PSU │  relay 30 A  │  BL0937B island, shunt, ZCD R  │  J4   │
  │ IN  MOV  │  (AC end)    │  snubber B.Cu│  dropper, divider                │  OUT  │
@@ -145,8 +145,8 @@ with power metering. Full description, build steps and the bring-up checklist ar
   the mains zero crossing, overload cutoff, configurable state after a power cut.
 * **Logging**: one CSV per day on the microSD card, energy total kept in the EEPROM.
 * **Network**: Wi-Fi setup through the outlet's own access point, MQTT with Home Assistant discovery.
-* **Clock**: NTP, a browser's time, or the DS3231 if U4 and its coin cell are fitted (detected at start-up; without it
-  the time is unknown after a power cut until the network or a browser provides it).
+* **Clock**: NTP, a browser's time, or the on-board DS3231 (U4, CR1220 backup cell in B1; detected at start-up, so a board
+  built without it still runs, but its time is unknown after a power cut until the network or a browser provides it).
 
 Status (2026-12-06): written before the boards arrived. It builds, its logic is unit-tested on the host and the web
 page has been exercised against a mock device, but nothing has run on hardware yet.
@@ -184,7 +184,7 @@ page has been exercised against a mock device, but nothing has run on hardware y
   functional block of the top side is labelled on the back, mirrored, so the board can be read from either side.
 * Low-voltage side: every GND / 3V3 pad is stitched to its inner plane by the build script; the WROOM sits at the
   board edge with its antenna 4.8 mm over the edge, and both LV planes are cut back 4.5 mm under the antenna.
-* DS3231MZ RTC + coin cell remain as unpopulated footprints.
+* DS3231MZ RTC (U4, with C5 and R5) and its CR1220 holder (B1) are populated in the design; the fab release 1 files and order lists predate that and leave them out.
 
 ## Schematic organisation
 
@@ -192,7 +192,7 @@ One A2 sheet with twelve boxed functional blocks, LV in the upper half and mains
 barrier drawn between them (the optocouplers and the ZCD opto sit on the line). Inside a block the parts are placed in
 signal-flow order and wired pin to pin; nets that leave a block end at a net label (same name in the other block) and
 the rails use power symbols. Blocks: ESP32-S3 module (EN / BOOT / decoupling), 5 V ORing + 3.3 V LDO, USB-C + ESD,
-user interface (buttons, status LED, RGB LED), relay driver, I2C ports / EEPROM / RTC (DNP) / microSD, isolation
+user interface (buttons, status LED, RGB LED), relay driver, I2C ports / EEPROM / RTC / microSD, isolation
 (U8-U10, ZC1), AC in / protection / PSU, relay / shunt / AC out, island supply (cap dropper), metering island
 (BL0937B), mounting / flags. `gen_sch.py` derives every wire's net from `PARTS`, rejects wires that would join two nets,
 requires every wired net to carry a label, and after export compares the new netlist pin by pin with the previous one
@@ -245,8 +245,8 @@ upload as-is to LCSC's BOM tool: first two columns are LCSC part number and quan
 back in stock at LCSC as C2890035; the DigiKey fallbacks are noted in the file). Rule: LCSC is the default; a line moves to DigiKey when LCSC has no stock or its minimum order would leave more
 than about $1 of unused parts. The 0603 passives stay at LCSC in 100-piece packs because the whole pack costs less than
 DigiKey cut tape for the quantity needed. Quantities include spares (10 %, at least 1; 15 %, at least 2 for 0603 parts;
-none for the module, PSU and relay) rounded up to LCSC's pack multiple. DNP parts (snubber, JP1, RTC, coin cell, J8)
-are not on the lists. CD1 is now SRD MP2474K27D3X8LC (LCSC C135702); the Dongtong MKP62 it replaces is no longer listed.
+none for the module, PSU and relay) rounded up to LCSC's pack multiple. DNP parts (snubber, JP1, J8)
+and the RTC parts (U4, B1, C5, R5, coin cell) are not on the lists. CD1 is now SRD MP2474K27D3X8LC (LCSC C135702); the Dongtong MKP62 it replaces is no longer listed.
 
 | Ref | Part | Source |
 |---|---|---|
@@ -261,7 +261,8 @@ are not on the lists. CD1 is now SRD MP2474K27D3X8LC (LCSC C135702); the Dongton
 | J5, J6 | JST SM04B-SRSS-TB (Qwiic) | LCSC C160404 |
 | J7 | JST B4B-XH-A | LCSC C144395 |
 | Card1 | microSD push-push (TF-PUSH) | LCSC C393941 |
-| U4 (DNP) | DS3231MZ+ | LCSC C107410 |
+| U4 | DS3231MZ+ | LCSC C107410 |
+| B1 | Harwin S8411-45R CR1220 holder | LCSC C5199899 |
 | ZC1 | Lite-On LTV-814S-TA1 | LCSC C125118 |
 | RZ1, RZ2 | 47 kΩ 1206 | LCSC C25833 |
 | F1 | Littelfuse 37211000001 TR5 1 A T (hand solder) | DigiKey |
