@@ -16,7 +16,8 @@ It reads board_geometry.json (written by tools/build_pcb.py next to this script)
              (the WROOM antenna overhangs the board edge), vent slots over the PSU / relay, a barrier rib on the floor
              under the HV/LV slot line (stops 2.5 mm below the board so clipped THT leads clear it).
   * LID    - plate with a window, 2 screw posts (2 mm, M3 x 5) and 2 locating pegs for a 1.3" SH1106 I2C OLED module, light-pipe holes over the status / RGB LEDs,
-             vents, 4 ears with flush counterbores for M3 x 8 socket head cap screws, a tab over the antenna blister.
+             vents, 4 ears with plain through holes for M3 x 10 button head screws (the heads sit on the ears), a tab over
+             the antenna blister.
              Everything below the lid plate is trimmed against the base grown by the interface clearances, and the
              script runs an assembly check (boolean intersection + measured gaps lid <-> base).
   * CLAMP  - two strain-relief clamp bars (M3 x 10 screws) for 14/3 SJT cord (OD ~8.6 mm); pockets on the flat face
@@ -55,12 +56,15 @@ GAP = 1.5                  # board edge -> inner wall (X ends and mains side)
 GAP_IF = 0.6               # board edge -> inner interface wall (USB-C face, SD socket face, button tips)
 STANDOFF_H = 6.0           # floor top -> board underside (clears THT leads; B.Cu carries mains!)
 STANDOFF_R = 4.0
-# Fasteners: ONE insert and ONE screw everywhere (4 board standoffs, 4 lid ears, 4 cord-clamp posts):
+# Fasteners: ONE insert everywhere (4 board standoffs, 4 lid ears, 4 cord-clamp posts); board and clamp bars take
+# M3 x 8 socket head cap screws, the lid M3 x 10 button heads (ISO 7380-1) that sit on the ears:
 # brass heat-set insert M3 x 5.7 mm, ~4.6 mm knurl OD (ruthex RX-M3x5.7 style) in a 4.0 mm hole, and
 # M3 x 8 socket head cap screws (DIN 912, black oxide, 2.5 mm hex key) with the heads sunk flush.
 INSERT_D, INSERT_DEPTH, INSERT_LEN = 4.0, 7.0, 5.7
 SCREW_LEN = 8.0
-HEAD_D, HEAD_DEPTH = 6.0, 3.2         # counterbore for the 5.5 x 3.0 mm cap head
+LID_SCREW_LEN, LID_SCREW_HEAD_D, LID_SCREW_HEAD_H = 10.0, 5.7, 1.65   # M3 x 10 button head, ISO 7380-1
+ISO7380_M3_LENGTHS = (6, 8, 10, 12, 16, 20)                           # lengths M3 button head screws are stocked in
+HEAD_D, HEAD_DEPTH = 6.0, 3.2         # counterbore for the 5.5 x 3.0 mm cap head (clamp bars)
 EAR_R, EAR_OUT, EAR_INSET, EAR_DROP = 4.5, 3.5, 6.0, 3.0   # lid ears on the end walls: radius, centre outside the wall face,
                                       # centre from the long-wall outer face, how far the lid ear hangs below the lid plane
 SCREW_CLEAR_D = 3.4
@@ -69,7 +73,8 @@ SCREW_CLEAR_D = 3.4
 EAR_CLR = 0.5              # hanging part of a lid ear -> end wall outer face. 0.3 jammed on a print whose lid came out 0.3 %
                            # short; 0.5 gives the ears the same play as the lid screws have in their holes (was 0.8)
 EAR_Z_CLR = 0.15           # hanging part of a lid ear -> top of the base pilaster (the lid plate seats on the walls first)
-LID_SCREW_D, LID_HEAD_D = 4.0, 6.6    # lid ear holes / counterbores: 0.5 mm radial play for the M3 screw and its 5.5 mm head
+LID_SCREW_D = 4.0                     # lid ear holes: 0.5 mm radial play for the M3 screw. No counterbore: a 6.6 mm one, 3.2
+                                      # deep, came within 0.2 mm of the end wall and broke out through the flat of the ear drop
 HEADROOM = 27.0            # board top -> lid underside (IRM-10 21.5, relay ~20, terminal blocks 15): 3 mm more than the parts
                            # need, so the OLED module can hang over the edge of the power supply instead of hugging the wall
 LID_LIP = 1.6              # depth of the 0.6 mm rebate around the top of the base walls
@@ -516,9 +521,13 @@ for sx_ in (-1, 1):                              # pilot holes for M3 x 5 in the
 for ref in ("SLED1", "NP1"):
     lx, ly, _ = feat(ref)
     lcuts.append(cyl(lx, ly, Z_CASE_TOP - 1, Z_CASE_TOP + WALL + 1, LED_HOLE_D / 2))
-for (side, ex, ey) in EARS:          # clearance hole + flush counterbore for the cap head
+for (side, ex, ey) in EARS:          # plain clearance hole: the button head sits on the ear's top face
     lcuts.append(cyl(ex, ey, Z_CASE_TOP - EAR_DROP - 1, Z_CASE_TOP + WALL + 1, LID_SCREW_D / 2))
-    lcuts.append(cyl(ex, ey, Z_CASE_TOP + WALL - HEAD_DEPTH, Z_CASE_TOP + WALL + 1, LID_HEAD_D / 2))
+LID_HEAD_SEAT = (LID_SCREW_HEAD_D - LID_SCREW_D) / 2 - (LID_SCREW_D - 3.0) / 2      # narrowest seat round the hole, screw hard over
+assert LID_SCREW_LEN in ISO7380_M3_LENGTHS, "M3 x %g is not a standard button head length" % LID_SCREW_LEN
+assert LID_HEAD_SEAT >= 0.3, "lid screw head: %.2f mm of seat left round the hole" % LID_HEAD_SEAT
+assert EAR_R - LID_SCREW_HEAD_D / 2 - (LID_SCREW_D - 3.0) / 2 >= 0.5, "lid screw head reaches the rim of the ear"
+assert EAR_OUT - LID_SCREW_D / 2 >= EAR_CLR + 0.8, "lid screw hole breaks out through the flat of the ear drop"
 for ref in ("PS1", "K1"):
     fx, fy, _ = feat(ref)
     for i in range(-3, 4):
@@ -832,10 +841,12 @@ if IMPORT_BOARD:
 print("ESP32-Relay-B case: outer %.1f x %.1f x %.1f mm (+%.0f mm per strain-relief boss), board at Z=%.1f, lid underside Z=%.1f" %
       (OX1 - OX0, OY1 - OY0, Z_CASE_TOP + WALL, CLAMP_LEN, Z_BOARD, Z_CASE_TOP))
 print("Print: case/stl/*.stl as written (base floor down, lid and clamp bar upside down), 2 clamp bars, PETG or ABS, no supports.")
-for _name, _under in (("board", BT), ("lid", EAR_DROP + WALL - HEAD_DEPTH), ("clamp", CLAMP_T - HEAD_DEPTH - POST_H - POCKET_CLR)):
-    _eng = SCREW_LEN - _under
+for _name, _under, _len in (("board", BT, SCREW_LEN), ("lid", EAR_DROP + WALL, LID_SCREW_LEN), ("clamp", CLAMP_T - HEAD_DEPTH - POST_H - POCKET_CLR, SCREW_LEN)):
+    _eng = _len - _under
     assert 3.0 <= _eng <= INSERT_DEPTH - 0.3, "%s screw: engagement %.1f mm" % (_name, _eng)
-    print("  %-5s M3 x %d: %.1f mm under the head, %.1f mm in the insert (insert %.1f, hole %.1f deep)" % (_name, SCREW_LEN, _under, _eng, INSERT_LEN, INSERT_DEPTH))
+    print("  %-5s M3 x %d: %.1f mm under the head, %.1f mm in the insert (insert %.1f, hole %.1f deep)" % (_name, _len, _under, _eng, INSERT_LEN, INSERT_DEPTH))
+print("  lid screws are button heads (ISO 7380-1) on the ears: head %.2f mm proud of the lid, %.2f mm of seat at worst; standard lengths that fit: %s" % (
+    LID_SCREW_HEAD_H, LID_HEAD_SEAT, ", ".join("M3 x %d" % L for L in ISO7380_M3_LENGTHS if 3.0 <= L - (EAR_DROP + WALL) <= INSERT_DEPTH - 0.3)))
 # OLED fit: lid skin over the pilot holes, module inside the walls, clear of the PSU body, header clear of J7
 _ox0, _ox1 = OLED_X - OLED_PCB_W / 2, OLED_X + OLED_PCB_W / 2
 _oy0, _oy1 = OLED_Y - OLED_PCB_H / 2, OLED_Y + OLED_PCB_H / 2
@@ -860,11 +871,10 @@ print("  display PCB inside the lid lip: %.2f mm (end wall side), %.2f mm (inter
 _half = (OX1 - OX0) / 2
 print("Tolerance budget along the length (half span %.0f mm; the first printed lid was 0.3 %% short):" % _half)
 for _name, _clr, _dir in (("lip -> inner wall", LIP_CLR, "long"), ("ear drop -> end wall", EAR_CLR, "short"),
-                          ("lid screw in its hole", (LID_SCREW_D - 3.0) / 2, "short or long"),
-                          ("cap head in its counterbore", (LID_HEAD_D - 5.5) / 2, "short or long")):
+                          ("lid screw in its hole", (LID_SCREW_D - 3.0) / 2, "short or long")):
     print("  %-28s %.2f mm per end -> lid may be %.2f %% %s" % (_name, _clr, 100 * _clr / _half, _dir))
 assert EAR_CLR / _half >= 0.005 and (LID_SCREW_D - 3.0) / 2 / _half >= 0.005, "less than 0.5 % shrink allowance"
-print("Hardware: 12 x brass heat-set insert M3 x 5.7 (4.0 mm hole), 12 x M3 x 8 socket head cap screw, 2 x M3 x 5 (self-thread into the OLED posts).")
+print("Hardware: 12 x brass heat-set insert M3 x 5.7 (4.0 mm hole), 8 x M3 x 8 socket head cap screw (board, clamp bars), 4 x M3 x 10 button head ISO 7380-1 (lid), 2 x M3 x 5 (self-thread into the OLED posts).")
 
 # STL export comes last: no file is written unless every assembly check and assert above has passed
 if EXPORT_STL:

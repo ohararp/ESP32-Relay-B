@@ -301,7 +301,8 @@ the parts to the walls, the floor, the lid and the display module. The STL files
 check has passed, so a geometry change that breaks the fit stops the script instead of producing a part. The lid also has light-pipe holes
 over the status and RGB LEDs and vents. The lid screws into four ears
 outside the end walls, the board into its four standoffs, the clamp bars into the boss posts: twelve identical brass
-inserts and twelve identical M3 x 8 socket head cap screws, heads sunk flush. Two M3 x 5 screws hold the display: they
+inserts, eight M3 x 8 socket head cap screws (board and clamp bars, the clamp-bar heads sunk flush) and four M3 x 10
+button head screws for the lid, whose heads sit on the ears. Two M3 x 5 screws hold the display: they
 thread straight into 2.8 mm pilot holes in the OLED posts (no room for inserts between the wall and the glass; anything
 longer than 5 mm would come out of the lid face, so pack a longer screw with washers).
 The glass stands 1.85 mm proud of the module PCB and stops 0.15 mm short of the lid. The module's PCB sits 23.4 mm above the board. Bend its straight 4-pin header over, or swap it for a right-angle one,
@@ -338,9 +339,11 @@ Hardware (Amazon):
 | Qty | Part | Where it goes |
 |---|---|---|
 | 12 | Brass heat-set insert M3 x 5.7 mm, 4.6 mm knurl, 4.0 mm hole: [ruthex RX-M3x5.7, 100 pcs](https://www.amazon.com/dp/B08BCRZZS3) | 4 board standoffs, 4 lid ears, 4 clamp posts (holes 4.0 x 7.0 mm) |
-| 12 | M3 x 8 socket head cap screw, DIN 912 / ISO 4762, black oxide 12.9 alloy steel, 2.5 mm hex key: [100 pcs](https://www.amazon.com/dp/B07CMQ1SQH) (head 5.3 x 3.0 mm) | board (1.6 mm under the head), lid (2.2 mm), clamp bars (2.5 mm): 5.5-6.4 mm of thread in the insert |
+| 8 | M3 x 8 socket head cap screw, DIN 912 / ISO 4762, black oxide 12.9 alloy steel, 2.5 mm hex key: [100 pcs](https://www.amazon.com/dp/B07CMQ1SQH) (head 5.3 x 3.0 mm) | board (1.6 mm under the head), clamp bars (2.5 mm): 5.5-6.4 mm of thread in the insert |
+| 4 | M3 x 10 button head socket screw, ISO 7380-1, black oxide, 2 mm hex key (head 5.7 x 1.65 mm) | lid ears: 5.4 mm under the head, 4.6 mm of thread in the insert; the head sits on the ear, 1.65 mm proud of the lid |
 | 2 | M3 x 5 screw (socket head cap or pan head) | OLED module: 1.6 mm PCB under the head, 3.4 mm self-threaded into the lid posts (M3 x 6 with a 1 mm washer also works; never M3 x 8 bare) |
 
-Set the inserts with a soldering iron at about 220 C (PETG), flush with the surface, before fitting the board. Lid and
-clamp-bar counterbores are 6.0 x 3.2 mm, so the 5.5 x 3.0 mm cap heads sit flush. The clamp posts stand 4 mm proud of
+Set the inserts with a soldering iron at about 220 C (PETG), flush with the surface, before fitting the board. The
+clamp-bar counterbores are 6.0 x 3.2 mm, so the 5.5 x 3.0 mm cap heads sit flush; the lid ears have plain 4.0 mm holes
+(a counterbore there broke out through the side of the ear). The clamp posts stand 4 mm proud of
 the boss face and drop into pockets in the clamp bar, so the bar seats on the boss and the groove grips the cord.

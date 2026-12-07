@@ -8,7 +8,7 @@
 Needs base.sc (build_base.py) and oled.sc (build_oled.py) next to it. The lid is modelled where it sits on the base.
 
 The lid: plate with a tab over the antenna blister, a lip that runs LIP_CLR inside the base's inner wall faces, four ears
-with flush counterbores (M3 x 8 into the base's pilasters) whose hanging part stays EAR_CLR off the end wall and
+with plain through holes (M3 x 10 button head screws sit on the ears, into the base's pilasters) whose hanging part stays EAR_CLR off the end wall and
 EAR_Z_CLR off the pilaster top, four posts for the 1.3" OLED module (two take an M3 x 5, two carry a locating peg),
 the display window, light-pipe holes over the status / RGB LEDs, vents over the PSU and relay. Body `Accent` is the
 second colour: labels and symbols inlaid INLAY deep into the outer face.
@@ -25,7 +25,7 @@ they cleared no longer stand inside the cavity; the fit check confirms the lip i
 an ear ends on a flat face EAR_CLR off the end wall instead of following the wall's corner radius.
 """
 import json, sys
-from case_common import (GEO, EP, FT, BASE_PARAMS, FASTENER_PARAMS, OLED_PARAMS, LID_PARAMS, OVER, V, ev, EARS, SCREW_LEN, OLED_SCREW_LEN,
+from case_common import (GEO, EP, FT, BASE_PARAMS, FASTENER_PARAMS, OLED_PARAMS, LID_PARAMS, OVER, V, ev, EARS, OLED_SCREW_LEN, LID_SCREW_LEN, LID_SCREW_HEAD_D, LID_SCREW_HEAD_H, ISO7380_M3_LENGTHS,
                          Script, build, check_bbox, export, cleanup, run, run_script, board_insert_cmd, need, part_file, p)
 
 BODY, ACC = "Lid", "Accent"
@@ -44,7 +44,13 @@ _qw = (FT["J5"]["x"] + FT["J6"]["x"]) / 2
 OLED_LIP_GAP = 0.5                                  # module PCB -> inner face of the lid lip, at least
 assert V["LIP_DEPTH"] > V["LID_LIP"], "the lip does not reach below the base's rebate"
 assert V["LIP_CLR"] < V["LIP_REBATE"], "LIP_CLR"
-assert V["HEAD_DEPTH"] <= V["WALL"] + V["EAR_DROP"] - V["EAR_Z_CLR"] - 1.5, "less than 1.5 mm of ear under the screw head"
+# lid screws: button heads on the ear's top face. The head must stay on the ear and keep a seat round the hole even with
+# the screw pushed to one side of it, and the screw must be a length that is stocked.
+LID_HEAD_SEAT = (LID_SCREW_HEAD_D - V["LID_SCREW_D"]) / 2 - (V["LID_SCREW_D"] - 3.0) / 2      # narrowest seat, screw hard over
+assert LID_SCREW_LEN in ISO7380_M3_LENGTHS, "M3 x %g is not a standard button head length" % LID_SCREW_LEN
+assert LID_HEAD_SEAT >= 0.3, "lid screw head: %.2f mm of seat left round the hole" % LID_HEAD_SEAT
+assert V["EAR_R"] - LID_SCREW_HEAD_D / 2 - (V["LID_SCREW_D"] - 3.0) / 2 >= 0.5, "lid screw head reaches the rim of the ear"
+assert V["EAR_OUT"] - V["LID_SCREW_D"] / 2 >= V["EAR_CLR"] + 0.8, "lid screw hole breaks out through the flat of the ear drop"
 assert V["OLED_POST_H"] >= V["OLED_GLASS"] + 0.1, "OLED post height"
 assert V["OLED_POST_H"] + V["WALL"] - V["OLED_PILOT_DEPTH"] >= 0.69, "OLED pilot hole breaks through the lid"
 assert V["OLED_PILOT_DEPTH"] >= OLED_SCREW_LEN - V["OLED_PCB_T"] + 0.3, "OLED screw bottoms out in its pilot"
@@ -115,9 +121,8 @@ for sx, tag in ((-1, "a"), (1, "b")):              # pilot holes for M3 x 5 in t
     cyl("PilotLead_" + tag, hx, hy, "OLED_ZP - 1", "OLED_ZP + OLED_LEAD_DEPTH", "OLED_LEAD_D/2", "cut")
 for ref in ("SLED1", "NP1"):                       # light pipes over the status / RGB LEDs
     cyl("LED_" + ref, ref + "_X", ref + "_Y", "Z_CASE_TOP - 1", "Z_LID_TOP + 1", "LED_HOLE_D/2", "cut")
-for i, (side, ex, ey) in enumerate(EARS):          # clearance hole + flush counterbore for the cap head
+for i, (side, ex, ey) in enumerate(EARS):          # plain clearance hole: the button head sits on the ear's top face
     cyl("EarScrew%d" % (i + 1), ex, ey, "EAR_TOP - 1", "Z_LID_TOP + 1", "LID_SCREW_D/2", "cut")
-    cyl("EarHead%d" % (i + 1), ex, ey, "Z_LID_TOP - HEAD_DEPTH", "Z_LID_TOP + 1", "LID_HEAD_D/2", "cut")
 N_VENT_SHORT = 0
 for ref in ("PS1", "K1"):                          # vents over the PSU and the relay
     for i in range(-3, 4):
@@ -347,17 +352,20 @@ def main():
     assert abs((v0 - b["volume_mm3"]) - a["volume_mm3"]) < 0.01 * a["volume_mm3"], "lid inlay pockets do not match the accents"
     fit_check("--no-board" not in sys.argv)
     # screws
-    under = V["EAR_DROP"] + V["WALL"] - V["HEAD_DEPTH"]         # head seat -> top of the base pilaster
-    eng = SCREW_LEN - under
+    under = V["EAR_DROP"] + V["WALL"]                           # head seat (lid top face) -> top of the base pilaster
+    eng = LID_SCREW_LEN - under
     assert 3.0 <= eng <= V["INSERT_DEPTH"] - 0.3, "lid screw: engagement %.1f mm" % eng
-    print("  lid   M3 x %d: %.1f mm under the head, %.1f mm in the insert" % (SCREW_LEN, under, eng))
+    fits = [L for L in ISO7380_M3_LENGTHS if 3.0 <= L - under <= V["INSERT_DEPTH"] - 0.3]
+    print("  lid   M3 x %d button head (ISO 7380-1): %.1f mm under the head, %.1f mm in the insert, head %.2f mm proud of the lid, %.2f mm of seat at worst" % (
+        LID_SCREW_LEN, under, eng, LID_SCREW_HEAD_H, LID_HEAD_SEAT))
+    print("        standard lengths that fit: %s" % ", ".join("M3 x %d (%.1f mm in the insert)" % (L, L - under) for L in fits))
     print("  oled  M3 x %d: %.1f mm PCB under the head, %.1f mm self-threaded into a %.1f mm pilot (%.1f deep, %.1f mm of lid left)" % (
         OLED_SCREW_LEN, V["OLED_PCB_T"], OLED_SCREW_LEN - V["OLED_PCB_T"], V["OLED_PILOT_D"], V["OLED_PILOT_DEPTH"], V["OLED_POST_H"] + V["WALL"] - V["OLED_PILOT_DEPTH"]))
     print("  display PCB inside the lid lip: %.2f mm (end wall side), %.2f mm (interface wall side); PSU %.1f mm under the module PCB" % (_ox0 - _lipx, _oy0 - _lipy, _ps1_gap))
     half = (V["OX1"] - V["OX0"]) / 2
     print("Tolerance budget along the length (half span %.0f mm; the first printed lid was 0.3 %% short):" % half)
     for name, c, d in (("lip -> inner wall", V["LIP_CLR"], "long"), ("ear drop -> end wall", V["EAR_CLR"], "short"),
-                       ("lid screw in its hole", (V["LID_SCREW_D"] - 3.0) / 2, "short or long"), ("cap head in its counterbore", (V["LID_HEAD_D"] - 5.5) / 2, "short or long")):
+                       ("lid screw in its hole", (V["LID_SCREW_D"] - 3.0) / 2, "short or long")):
         print("  %-28s %.2f mm per end -> lid may be %.2f %% %s" % (name, c, 100 * c / half, d))
     assert V["EAR_CLR"] / half >= 0.005 and (V["LID_SCREW_D"] - 3.0) / 2 / half >= 0.005, "less than 0.5 % shrink allowance"
     if OVER:

@@ -62,9 +62,12 @@ BASE_PARAMS += [  # derived
     ("AX0", "ANT_X0 - ANT_MARGIN_L"), ("AX1", "ANT_X1 + ANT_MARGIN_R"),
 ]
 
-# One screw everywhere: M3 x 8 socket head cap screw (5.5 x 3.0 mm head) into a brass heat-set insert M3 x 5.7.
+# Board and clamp bars: M3 x 8 socket head cap screw (5.5 x 3.0 mm head, sunk flush in the clamp bars) into a brass heat-set
+# insert M3 x 5.7. Lid: M3 x 10 button head (ISO 7380-1, head 5.7 x 1.65 mm) sitting ON the ear, into the same insert.
 FASTENER_PARAMS = [("HEAD_D", 6.0), ("HEAD_DEPTH", 3.2), ("SCREW_CLEAR_D", 3.4)]
 SCREW_LEN, INSERT_LEN, OLED_SCREW_LEN = 8.0, 5.7, 5.0     # not geometry: used by the screw-engagement rules
+LID_SCREW_LEN, LID_SCREW_HEAD_D, LID_SCREW_HEAD_H = 10.0, 5.7, 1.65
+ISO7380_M3_LENGTHS = (6, 8, 10, 12, 16, 20)               # lengths M3 button head screws are stocked in
 # TS365CA side tact switch (LCSC C2681480): 2.5 N operating force; the travel is not on the product pages, 0.25 mm assumed
 BTN_TRAVEL, BTN_FORCE, PETG_E = 0.25, 2.5, 2000.0         # not geometry: used by the button flexure rules (mm, N, MPa)
 
@@ -88,7 +91,8 @@ LID_PARAMS = [
                                      # 0.3 % short (0.23 mm per end); 0.5 gives the ears the same play as the lid screws have
                                      # in their holes (LID_SCREW_D), so the screws still bind before the ears do. Was 0.8.
     ("EAR_Z_CLR", 0.15),             # hanging part of a lid ear -> top of the base pilaster (the plate seats on the walls first)
-    ("LID_SCREW_D", 4.0), ("LID_HEAD_D", 6.6),   # 0.5 mm radial play for the M3 screw and its 5.5 mm head
+    ("LID_SCREW_D", 4.0),            # 0.5 mm radial play for the M3 screw. No counterbore: a 6.6 mm one, 3.2 deep, came
+                                     # within 0.2 mm of the end wall and broke out through the flat of the ear drop
     ("LIP_DEPTH", 3.0),              # the lip reaches 1.4 mm below the base's rebate, along the inner wall faces
     ("LIP_CLR", 0.15),               # lip -> inner wall face, per side
     ("LIP_T", 1.6), ("LIP_R_IN", 0.5),

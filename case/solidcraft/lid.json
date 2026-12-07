@@ -829,13 +829,6 @@
   {
    "command": "parameters.add",
    "params": {
-    "name": "LID_HEAD_D",
-    "expression": "6.6 mm"
-   }
-  },
-  {
-   "command": "parameters.add",
-   "params": {
     "name": "LIP_DEPTH",
     "expression": "3.0 mm"
    }
@@ -1999,24 +1992,6 @@
   {
    "command": "solid.cylinder",
    "params": {
-    "radius": "LID_HEAD_D/2",
-    "height": "(Z_LID_TOP + 1) - (Z_LID_TOP - HEAD_DEPTH)",
-    "base": [
-     "OX0 - EAR_OUT",
-     "OY0 + EAR_INSET",
-     "Z_LID_TOP - HEAD_DEPTH"
-    ],
-    "axis": "Z",
-    "operation": "cut",
-    "targets": [
-     "Lid"
-    ],
-    "name": "EarHead1"
-   }
-  },
-  {
-   "command": "solid.cylinder",
-   "params": {
     "radius": "LID_SCREW_D/2",
     "height": "(Z_LID_TOP + 1) - (EAR_TOP - 1)",
     "base": [
@@ -2030,24 +2005,6 @@
      "Lid"
     ],
     "name": "EarScrew2"
-   }
-  },
-  {
-   "command": "solid.cylinder",
-   "params": {
-    "radius": "LID_HEAD_D/2",
-    "height": "(Z_LID_TOP + 1) - (Z_LID_TOP - HEAD_DEPTH)",
-    "base": [
-     "OX0 - EAR_OUT",
-     "OY1 - EAR_INSET",
-     "Z_LID_TOP - HEAD_DEPTH"
-    ],
-    "axis": "Z",
-    "operation": "cut",
-    "targets": [
-     "Lid"
-    ],
-    "name": "EarHead2"
    }
   },
   {
@@ -2071,24 +2028,6 @@
   {
    "command": "solid.cylinder",
    "params": {
-    "radius": "LID_HEAD_D/2",
-    "height": "(Z_LID_TOP + 1) - (Z_LID_TOP - HEAD_DEPTH)",
-    "base": [
-     "OX1 + EAR_OUT",
-     "OY0 + EAR_INSET",
-     "Z_LID_TOP - HEAD_DEPTH"
-    ],
-    "axis": "Z",
-    "operation": "cut",
-    "targets": [
-     "Lid"
-    ],
-    "name": "EarHead3"
-   }
-  },
-  {
-   "command": "solid.cylinder",
-   "params": {
     "radius": "LID_SCREW_D/2",
     "height": "(Z_LID_TOP + 1) - (EAR_TOP - 1)",
     "base": [
@@ -2102,24 +2041,6 @@
      "Lid"
     ],
     "name": "EarScrew4"
-   }
-  },
-  {
-   "command": "solid.cylinder",
-   "params": {
-    "radius": "LID_HEAD_D/2",
-    "height": "(Z_LID_TOP + 1) - (Z_LID_TOP - HEAD_DEPTH)",
-    "base": [
-     "OX1 + EAR_OUT",
-     "OY1 - EAR_INSET",
-     "Z_LID_TOP - HEAD_DEPTH"
-    ],
-    "axis": "Z",
-    "operation": "cut",
-    "targets": [
-     "Lid"
-    ],
-    "name": "EarHead4"
    }
   },
   {
