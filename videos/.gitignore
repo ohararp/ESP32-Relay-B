@@ -1,0 +1,16 @@
+# Rendered frames (about 450 MB): regenerate with the scripts, see README.md
+frames/
+# Work files
+board/
+out/seg/
+out/check/
+out/check_sheet*.png
+out/look_test*
+overlay/gen/
+overlay/bg.*
+overlay/hook.*
+audio/gen/
+audio/hook.aiff
+audio/narration/.script.json
+# Third-party music: licensed for use in the video, not for redistribution on its own
+audio/music.*

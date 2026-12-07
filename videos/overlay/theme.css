@@ -1,0 +1,51 @@
+/* Caption theme: the outlet web page's black and yellow. */
+:root { --bg:#0d0d0d; --surface:#191919; --text:#f2f2f2; --text2:#a3a3a3; --accent:#f5c518; --on-accent:#151515; --border:rgba(255,255,255,0.10); }
+* { box-sizing:border-box; margin:0; }
+html, body { width:1080px; height:1920px; overflow:hidden; background:transparent; color:var(--text);
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+.top { position:absolute; left:64px; right:64px; top:270px; }
+.brand { display:flex; align-items:center; gap:20px; font-size:44px; font-weight:700; }
+.brand img { width:64px; height:64px; border-radius:14px; }
+.kicker { margin-top:34px; font-size:30px; font-weight:600; letter-spacing:.08em; text-transform:uppercase; color:var(--text2); }
+.hook { margin-top:10px; font-size:104px; line-height:1.02; font-weight:800; letter-spacing:-.02em; }
+.hook em { font-style:normal; color:var(--accent); }
+.cap { position:absolute; left:64px; right:64px; bottom:430px; background:var(--surface); border:1px solid var(--border);
+  border-left:10px solid var(--accent); border-radius:18px; padding:30px 36px; font-size:46px; line-height:1.25; font-weight:600; }
+.cap small { display:block; margin-top:8px; font-size:30px; font-weight:500; color:var(--text2); }
+/* Isolation shot: top view of the board with tinted halves */
+.board { position:absolute; left:20px; top:560px; width:1040px; }
+.board img { width:100%; display:block; }
+.zone { position:absolute; border-radius:10px; display:flex; align-items:flex-start; justify-content:flex-end; }
+.zone span { margin:14px 18px; padding:8px 16px; border-radius:10px; font-size:30px; font-weight:800; letter-spacing:.06em; background:rgba(13,13,13,.86); }
+.zone span b { display:block; font-size:24px; font-weight:600; letter-spacing:0; color:var(--text); }
+.zone.lv { background:rgba(74,163,255,.30); border:4px solid #4aa3ff; } .zone.lv span { color:#4aa3ff; }
+.zone.hv { background:rgba(245,197,24,.30); border:4px solid var(--accent); align-items:flex-end; } .zone.hv span { color:var(--accent); }
+.slot { position:absolute; height:0; border-top:8px dashed #ffffff; filter:drop-shadow(0 0 10px #fff); transform:translateY(-4px); }
+.planes { position:absolute; left:0; right:0; top:455px; display:flex; flex-direction:column; align-items:center; gap:14px; }
+.plane h3 { font-size:28px; font-weight:600; letter-spacing:.05em; text-transform:uppercase; color:var(--text2); margin-bottom:6px; }
+.plane svg { width:610px; height:auto; display:block; }
+/* Web page shot */
+.phone { position:absolute; left:204px; top:439px; width:672px; height:1042px; border:16px solid #2a2a2a; border-radius:44px; box-shadow:0 0 0 2px #4a4a4a, 0 30px 80px rgba(0,0,0,.6); }
+/* End card */
+.end { position:absolute; left:64px; right:64px; top:330px; text-align:center; }
+.end img { width:200px; height:200px; border-radius:44px; }
+.end h1 { margin-top:36px; font-size:92px; font-weight:800; letter-spacing:-.02em; }
+.end .tag { margin-top:30px; font-size:44px; line-height:1.4; font-weight:600; } .end em { font-style:normal; color:var(--accent); }
+.end .url { margin:44px auto 0; display:inline-block; padding:20px 34px; border-radius:16px; background:var(--accent); color:var(--on-accent); font-size:40px; font-weight:700; }
+.end .note { margin-top:48px; font-size:32px; line-height:1.45; color:var(--text2); }
+.end .copy { margin-top:36px; font-size:28px; color:var(--text2); }
+
+/* Board tour: magnified subcircuit, locator map, facts */
+.zoom { position:absolute; left:64px; top:440px; width:952px; height:540px; overflow:hidden; border-radius:22px;
+  border:3px solid var(--accent); background:#101010; box-shadow:0 24px 70px rgba(0,0,0,.55); }
+.zoom img { position:absolute; max-width:none; }
+.loc { position:absolute; left:64px; top:1016px; width:400px; overflow:hidden; border-radius:12px; }
+.loc img { width:100%; display:block; }
+.spot { position:absolute; border:4px solid var(--accent); border-radius:6px; box-shadow:0 0 0 2000px rgba(0,0,0,.62); }
+.facts { position:absolute; left:496px; right:64px; top:1012px; list-style:none; padding:0; font-size:28px; line-height:1.25; font-weight:500; }
+.facts li { padding:9px 0 9px 26px; border-bottom:1px solid var(--border); position:relative; }
+.facts li:last-child { border-bottom:none; }
+.facts li::before { content:""; position:absolute; left:0; top:21px; width:12px; height:12px; border-radius:3px; background:var(--accent); }
+
+.end .soon { margin-top:40px; font-size:64px; font-weight:800; color:var(--accent); letter-spacing:.02em; }
+.end .soon + .url { margin-top:28px; }
