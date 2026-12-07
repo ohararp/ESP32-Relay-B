@@ -202,6 +202,10 @@ name or the address. Keep the outlet off untrusted networks. The MQTT password i
 | `net_wifi`, `web_server`, `mqtt_ha` | Network |
 | `sntp_time`, `ds3231` | Clock: optional RTC, NTP, browser |
 
+Program flow charts: [`docs/hmi-flow.md`](docs/hmi-flow.md) (start-up, buttons, display pages, LEDs) and
+[`docs/power-flow.md`](docs/power-flow.md) (pulse and meter tasks, relay control, scheduler, what is stored and
+when). They are drawn from the code: a change to behaviour updates the matching chart in the same change.
+
 `i2c_bus`, `rgb`, and parts of `eeprom_at24`, `net_wifi`, `sntp_time`, `sd_log`, `oled`, `live_buf` and `web_server`
 come from the [attic-logger](https://github.com/ohararp/attic-logger) firmware.
 
