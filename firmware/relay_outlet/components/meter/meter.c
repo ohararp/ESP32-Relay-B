@@ -66,10 +66,21 @@ static void save_checkpoint(void)
     s_since_save_s = 0; // also after a failure: do not retry every second
 }
 
+// The switch at start-up happens before the meter task has mounted the SD
+// card: it is kept here and written by the meter task once the card is there.
+static relay_event_t s_boot_event;
+static volatile bool s_boot_event_pending;
+
 static void on_relay_change(const relay_event_t *ev, void *ctx)
 {
     if (!ev->on) s_force_save = true; // a load was just switched off: record its energy
-    if (ev->epoch) sd_log_append_event(ev->epoch, ev->on, relay_src_str((relay_src_t)ev->src));
+    if (!ev->epoch) return;           // no clock: nothing is logged
+    if (ev->src == RELAY_SRC_BOOT && !sd_log_present()) {
+        s_boot_event = *ev;
+        s_boot_event_pending = true;
+        return;
+    }
+    sd_log_append_event(ev->epoch, ev->on, relay_src_str((relay_src_t)ev->src));
 }
 
 static void preload_rec(void *ctx, const meter_rec_t *rec)
@@ -152,6 +163,12 @@ static void meter_task(void *arg)
         if (time_valid && !preloaded) {
             preloaded = true;
             preload_history((uint32_t)now);
+        }
+        // After the reload, which reads the same file back into the relay history.
+        if (s_boot_event_pending && sd_log_present()) {
+            s_boot_event_pending = false;
+            sd_log_append_event(s_boot_event.epoch, s_boot_event.on,
+                                relay_src_str((relay_src_t)s_boot_event.src));
         }
 
         if (s_reset_request) {

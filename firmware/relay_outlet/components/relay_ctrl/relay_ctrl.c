@@ -11,6 +11,7 @@
 #include "esp_log.h"
 #include "esp_system.h"
 #include "esp_timer.h"
+#include <stdint.h>
 #include <string.h>
 #include <time.h>
 
@@ -21,6 +22,20 @@ static const char *TAG = "relay";
 #define EVENT_RING      1024
 #define MAX_LISTENERS   6
 #define EPOCH_VALID     1700000000u
+
+// Crash-loop hold: if the firmware keeps restarting on its own (crash,
+// watchdog, brown-out), the power-on setting would close the relay again on
+// every start and switch the load every few seconds. After CRASH_LIMIT such
+// restarts in a row the relay stays open until someone switches it. The count
+// lives in memory that survives a restart but not a power cut, and is cleared
+// once the firmware has run for CRASH_CLEAR_US.
+#define CRASH_MAGIC     0x524c5943u
+#define CRASH_LIMIT     3
+#define CRASH_CLEAR_US  (5 * 60 * 1000000LL)
+
+static RTC_NOINIT_ATTR uint32_t s_crash_magic;
+static RTC_NOINIT_ATTR uint32_t s_crash_count;
+static esp_timer_handle_t s_crash_timer;
 
 static DRAM_ATTR int s_gpio = -1;
 static DRAM_ATTR volatile int s_timer_level; // level the timer callback will drive
@@ -126,6 +141,33 @@ static void after_switch(const relay_event_t *ev)
     for (int i = 0; i < s_n_listeners; i++) s_listeners[i].cb(ev, s_listeners[i].ctx);
 }
 
+static bool abnormal_reset(esp_reset_reason_t why)
+{
+    return why == ESP_RST_PANIC || why == ESP_RST_INT_WDT || why == ESP_RST_TASK_WDT ||
+           why == ESP_RST_WDT || why == ESP_RST_BROWNOUT;
+}
+
+static void crash_clear_cb(void *arg)
+{
+    s_crash_count = 0;
+}
+
+// Count restarts the firmware did not ask for. True once there are too many in a row.
+static bool crash_loop(esp_reset_reason_t why)
+{
+    if (s_crash_magic != CRASH_MAGIC || !abnormal_reset(why)) {
+        s_crash_magic = CRASH_MAGIC;
+        s_crash_count = 0;
+    } else if (s_crash_count < UINT32_MAX) {
+        s_crash_count++;
+    }
+    const esp_timer_create_args_t targs = { .callback = crash_clear_cb, .name = "relay_crash" };
+    if (esp_timer_create(&targs, &s_crash_timer) == ESP_OK) {
+        esp_timer_start_once(s_crash_timer, CRASH_CLEAR_US);
+    }
+    return s_crash_count >= CRASH_LIMIT;
+}
+
 esp_err_t relay_ctrl_init(int gpio)
 {
     s_gpio = gpio;
@@ -157,10 +199,16 @@ void relay_ctrl_start(void)
     settings_get_outlet(&o);
     // After a software restart (firmware upload, settings change) the relay
     // returns to its previous state whatever the power-on setting says.
-    bool soft = esp_reset_reason() == ESP_RST_SW;
+    esp_reset_reason_t why = esp_reset_reason();
+    bool soft = why == ESP_RST_SW;
     bool on = soft ? settings_get_relay_last()
                    : (o.power_on == POWER_ON_ON ||
                       (o.power_on == POWER_ON_RESTORE && settings_get_relay_last()));
+    if (crash_loop(why) && on) {
+        ESP_LOGE(TAG, "restarted %lu times in a row without being asked to: relay stays off",
+                 (unsigned long)s_crash_count);
+        on = false;
+    }
     if (on) {
         // Give the zero-cross tracker time to lock (8 half-cycles) before closing.
         for (int i = 0; i < 20 && !zcd_mains_present(); i++) vTaskDelay(pdMS_TO_TICKS(10));

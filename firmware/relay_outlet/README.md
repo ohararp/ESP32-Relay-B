@@ -139,6 +139,10 @@ The green LED blinks once a second while the firmware runs.
 - **Energy total**: kept in the EEPROM (written every 0.01 kWh, at most once a minute, and when the relay opens),
   so a power cut loses at most a minute of energy.
 - **Switching rate**: at most one switch per second.
+- **Repeated restarts**: if the firmware restarts three times in a row without being asked to (crash, watchdog,
+  brown-out), the relay stays off whatever the power-cut setting says, so a fault cannot switch the load every few
+  seconds. Button A or the web page switches it on again; the count clears after five minutes of running or a
+  power cut.
 
 ## SD card
 
@@ -178,9 +182,11 @@ restarts and appears in Home Assistant as one device with a switch, the meter se
 ## Security
 
 There is no login. Anyone on the local network can switch the relay, change settings and upload firmware, and the
-setup access point is open. Requests that change something must carry the header `X-Outlet: 1`, which stops a web
-page on another site from driving the outlet through a visitor's browser; it is not authentication. Keep the outlet
-off untrusted networks. The MQTT password is stored unencrypted in flash.
+setup access point is open. Requests that change something must carry the header `X-Outlet: 1` and must be addressed
+to the outlet itself (its numeric address, its hostname or `hostname.local`), which stops a web page on another site
+from driving the outlet through a visitor's browser; it is not authentication. A consequence: a name the router
+made up for the outlet (`relay-b-xxxx.lan` and the like) shows the page but cannot change anything; use the `.local`
+name or the address. Keep the outlet off untrusted networks. The MQTT password is stored unencrypted in flash.
 
 ## Code map
 
@@ -208,8 +214,8 @@ tools/render_web.sh               # re-render docs/web-desktop.png and docs/web-
 ```
 
 Host tests cover the meter scale factors against `../README.md`, frequency measurement, the zero-cross tracker,
-energy checkpoint selection and corruption, overload timing, the SD logging decision, schedule evaluation and the
-display's burn-in shift.
+energy checkpoint selection and corruption, overload timing, the SD logging decision, schedule evaluation, the
+display's burn-in shift, and the web server's form decoding and Host header check.
 
 **Bench build without the board** (`sdkconfig.sim`): generates 120 V / 8.333 A / 1000 W / 60 Hz on the meter and
 zero-cross inputs from inside the chip, so the firmware can run on a bare ESP32-S3 module or the YD-ESP32-S3
@@ -229,3 +235,8 @@ idf.py -B build-sim -D SDKCONFIG=build-sim/sdkconfig -D "SDKCONFIG_DEFAULTS=sdkc
 3. 100 W lamp: power, current, power factor; calibrate; pull the plug and check the energy total survives.
 4. Scope on the load: tune the closing and opening times.
 5. Leave it running for a day: day file, `daily.csv` at midnight, week chart after a restart, Home Assistant entities.
+
+## Licence
+
+MIT, see [`../LICENSE`](../LICENSE). Chart.js (`components/web_server/www/chart.min.js`) is MIT under its own notice;
+the display font is public domain.

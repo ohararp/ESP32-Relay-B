@@ -5,3 +5,4 @@ test_meter_logic
 *.dSYM/
 test_sched_logic
 test_oled_shift
+test_web_form

@@ -142,8 +142,8 @@ void app_main(void)
     sd_log_init(&sd); // the meter task mounts the card when one is present
     ESP_ERROR_CHECK(live_buf_init((size_t)CONFIG_OUTLET_LIVE_RING_KB * 1024));
 
+    ESP_ERROR_CHECK(meter_init()); // before the relay starts: it records every switch
     relay_ctrl_start(); // applies the power-on state
-    ESP_ERROR_CHECK(meter_init());
     bl0937_start();
     meter_start();
     scheduler_start();

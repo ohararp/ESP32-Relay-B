@@ -1,4 +1,5 @@
 #include "web_server.h"
+#include "web_form.h"
 
 #include "ds3231.h"
 #include "live_buf.h"
@@ -130,33 +131,38 @@ static esp_err_t rw_end(respw_t *w)
 // ---------------------------------------------------------------------------
 // Requests that change state must carry "X-Outlet: 1". A browser only lets a
 // page add that header to a request for the page's own origin, so a page on
-// another site cannot drive this API (no CORS headers are ever sent).
+// another site cannot drive this API (no CORS headers are ever sent). The Host
+// header must also name this outlet (address, hostname or hostname.local),
+// which stops a foreign domain name that was pointed at the outlet's address
+// (DNS rebinding) from passing as the page's own origin. A client that sends
+// no Host header is not a browser and is let through.
 static bool guard(httpd_req_t *req)
 {
-    char v[8];
-    if (httpd_req_get_hdr_value_str(req, "X-Outlet", v, sizeof(v)) == ESP_OK) return true;
-    httpd_resp_send_err(req, HTTPD_403_FORBIDDEN, "missing X-Outlet header");
-    return false;
+    char v[8], host[96];
+    if (httpd_req_get_hdr_value_str(req, "X-Outlet", v, sizeof(v)) != ESP_OK) {
+        httpd_resp_send_err(req, HTTPD_403_FORBIDDEN, "missing X-Outlet header");
+        return false;
+    }
+    esp_err_t err = httpd_req_get_hdr_value_str(req, "Host", host, sizeof(host));
+    if (err == ESP_ERR_NOT_FOUND) return true;
+    settings_net_t net;
+    settings_get_net(&net);
+    if (err != ESP_OK || !web_host_allowed(host, net.hostname)) {
+        httpd_resp_send_err(req, HTTPD_403_FORBIDDEN,
+                            "open the outlet by its address or its .local name to change things");
+        return false;
+    }
+    return true;
 }
 
-// Percent-decode a form / query value in place ("%20" and "+" -> space).
-static void url_decode(char *s)
+// A client that stops sending in the middle of a request body must not hold
+// the server (one task serves every browser): give up after this many receive
+// timeouts in a row (recv_wait_timeout each) and close the connection.
+#define RECV_TIMEOUTS_MAX 3
+
+static void drop_client(httpd_req_t *req)
 {
-    char *o = s;
-    for (char *p = s; *p; p++) {
-        if (*p == '+') {
-            *o++ = ' ';
-        } else if (*p == '%' && p[1] && p[2]) {
-            int hi = p[1], lo = p[2];
-            hi = (hi <= '9') ? hi - '0' : (hi | 0x20) - 'a' + 10;
-            lo = (lo <= '9') ? lo - '0' : (lo | 0x20) - 'a' + 10;
-            *o++ = (char)((hi << 4) | lo);
-            p += 2;
-        } else {
-            *o++ = *p;
-        }
-    }
-    *o = 0;
+    httpd_sess_trigger_close(req->handle, httpd_req_to_sockfd(req));
 }
 
 // Read a form-encoded body (NUL-terminated). False (and an error reply) on failure.
@@ -167,25 +173,46 @@ static bool read_body(httpd_req_t *req, char *body, size_t size)
         return false;
     }
     size_t got = 0;
+    int timeouts = 0;
     while (got < req->content_len) {
         int r = httpd_req_recv(req, body + got, req->content_len - got);
-        if (r == HTTPD_SOCK_ERR_TIMEOUT) continue;
+        if (r == HTTPD_SOCK_ERR_TIMEOUT && ++timeouts < RECV_TIMEOUTS_MAX) continue;
         if (r <= 0) {
-            httpd_resp_send_err(req, HTTPD_400_BAD_REQUEST, "recv failed");
+            httpd_resp_send_err(req, r == HTTPD_SOCK_ERR_TIMEOUT ? HTTPD_408_REQ_TIMEOUT
+                                                                 : HTTPD_400_BAD_REQUEST,
+                                "recv failed");
+            drop_client(req); // the rest of the body may still arrive: do not parse it as a request
             return false;
         }
+        timeouts = 0;
         got += (size_t)r;
     }
     body[got] = 0;
     return true;
 }
 
-// Form field as a decoded string. False if the field is absent.
+// Form field, percent-decoded. The value is still encoded in the body (up to
+// three characters per byte), so it is decoded in a buffer of its own and only
+// copied out if the decoded text fits.
+//   ESP_OK                 out holds the value
+//   ESP_ERR_NOT_FOUND      no such field; out untouched
+//   ESP_ERR_INVALID_SIZE   the value does not fit in out; out untouched
+static esp_err_t form_get(const char *body, const char *key, char *out, size_t len)
+{
+    char raw[3 * 120 + 1]; // largest field (a 119-character file name) fully encoded
+    esp_err_t err = httpd_query_key_value(body, key, raw, sizeof(raw));
+    if (err == ESP_ERR_NOT_FOUND) return ESP_ERR_NOT_FOUND;
+    if (err != ESP_OK) return ESP_ERR_INVALID_SIZE;
+    size_t n = web_url_decode(raw);
+    if (n >= len) return ESP_ERR_INVALID_SIZE;
+    memcpy(out, raw, n + 1);
+    return ESP_OK;
+}
+
+// Form field as a decoded string. False if the field is absent or does not fit.
 static bool form_str(const char *body, const char *key, char *out, size_t len)
 {
-    if (httpd_query_key_value(body, key, out, len) != ESP_OK) return false;
-    url_decode(out);
-    return true;
+    return form_get(body, key, out, len) == ESP_OK;
 }
 
 static bool form_float(const char *body, const char *key, float *out)
@@ -552,7 +579,7 @@ static esp_err_t h_settings_get(httpd_req_t *req)
 
 static esp_err_t h_settings_post(httpd_req_t *req)
 {
-    char body[1024];
+    char body[1536]; // six text fields, each up to three characters per byte
     if (!guard(req) || !read_body(req, body, sizeof(body))) return ESP_OK;
 
     settings_net_t n, n0;
@@ -562,12 +589,19 @@ static esp_err_t h_settings_post(httpd_req_t *req)
     n0 = n;
     o0 = o;
 
-    form_str(body, "hostname", n.hostname, sizeof(n.hostname));
-    form_str(body, "tz", n.tz, sizeof(n.tz));
-    form_str(body, "ntp", n.ntp, sizeof(n.ntp));
-    form_str(body, "mqtt_uri", n.mqtt_uri, sizeof(n.mqtt_uri));
-    form_str(body, "mqtt_user", n.mqtt_user, sizeof(n.mqtt_user));
-    form_str(body, "mqtt_pass", n.mqtt_pass, sizeof(n.mqtt_pass)); // absent = unchanged
+    // An absent field is left unchanged; one that is too long is refused
+    // rather than saved cut short or silently skipped.
+    const char *too_long = NULL;
+#define TEXT_FIELD(key, dst) \
+    if (form_get(body, key, dst, sizeof(dst)) == ESP_ERR_INVALID_SIZE) too_long = key " is too long"
+    TEXT_FIELD("hostname", n.hostname);
+    TEXT_FIELD("tz", n.tz);
+    TEXT_FIELD("ntp", n.ntp);
+    TEXT_FIELD("mqtt_uri", n.mqtt_uri);
+    TEXT_FIELD("mqtt_user", n.mqtt_user);
+    TEXT_FIELD("mqtt_pass", n.mqtt_pass);
+#undef TEXT_FIELD
+    if (too_long) return httpd_resp_send_err(req, HTTPD_400_BAD_REQUEST, too_long);
 
     long l;
     float f;
@@ -734,15 +768,21 @@ static esp_err_t h_wifi_scan(httpd_req_t *req)
 
 static esp_err_t h_wifi_post(httpd_req_t *req)
 {
-    char body[256];
+    char body[400]; // 32 + 64 characters, each up to three when encoded
     if (!guard(req) || !read_body(req, body, sizeof(body))) return ESP_OK;
     settings_net_t n;
     settings_get_net(&n);
-    if (!form_str(body, "ssid", n.ssid, sizeof(n.ssid)) || !n.ssid[0]) {
+    esp_err_t got = form_get(body, "ssid", n.ssid, sizeof(n.ssid));
+    if (got == ESP_ERR_INVALID_SIZE) {
+        return httpd_resp_send_err(req, HTTPD_400_BAD_REQUEST, "network name is too long");
+    }
+    if (got != ESP_OK || !n.ssid[0]) {
         return httpd_resp_send_err(req, HTTPD_400_BAD_REQUEST, "ssid required");
     }
-    n.password[0] = 0;
-    form_str(body, "password", n.password, sizeof(n.password));
+    n.password[0] = 0; // absent = open network
+    if (form_get(body, "password", n.password, sizeof(n.password)) == ESP_ERR_INVALID_SIZE) {
+        return httpd_resp_send_err(req, HTTPD_400_BAD_REQUEST, "password is too long");
+    }
     settings_set_net(&n);
     ESP_LOGW(TAG, "Wi-Fi network saved (\"%s\"); restarting", n.ssid);
 
@@ -941,12 +981,13 @@ static esp_err_t h_ota(httpd_req_t *req)
         esp_ota_abort(ota);
         return httpd_resp_send_500(req);
     }
-    int received = 0, total = 0;
+    int received = 0, total = 0, timeouts = 0;
     bool write_ok = true;
     while (total < (int)req->content_len) {
         received = httpd_req_recv(req, buf, 4096);
-        if (received == HTTPD_SOCK_ERR_TIMEOUT) continue;
-        if (received <= 0) break;
+        if (received == HTTPD_SOCK_ERR_TIMEOUT && ++timeouts < RECV_TIMEOUTS_MAX) continue;
+        if (received <= 0) break; // connection lost, or the sender has stalled
+        timeouts = 0;
         if (esp_ota_write(ota, buf, received) != ESP_OK) { write_ok = false; break; }
         total += received;
     }
@@ -954,8 +995,12 @@ static esp_err_t h_ota(httpd_req_t *req)
 
     if (total < (int)req->content_len || !write_ok) {
         esp_ota_abort(ota);
-        ESP_LOGE(TAG, "OTA: transfer failed at %d bytes", total);
-        return httpd_resp_send_err(req, HTTPD_400_BAD_REQUEST, "upload failed");
+        ESP_LOGE(TAG, "OTA: transfer failed at %d of %d bytes", total, (int)req->content_len);
+        httpd_resp_send_err(req, received == HTTPD_SOCK_ERR_TIMEOUT ? HTTPD_408_REQ_TIMEOUT
+                                                                    : HTTPD_400_BAD_REQUEST,
+                            "upload failed");
+        drop_client(req); // the rest of the image may still arrive: do not parse it as a request
+        return ESP_OK;
     }
     err = esp_ota_end(ota); // validates the image
     if (err != ESP_OK) {
