@@ -230,6 +230,75 @@ optocouplers. On a board that runs attic_logger it overwrites part of that firmw
 idf.py -B build-sim -D SDKCONFIG=build-sim/sdkconfig -D "SDKCONFIG_DEFAULTS=sdkconfig.defaults;sdkconfig.sim" build
 ```
 
+## Open items for the next firmware pass
+
+**1. Assign the processor cores (first thing to do when this firmware is next worked on).** Today no task names a
+core: every `xTaskCreate` in this project leaves the choice to the system. The meter pulse and zero-cross
+interrupts and the relay timer interrupt all sit on core 0, because `app_main` installs them there, and core 0 is
+also where the Wi-Fi driver is pinned. The goal (set 2026-12-10): the power interrupts are kept apart from all
+networking and, as far as the system allows, from the operating system's task scheduler; SD card writes happen on
+core 0, handed over through a firmware write queue.
+
+| Core 1: power only | Core 0: everything else |
+|---|---|
+| GPIO interrupts for CF, CF1 and the zero-cross detector | Wi-Fi driver, lwIP, system events, mDNS (Wi-Fi is already there) |
+| Relay timer interrupt (`relay_zc`) | Web server (`httpd`), MQTT client and `mqtt_pub` |
+| Pulse task `bl0937`, meter task `meter` (calculation only) | **Storage writer task (new): every SD card write** |
+| | `sched`, `ui`, `oled`, `rtc_wb` |
+
+**The task scheduler.** FreeRTOS schedules each core separately and its tick interrupt (100 Hz) runs on both, so
+it cannot be taken off core 1. What can be done is to leave it nothing to do there: with only the pulse and meter
+tasks pinned to core 1, no other task can be switched in, and the two that remain are short and periodic. The
+power interrupts already preempt tasks; what can still delay them is a critical section or the tick on the same
+core. To be checked at that point: the interrupt level the GPIO service and the relay timer are allocated at
+(a higher level is held off by less), and that nothing pinned to core 1 holds a long critical section.
+
+**Scheduled SD writes.** The meter task stops touching the card. It decides, as now, which rows are due (a row
+when the power changes, at most every 5 s) and posts each to a queue; it never waits for the card. A storage
+writer task pinned to core 0 keeps the rows in RAM and appends them to the day file in one go on a fixed period.
+Asked for on 2026-12-10: periodic appends to the daily log, about every 10 minutes, balancing how fresh the file
+is against wear on the card; and the board must work fully with no card fitted, logging simply being off.
+
+- **Period: 10 minutes by default (decided 2026-12-10), as a setting.** One append and one `fsync` per period:
+  144 card writes a day instead of up to 17 000 today. The row rule stays, so the file keeps its detail; only the
+  moment of writing changes. At most 120 rows wait in RAM (about 10 kB).
+- **1 to 5 minutes is also acceptable** when fresher files matter more: 1 440 to 288 writes a day. Rough
+  worst-case estimate, not a measurement: if a poor card rewrites a whole 4 MB block per sync, 1 minute is about
+  6 GB a day, or some 7 years on a 16 GB card good for 1 000 rewrite cycles; 10 minutes is decades. Do not go
+  below 1 minute. Past that point the period is chosen by how much log a power cut may lose, not by wear, and
+  fewer writes also mean fewer chances of a cut during a write, the usual way FAT cards fail. For an outlet that
+  runs for years use a "high endurance" or industrial card.
+- **What a power cut costs:** up to 10 minutes of day-log rows, and so up to 10 minutes at the end of the charts
+  after the restart (they are reloaded from the card). The energy total is not affected: it is in the EEPROM.
+- **No card, card closed or card full: logging is off and nothing else changes.** The queue is emptied and its
+  rows dropped (counted, shown on the web page), the meter task is never held up, and metering, switching,
+  schedules, the display, the web page and MQTT carry on. This is already how the firmware behaves without a card
+  and must stay true with the queue. A card put in later is mounted and logging resumes at the next period.
+- **Early flush:** hold C ("close the SD card"), before a restart or firmware upload, at the day change (so each
+  day file is complete and `daily.csv` gets its line), and when the buffer is nearly full.
+- **Switch events** (`events.csv`) are rare. Proposal: write them with the next periodic append, plus an early
+  flush on an overload trip, so the reason for a trip is on the card at once.
+- Mounting a new card, the 7-day reload after start-up, and file downloads / deletes from the web page go
+  through the same task or at least run on core 0, so core 1 never waits on the card. A download asks for a
+  flush first, so the file handed out is current.
+- The EEPROM energy checkpoint is an I2C write on a bus shared with the display and the RTC. The same queue can
+  carry it (suggestion, not yet decided); a forced checkpoint on switch-off must still be written promptly.
+
+How to move the rest, as far as it has been worked out (nothing of this is done or tested):
+
+- The GPIO interrupt service runs on the core that calls `gpio_install_isr_service()`. Call it, `zcd_init()` and
+  `bl0937_init()` from a short task pinned to core 1 instead of from `app_main`.
+- The relay timer uses the `esp_timer` interrupt dispatch, whose core is `CONFIG_ESP_TIMER_ISR_AFFINITY` (CPU0 now).
+  Moving it moves every `esp_timer` interrupt callback; check what else depends on it first.
+- Tasks: `xTaskCreatePinnedToCore()` in `bl0937.c`, `meter.c`, `scheduler.c`, `ui.c`, `mqtt_ha.c`, `sntp_time.c`;
+  `config.core_id` for the web server; `CONFIG_LWIP_TCPIP_TASK_AFFINITY` and `CONFIG_MQTT_TASK_CORE_SELECTION` in
+  `sdkconfig.defaults`.
+- The meter task and the web server share locks (latest reading, history ring, relay events). Keep those
+  sections short so a web request on core 0 cannot hold up the meter task on core 1.
+- Afterwards update figure 15 of the system flow page and the flow charts in `docs/` (the meter task loop and the
+  storage table change), extend the host tests to the queue policy (period, early flush, no card), and add a check to the bring-up list: pulse
+  and zero-cross timing jitter with a firmware upload, a busy web page and a slow SD card.
+
 ## Bring-up checklist (not done yet)
 
 1. USB only, no mains: boots, display pages (auto-off, wake on any button, the picture stepping one pixel a minute), buttons, relay clicks from button A, I2C scan shows 0x50 and 0x3C,
