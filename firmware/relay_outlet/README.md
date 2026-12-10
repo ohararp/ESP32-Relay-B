@@ -299,6 +299,25 @@ How to move the rest, as far as it has been worked out (nothing of this is done 
   storage table change), extend the host tests to the queue policy (period, early flush, no card), and add a check to the bring-up list: pulse
   and zero-cross timing jitter with a firmware upload, a busy web page and a slow SD card.
 
+**2. Running without a network (asked for on 2026-12-10).** The requirement: with no network the relay keeps
+working from its saved settings, and the outlet keeps re-checking the saved network, because after a power cut
+the router may come up minutes after the outlet. The firmware already does this by design: start-up sets the relay
+from the saved power-up rule before Wi-Fi is started and never waits for it; settings, schedule and calibration
+are read from flash; the schedule runs from the RTC; a lost connection is retried at once, then after 1, 2, 4, 8
+and 16 s, then every 30 s without limit; MQTT reconnects by itself. Two changes to make:
+
+- **Default power-up rule "As before"** instead of "Stay off" (`POWER_ON_RESTORE` in `components/settings`), so
+  that after a power cut the relay returns to its last state unless the user chose otherwise. Outlets that
+  already have saved settings keep theirs. The hold-off after three unplanned restarts stays as it is. Update the
+  README text, the settings page default and figure 4 of the system flow page with it.
+- **Random jitter on the Wi-Fi retry** (`components/net_wifi/net_wifi.c`): spread each delay by a random part,
+  for example 50 to 100 % of the step, so several outlets do not all hit a recovering router at the same moment.
+  Keep the 30 s ceiling and keep retrying for ever.
+
+Deliberately not done: opening the setup access point by itself when the network stays away (it is open and can
+switch the relay; it still needs B + C at power-up or the menu item), and restarting after a long time offline
+(every restart opens the relay for about two seconds).
+
 ## Bring-up checklist (not done yet)
 
 1. USB only, no mains: boots, display pages (auto-off, wake on any button, the picture stepping one pixel a minute), buttons, relay clicks from button A, I2C scan shows 0x50 and 0x3C,
