@@ -18,7 +18,7 @@ SETUP = os.environ.get("MOCK_SETUP") == "1"
 state = {
     "on": True, "tripped": False, "source": "button", "since": int(START) - 1200, "timer_end": 0,
     "settings": {"hostname": "relay-b-1a2b", "tz": "EST5EDT,M3.2.0/2,M11.1.0", "ntp": "pool.ntp.org",
-                 "mqtt_uri": "", "mqtt_user": "", "mqtt_pass_set": False, "power_on": 0, "zc_enable": True,
+                 "mqtt_uri": "", "mqtt_user": "", "mqtt_pass_set": False, "power_on": 2, "zc_enable": True,
                  "zc_lead_on_us": 8000, "zc_lead_off_us": 5000, "overload_a": 16.0, "overload_s": 10,
                  "price": 0.15, "log_period_min": 10, "restarting": False},
     "sched": [{"enabled": i == 0, "days": 62 if i == 0 else 0, "hour": 7 if i == 0 else 0, "minute": 0,

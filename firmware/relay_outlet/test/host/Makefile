@@ -9,8 +9,9 @@ CFLAGS  := -std=c11 -Wall -Wextra -Werror -O1 -g -I. \
            -I../../components/oled/include \
            -I../../components/web_server/include \
            -I../../components/storage/include \
+           -I../../components/net_wifi/include \
            -I../../components/settings/include -Istubs
-TESTS   := test_zc_track test_bl0937_calc test_energy_ckpt test_meter_logic test_sched_logic test_oled_shift test_web_form test_storage_logic
+TESTS   := test_zc_track test_bl0937_calc test_energy_ckpt test_meter_logic test_sched_logic test_oled_shift test_web_form test_storage_logic test_net_retry
 
 .PHONY: test clean
 test: $(TESTS)

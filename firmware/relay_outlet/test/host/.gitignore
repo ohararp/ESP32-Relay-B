@@ -7,3 +7,4 @@ test_sched_logic
 test_oled_shift
 test_web_form
 test_storage_logic
+test_net_retry

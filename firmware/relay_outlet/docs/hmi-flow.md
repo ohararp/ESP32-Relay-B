@@ -180,13 +180,12 @@ down); pages are laid out inside 124 x 63 px so the shift does not cut content o
 
 ## 6. Planned changes (not in the code yet)
 
-The charts above show the code as it is. The README lists fourteen open items for the next firmware pass
+The charts above show the code as it is. The README lists fourteen items for the next firmware pass, of which 1 and 2 are done
 ("Open items for the next firmware pass"); this is what they change here. Redraw the chart in the same change
 that brings the code.
 
 | Chart | What changes | README item |
 |---|---|---|
-| 1, 3 | The default of the menu item "After power cut" becomes "As before" in place of "Stay off" | 2 |
 | 1 | A saved overload latch is restored before the power-up rule runs, so a tripped outlet starts tripped | 3 |
 | 3, 5 | The display shows the cause of a trip, for example "Overload 17.2 A" or "Over-current", where it now shows OVERLOAD | 3 |
 | 3 | The menu item "Overload limit" keeps its range (off, 5 to 20 A); the default stays 16 A | 3 |

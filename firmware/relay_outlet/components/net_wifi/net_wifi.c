@@ -1,4 +1,5 @@
 #include "net_wifi.h"
+#include "net_retry.h"
 #include "settings.h"
 
 #include "freertos/FreeRTOS.h"
@@ -8,12 +9,12 @@
 #include "esp_netif.h"
 #include "esp_timer.h"
 #include "esp_log.h"
+#include "esp_random.h"
 #include <string.h>
 
 static const char *TAG = "net_wifi";
 
 #define BIT_CONNECTED BIT0
-#define RETRY_MAX_MS  30000
 
 static EventGroupHandle_t s_events;
 static esp_netif_t *s_sta_netif;
@@ -39,16 +40,14 @@ static void on_wifi(void *arg, esp_event_base_t base, int32_t id, void *data)
         s_ip = 0;
         xEventGroupClearBits(s_events, BIT_CONNECTED);
         if (!s_have_sta) return;
-        // Backoff: immediately, then 1, 2, 4 ... 30 s. Never block the event task.
-        uint32_t delay_ms = 0;
-        if (s_retries > 0) {
-            int shift = s_retries - 1 > 5 ? 5 : s_retries - 1;
-            delay_ms = 1000u << shift;
-            if (delay_ms > RETRY_MAX_MS) delay_ms = RETRY_MAX_MS;
-        }
+        // At once, then steps of 1, 2, 4 ... 30 s, each wait a random 50 to
+        // 100 % of its step so several outlets do not return to a recovering
+        // router together. Retried for ever. Never block the event task.
+        uint32_t delay_ms = net_retry_delay_ms((uint32_t)s_retries, esp_random());
         s_retries++;
-        if (s_retries % 10 == 1) {
-            ESP_LOGW(TAG, "disconnected, reconnecting (attempt %d)", s_retries);
+        if (s_retries <= 8 || s_retries % 10 == 1) {
+            ESP_LOGW(TAG, "disconnected, reconnecting in %lu ms (attempt %d)",
+                     (unsigned long)delay_ms, s_retries);
         }
         if (delay_ms == 0) {
             esp_wifi_connect();

@@ -120,7 +120,13 @@ The green LED blinks once a second while the firmware runs.
 
 ## Behaviour details
 
-- **After a power cut**: stay off (default), switch on, or return to the previous state.
+- **After a power cut**: return to the previous state (default, "As before"), switch on, or stay off. An outlet
+  whose settings were saved by an earlier firmware keeps the rule it had.
+- **Without a network**: the relay, the schedule (with the clock chip), the buttons, the display and the meter
+  do not depend on it. Start-up sets the relay before Wi-Fi is started and never waits for it. A lost connection
+  is retried at once, then after steps of 1, 2, 4, 8 and 16 s, then every 30 s for as long as it takes; each
+  wait is a random 50 to 100 % of its step, so several outlets do not all return to a recovering router in the
+  same instant. The setup access point is never opened by itself.
 - **Schedule**: up to 8 entries (time, on or off, weekdays), evaluated once per minute of local time and only while
   the clock is set. An entry that falls in the hour skipped by a daylight-saving change does not run that day.
 - **Countdown timer**: switches on now and off after the chosen time; switching off any other way cancels it.
@@ -228,7 +234,7 @@ tools/render_web.sh               # re-render docs/web-desktop.png and docs/web-
 ```
 
 Host tests cover the meter scale factors against `../README.md`, frequency measurement, the zero-cross tracker,
-energy checkpoint selection and corruption, overload timing, the SD logging decision, the storage writer's
+energy checkpoint selection and corruption, the Wi-Fi retry timing, overload timing, the SD logging decision, the storage writer's
 write rules (period, early write, full buffer, no card), schedule evaluation, the
 display's burn-in shift, and the web server's form decoding and Host header check.
 
@@ -263,8 +269,8 @@ buffer three quarters full. With no card, a closed card or a failed write the wa
 counted. *Device* on the web page shows the period, the rows waiting, the last write and the dropped count. The
 history reload at start-up runs on the same task. Details and the task loop: `docs/power-flow.md`, chart 5.
 
-*Still open:* system tests ST-1a to ST-1f on a board; figure 15 of the system flow page; and from the list
-below, not done on purpose: the EEPROM energy checkpoint is still written by the meter task (it was a
+*Still open:* system tests ST-1a to ST-1f on a board (the system flow page shows the new state since
+2026-12-11: figures 6, 8, 10 and 15, tables 1 to 4); and from the list below, not done on purpose: the EEPROM energy checkpoint is still written by the meter task (it was a
 suggestion, and item 9 changes that write anyway), file downloads and deletes are still done by the web server
 itself (on core 0, as the plan allows), and a firmware upload flushes the log before the restart, not before the
 upload starts.
@@ -340,12 +346,14 @@ How the core split was done, and what is left:
   storage table change), extend the host tests to the queue policy (period, early flush, no card), and add a check to the bring-up list: pulse
   and zero-cross timing jitter with a firmware upload, a busy web page and a slow SD card.
 
-**2. Running without a network (asked for on 2026-12-10).** The requirement: with no network the relay keeps
+**2. Running without a network (asked for on 2026-12-10).** *Both changes below are in the code since
+2026-12-11, built and host-tested (`test_net_retry.c`) but not run on a board; open: system tests ST-2a to
+ST-2e. Figures 3 and 4 of the system flow page show it.* The requirement: with no network the relay keeps
 working from its saved settings, and the outlet keeps re-checking the saved network, because after a power cut
 the router may come up minutes after the outlet. The firmware already does this by design: start-up sets the relay
 from the saved power-up rule before Wi-Fi is started and never waits for it; settings, schedule and calibration
 are read from flash; the schedule runs from the RTC; a lost connection is retried at once, then after 1, 2, 4, 8
-and 16 s, then every 30 s without limit; MQTT reconnects by itself. Two changes to make:
+and 16 s, then every 30 s without limit; MQTT reconnects by itself. The two changes that were made:
 
 - **Default power-up rule "As before"** instead of "Stay off" (`POWER_ON_RESTORE` in `components/settings`), so
   that after a power cut the relay returns to its last state unless the user chose otherwise. Outlets that
@@ -353,7 +361,9 @@ and 16 s, then every 30 s without limit; MQTT reconnects by itself. Two changes 
   README text, the settings page default and figure 4 of the system flow page with it.
 - **Random jitter on the Wi-Fi retry** (`components/net_wifi/net_wifi.c`): spread each delay by a random part,
   for example 50 to 100 % of the step, so several outlets do not all hit a recovering router at the same moment.
-  Keep the 30 s ceiling and keep retrying for ever.
+  Keep the 30 s ceiling and keep retrying for ever. As built: `net_retry.h` holds the rule, the wait is drawn
+  from the chip's random number generator, and the log shows each wait for the first eight attempts and then
+  every tenth.
 
 Deliberately not done: opening the setup access point by itself when the network stays away (it is open and can
 switch the relay; it still needs B + C at power-up or the menu item), and restarting after a long time offline
@@ -593,7 +603,7 @@ item after any change to it.
 | ST-1f | 1 | lamp, card | Write period set to 1 minute. Pull the plug 50 s after a flush, ten times. | Never more than one period of rows missing, the card mounts and every file reads back on a computer, the energy total is unaffected, the charts reload. |
 | ST-2a | 2 | hotspot | Hotspot off. Pull the plug and restore it with each power-up rule, with a schedule entry due two minutes later. | The relay follows the rule without waiting for Wi-Fi, the schedule entry runs on time from the clock chip, and the setup access point does not open. |
 | ST-2b | 2 | hotspot, broker | Same start; switch the hotspot on after 5 minutes. Then stop and start the broker. | The outlet joins within 35 s of the network appearing; MQTT reconnects by itself and publishes the current state. |
-| ST-2c | 2 | hotspot, second outlet, USB log | Keep the hotspot off for 10 minutes and read the retry times from both outlets' serial logs. | Each delay lies between 50 and 100 % of its step, never above 30 s, the retries never stop, and the two outlets' times differ. |
+| ST-2c | 2 | hotspot, second outlet, USB log | Keep the hotspot off for 10 minutes and read the retry times from both outlets' serial logs ("reconnecting in ... ms", shown for the first eight attempts and then every tenth). | Each delay lies between 50 and 100 % of its step, never above 30 s, the retries never stop, and the two outlets' times differ. |
 | ST-2d | 2 | | Erase the flash, load the firmware and start. Separately, update an outlet whose saved rule is "Stay off". | The fresh outlet shows "As before" on the menu and the web page; the updated one still says "Stay off". |
 | ST-2e | 2 | hotspot | 24 hours with the hotspot off, a lamp on a schedule. | No restart (uptime column), no access point, the relay moves only by schedule or button. |
 | ST-3a | 3 | | Ask for a 30 A limit on the web page; step through the menu item. | 20 A is stored and shown; the menu offers off and 5 to 20 A; a fresh outlet has 16 A for 10 s. |

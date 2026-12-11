@@ -205,13 +205,12 @@ rows still in memory, at most one log period.
 
 ## 6. Planned changes (not in the code yet)
 
-The charts above show the code as it is. The README lists fourteen open items for the next firmware pass
+The charts above show the code as it is. The README lists fourteen items for the next firmware pass, of which 1 and 2 are done
 ("Open items for the next firmware pass"); this is what they change here. Redraw the chart in the same change
 that brings the code.
 
 | Chart | What changes | README item |
 |---|---|---|
-| 1 | The default power-up rule becomes "As before" in place of "Stay off" | 2 |
 | 2 | The pulse interrupt recognises the meter chip's over-current flag (a steady 7.8 kHz in place of pulses, about 36 A) and trips at once; pulses seen while the flag is up are not counted as energy | 3 |
 | 3 | The overload limit stays 16 A for 10 s by default and is capped at 20 A | 3 |
 | 1 | The trip latch is saved in the ESP32 flash (NVS) with its cause and the current at the trip, and restored at start-up before the power-up rule; MQTT can clear it as well as button A and the web page | 3 |

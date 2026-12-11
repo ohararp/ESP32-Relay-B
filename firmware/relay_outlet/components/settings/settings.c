@@ -85,7 +85,9 @@ static void net_clamp(settings_net_t *n)
 static void outlet_defaults(settings_outlet_t *o)
 {
     memset(o, 0, sizeof(*o));
-    o->power_on = POWER_ON_OFF;
+    // As before: after a power cut the relay returns to its last state unless
+    // the user chose otherwise (decided 2026-12-10). Saved settings keep theirs.
+    o->power_on = POWER_ON_RESTORE;
     o->zc_enable = 1;
     o->zc_lead_on_us = 8000;  // HF105F-1 operate time, to be tuned on a scope
     o->zc_lead_off_us = 5000; // release time
