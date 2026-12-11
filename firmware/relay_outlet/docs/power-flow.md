@@ -205,7 +205,7 @@ rows still in memory, at most one log period.
 
 ## 6. Planned changes (not in the code yet)
 
-The charts above show the code as it is. The README lists thirteen open items for the next firmware pass
+The charts above show the code as it is. The README lists fourteen open items for the next firmware pass
 ("Open items for the next firmware pass"); this is what they change here. Redraw the chart in the same change
 that brings the code.
 
@@ -225,3 +225,4 @@ that brings the code.
 | 2, 3 | Voltage is measured 1 s in every 30 s, current the rest of the time. Between current measurements the overload check uses active power divided by the last voltage as a floor | 10 |
 | 1 | Optional: after 200 ms the coil drive drops to a hold duty at 20 kHz or more | 11 |
 | 1 | The zero-cross tracker accepts pulses up to 6 ms and keeps the last width and the count of refused pulses | 13 |
+| 3 | While the relay is on the meter task reports whether the load draws power ("load drawing" or "no load seen"). With the setting "expect a load", power below the minimum for the delay raises the "No load" alarm; the relay stays on | 14 |

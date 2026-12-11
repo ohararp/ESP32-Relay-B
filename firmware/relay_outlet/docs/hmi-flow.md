@@ -180,7 +180,7 @@ down); pages are laid out inside 124 x 63 px so the shift does not cut content o
 
 ## 6. Planned changes (not in the code yet)
 
-The charts above show the code as it is. The README lists thirteen open items for the next firmware pass
+The charts above show the code as it is. The README lists fourteen open items for the next firmware pass
 ("Open items for the next firmware pass"); this is what they change here. Redraw the chart in the same change
 that brings the code.
 
@@ -199,3 +199,5 @@ that brings the code.
 | 1, 5 | In setup mode the display shows the access point's password with its name | 12 |
 | 3, 4 | Holding B on the Network page shows a 6-digit code, good for 5 minutes, for firmware upload and network settings | 12 |
 | 3, 5 | The Network page shows the zero-cross pulse width and the count of refused pulses with the mains frequency | 13 |
+| 3, 5 | The Power page shows "load drawing" or "no load seen" while the relay is on | 14 |
+| 4 (LED colours), 5 | The "No load" alarm lights the display and turns the RGB LED red | 14 |

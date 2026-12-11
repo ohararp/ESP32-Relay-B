@@ -411,7 +411,8 @@ these together with the storage task of item 1, since they change the same code.
 Also say under "SD card" above that a card sold as exFAT (most cards over 32 GB) has to be reformatted as FAT32.
 Not taken: a password on the log download (the page has no login anywhere; decide that for the whole page).
 
-**Items 5 to 13 (asked for on 2026-12-10, from the project review of that day).** None of this is in the code.
+**Items 5 to 14 (asked for on 2026-12-10, from the project review of that day; item 14 from a question the same
+day about confirming that the relay has closed).** None of this is in the code.
 The requirement in each item is what was asked for; the numbers and the method are proposals until tried. Each
 item has a system test in the next section, and an item is not done until its test has passed on the board.
 The same holds for items 1 to 4.
@@ -509,11 +510,39 @@ and the relay switches without timing, with nothing to show why.
 - A warning (yellow RGB, a line on the web page) when the mains is clearly there (voltage reads above 90 V) but
   the tracker has not locked for 10 s.
 
-Afterwards, for each of items 5 to 13: host tests of the new pure logic (also of `relay_ctrl`, whose trip, 1 s
+**14. Confirming that the relay has closed.** "On" is today the commanded state: the coil was driven. Nothing
+checks the contact. The voltage divider and the zero-cross detector sit ahead of the contact and read the mains
+whether it is open or closed, so the voltage cannot tell. The shunt can: current flows through it only when the
+contact is closed and the load draws. That gives a certain answer in two of four cases (on and drawing: closed;
+off and drawing: stuck, item 8) and none when nothing is drawn. A check of the contact with no load connected
+would need a sense connection on the switched output, which the board does not have.
+
+- **Load seen.** After a switch-on, and all the time the relay is on, report one of "On, load drawing" (active
+  power at or above the threshold) and "On, no load seen", on the display, the web page and in the MQTT state.
+  This is information, not a fault. It uses active power from CF, which is never switched away, not the
+  current, which is measured part of the time. Threshold 2 W as a first value: it must sit above what the board
+  itself reads with nothing plugged in, which is measured at bring-up (ST-14a).
+- **Expect a load (new setting, off by default).** For a load that always draws when it is on, such as the
+  attic fan: a minimum power (5 to 2000 W) and a delay (5 to 600 s, default 10 s). Relay on, mains present, and
+  the power below the minimum for the whole delay raises the alarm "No load": the relay did not close, or the
+  load has failed, is switched off or unplugged. The firmware cannot tell these apart and says so.
+- It is an alarm, not a trip: the relay stays on, since a fan behind a thermal cut-out should run again when
+  the cut-out closes. Red on the RGB LED, the display lights and says so, the web page and MQTT carry it (a Home
+  Assistant problem sensor), a line goes into `events.csv`. It clears by itself when the power comes back above
+  the minimum or the relay is switched off.
+- The delay starts when the relay is actually driven (after the restart delay of item 7), not at the request,
+  and starts again after a mains interruption. Without mains there is no alarm: the display already says the
+  mains is missing.
+- Not for loads that switch themselves (a heater on its thermostat, a refrigerator): they would raise it every
+  time they rest. The setting's text on the web page says so.
+- Shares its measurement with item 8 (the same power reading, the opposite relay state) and depends on item 5:
+  a stalled meter must show as "Meter fault", not as "No load".
+
+Afterwards, for each of items 5 to 14: host tests of the new pure logic (also of `relay_ctrl`, whose trip, 1 s
 limit, power-up rules and restart hold have none today: move its decisions into a header as the other components
 do), "Behaviour details" and "Security" above, the flow charts in `docs/` and the system flow page.
 
-## System tests for items 1 to 13 (not written yet)
+## System tests for items 1 to 14 (not written yet)
 
 A system test runs the finished firmware on the real board and checks what it does from outside: the load, the
 web page's requests, MQTT, the serial log, the files on the card and, where timing matters, a scope. The host
@@ -607,6 +636,10 @@ item after any change to it.
 | ST-13a | 13 | lamp | First mains power-up of each board. | Locked at 60 Hz, switching is logged as "zero-cross", and the Network page shows the pulse width. Write that board's width here; it must be under 5 ms. |
 | ST-13b | 13 | generator, USB only | Mains cord unplugged. Put 120 pulses a second on the zero-cross input (at RZ3), 1.5 ms, 3.9 ms and 5.5 ms wide. | Locked at 60.00 Hz each time and the page shows the width set. |
 | ST-13c | 13 | generator, USB only | Same, 7 ms wide. | Not locked, the refused count rises, the relay still switches (untimed). (The warning needs mains voltage as well and is left to the host tests.) |
+| ST-14a | 14 | lamp | Nothing plugged in: note the power the page shows, relay off and on. Then plug the lamp in and switch on; unplug the lamp with the relay on. | Write the no-load reading here; it must be under half the threshold. "On, load drawing" within 2 s of switching the lamp on, "On, no load seen" within 6 s of unplugging it, on the display, the page and in MQTT; no alarm. |
+| ST-14b | 14 | lamp, broker | Expect a load: 20 W, 10 s. Switch on with the lamp unplugged from the outlet. Then plug it in. | "No load" 10 to 12 s after the switch, on the display, the page, in MQTT and in `events.csv`; red RGB; the relay stays on. The alarm clears by itself within 2 s of the lamp lighting. |
+| ST-14c | 14 | lamp | Same setting. Switch on with the lamp in; pull the lamp for 5 s and put it back; switch off and leave it off for a minute; with restart delay 10 s, pull the plug for 5 s. | No alarm in any of these: a gap shorter than the delay, the relay being off, and the wait of the restart delay do not count. |
+| ST-14d | 14 | USB only | Same setting, mains cord unplugged. Switch the relay on with button A and leave it for a minute. | No "No load" alarm; the display and the page say the mains is missing. |
 
 **Order of testing: lowest risk and least effort first (decided 2026-12-10).** Risk here is the risk of doing
 the test, to the person and to the board: none without mains, low with the lid closed on a small load, higher
@@ -617,19 +650,20 @@ when the item arrives, starting again from the lowest stage that has a test for 
 
 | Stage | Risk | Effort | Set-up | Tests, in order |
 |---|---|---|---|---|
-| 1 | None | Low | USB only, mains cord unplugged, lid on or off. A browser, a card, the second outlet. | ST-1a, ST-3a, ST-2d, ST-12a, ST-12b, ST-12c, ST-4b, ST-4c, ST-4e, ST-4d, ST-11a |
+| 1 | None | Low | USB only, mains cord unplugged, lid on or off. A browser, a card, the second outlet. | ST-1a, ST-3a, ST-2d, ST-12a, ST-12b, ST-12c, ST-14d, ST-4b, ST-4c, ST-4e, ST-4d, ST-11a |
 | 2 | None | Medium | USB only, mains cord unplugged. Generator leads soldered to R20 and RZ3. | ST-13b, ST-13c, ST-3c, ST-3b |
-| 3 | Low | Low to medium | Mains, lid closed, 100 W lamp, no USB cable and nothing probed. The three ST-5 tests need the test-hook build and a USB cable, so they come last. | ST-13a, ST-7a, ST-7c, ST-6a, ST-6b, ST-8b, ST-1c, ST-1d, ST-1f, ST-4a, ST-2a, ST-2b, ST-2c, ST-2e, ST-5a, ST-5b, ST-5c |
+| 3 | Low | Low to medium | Mains, lid closed, 100 W lamp, no USB cable and nothing probed. The three ST-5 tests need the test-hook build and a USB cable, so they come last. | ST-13a, ST-14a, ST-14b, ST-14c, ST-7a, ST-7c, ST-6a, ST-6b, ST-8b, ST-1c, ST-1d, ST-1f, ST-4a, ST-2a, ST-2b, ST-2c, ST-2e, ST-5a, ST-5b, ST-5c |
 | 4 | Medium | Medium | Mains, lid closed, the 1500 W heater (12.5 A). Feel the cords, the plug and the case for heat after each run. | ST-3f, ST-3e, ST-3d, ST-6c, ST-1e, ST-10b, ST-10a, ST-10c, ST-9a, ST-11c |
 | 5 | Higher | High | Mains with the scope on the low-voltage side, or a USB cable connected while on mains. Before the first of these, measure with a multimeter that nothing on the low-voltage side connects to Line or Neutral (cord unplugged, USB shell to each mains terminal: open circuit). | ST-7b, ST-9b, ST-9c, ST-1b |
 | 6 | Highest | High | A deliberate fault or the full rated current. One test at a time, never left alone, on a circuit whose breaker is known to work. | ST-8a, ST-8c, ST-3h, ST-11b, ST-3g |
 
 Notes on the order:
 
-- Stages 1 and 2 need no mains at all: 15 of the 51 tests, among them everything about access codes, the
+- Stages 1 and 2 need no mains at all: 16 of the 55 tests, among them everything about access codes, the
   settings file and the over-current signal.
 - Stage 3 begins with ST-13a because it is the first time the board sees mains, and it records the zero-cross
-  pulse width that later timing tests rely on.
+  pulse width that later timing tests rely on. ST-14a follows at once: it records what the meter reads with
+  nothing plugged in, which the thresholds of items 8 and 14 rest on.
 - Tests that run for a long time without attention are placed at the end of their stage: ST-11a (1 hour),
   ST-2e (24 hours), ST-11c (2 hours), ST-3h (2 hours, attended).
 - In stage 4, ST-3f comes first: it proves the overload cutoff works before the heater is used for anything else.
