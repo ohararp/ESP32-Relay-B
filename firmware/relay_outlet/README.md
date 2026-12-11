@@ -373,6 +373,7 @@ Not taken: a password on the log download (the page has no login anywhere; decid
 **Items 5 to 13 (asked for on 2026-12-10, from the project review of that day).** None of this is in the code.
 The requirement in each item is what was asked for; the numbers and the method are proposals until tried. Each
 item has a system test in the next section, and an item is not done until its test has passed on the board.
+The same holds for items 1 to 4.
 
 **5. Supervision of the pulse and meter tasks.** Nothing watches these two tasks today. If the meter task stops,
 the overload cutoff stops with it and nothing shows it.
@@ -471,54 +472,131 @@ Afterwards, for each of items 5 to 13: host tests of the new pure logic (also of
 limit, power-up rules and restart hold have none today: move its decisions into a header as the other components
 do), "Behaviour details" and "Security" above, the flow charts in `docs/` and the system flow page.
 
-## System tests for items 5 to 13 (not written yet)
+## System tests for items 1 to 13 (not written yet)
 
-A system test runs the finished firmware and checks what it does from outside, through the web page's requests,
-MQTT, the serial log, the relay pin and the files on the card. The host tests check a decision; these check
-that the decision reaches the relay. Two rigs:
+A system test runs the finished firmware on the real board and checks what it does from outside: the load, the
+web page's requests, MQTT, the serial log, the files on the card and, where timing matters, a scope. The host
+tests check a decision; these check that the decision reaches the relay. All of them are done on an assembled
+ESP32-Relay-B in its case (decided 2026-12-10: no simulator rig; the `sdkconfig.sim` build stays a development
+aid and proves nothing here). They are run once per board revision, before a firmware release, and again for an
+item after any change to it.
 
-- **Bench rig**: the `sdkconfig.sim` build on a bare ESP32-S3 module or the YD-ESP32-S3 breakout, never on the
-  board. The signal simulator is extended (proposal) with a test control, present only in this build, that sets
-  the simulated volts, amps and watts, stops or restores the zero-cross signal, sets its pulse width, stops the
-  meter pulses, and stalls the pulse or the meter task. A script `tools/system_test.py` drives it over HTTP,
-  reads the relay pin back through the same control, and reports pass or fail per test. It is run before every
-  firmware release; no mains is involved.
-- **Board rig**: the real board in its case on mains with a lamp or heater load, steps done by hand and ticked
-  off here, once per board revision and after any change to the item. Tests marked *board* cannot be done on
-  the bench rig.
+**Equipment**
 
-| Test | Item | Rig | Steps | Passes when |
+- The board in its case with both cords, on a power strip with a switch ("the mains switch" below).
+- Loads: a 100 W incandescent lamp and a 1500 W heater (about 12.5 A); for the 16 A and 20 A runs a second
+  heater or equal.
+- A phone hotspot or spare access point as the outlet's saved network, so the network can be switched off and on.
+- An MQTT broker, a second assembled outlet, a spare microSD card (one small or filled in advance on a computer).
+- A two-channel scope. Probe only the low-voltage side, with the lid off the low-voltage half only and the
+  mains strip covered: the zero-cross signal (GPIO18 at RZ3), the relay drive (GPIO1 at R25) and the 5 V rail
+  (C14). Load-side measurements (ST-11b) need a differential probe.
+- A function generator, 3.3 V square wave through 220 ohm, for the three tests that put a signal on a meter or
+  zero-cross input. For those the mains cord is unplugged and the board runs from USB only, so the mains side
+  and the optocouplers are dead and the generator is the only source on the pin.
+- A short 14 AWG jumper for ST-8a.
+
+**Rules**
+
+- Lid closed whenever the mains cord is plugged in, except for the scope tests above. Jumpers, wires and
+  generator leads are fitted with the mains cord unplugged.
+- "Pull the plug" means the mains switch, with no USB cable connected unless the test says so, because USB keeps
+  the processor and the relay coil alive.
+- Fault thresholds are brought within reach of a real load through the settings (for example a 5 A limit with
+  the heater), not by simulating the fault.
+- Two tests need a task to be stalled on purpose. A build option `OUTLET_TEST_HOOKS` (proposal, off in release
+  builds) adds one console command over USB for that, `stall pulse` or `stall meter`, and nothing else. Every
+  other test runs on the release build.
+- A guided script `tools/system_test.py` (proposal) talks to the board over the network, does the requests and
+  the waiting, asks for each hand step ("switch the mains off now"), and writes a dated report with pass or fail
+  per test. Until it exists the table is worked through by hand.
+- A few decisions cannot be provoked on real hardware at will (a stuck contact that frees itself after 3 s, a
+  wide zero-cross pulse together with mains voltage). They are named in the table and left to the host tests.
+
+| Test | Item | Needs | Steps | Passes when |
 |---|---|---|---|---|
-| ST-5a | 5 | bench | Relay on. Stall the meter task. | The chip restarts within the watchdog time, the restart reason is "task watchdog", the relay comes back per the power-up rule. |
-| ST-5b | 5 | bench | Relay on. Stall the meter task three times in a row. | After the third restart the relay stays off and the page says why. |
-| ST-5c | 5 | bench | Relay on. Stop the pulse task so readings go stale. | The relay opens within 4 s, cause "Meter fault", latched; it cannot be switched on until cleared. |
-| ST-6a | 6 | bench | Schedule: on 08:00, off 22:00 daily. Start with the relay "as before" = on, clock set to 23:00. | The relay goes off once the clock is valid; `events.csv` has one line, source schedule. |
-| ST-6b | 6 | bench | Same schedule, clock 23:00, then press A to switch on, restart from the web page. | The relay returns to on: no second catch-up after a restart that was asked for by hand within the same schedule period. |
-| ST-6c | 6 | bench | Same schedule, latch an overload trip, start at 09:00. | The relay stays off; the trip is not cleared. |
-| ST-7a | 7 | bench | Power-up rule "on", restart delay 10 s. Reset the chip by its reset pin. | The relay pin stays low for 10 to 12 s after start-up, then closes on a zero crossing; the page counts down. |
-| ST-7b | 7 | bench | Same, and stop the zero-cross signal for 1 s at second 5. | The wait starts again from the return of the signal. |
-| ST-7c | 7 | bench | Minimum off time 30 s. Switch off, then ask for on from the web page, MQTT and the control's button A. | Each is refused with the seconds left; a schedule entry due in that time switches on when it ends; off is never delayed. |
-| ST-7d | 7 | board | Pull the plug for 2 s with a lamp on, rule "As before", restart delay 5 s. | The lamp comes back 5 to 7 s after power returns, once. |
-| ST-8a | 8 | bench | Relay off, simulate 50 W for 6 s. | "Contact stuck" on the page, in MQTT and in `events.csv`; red RGB; the relay pin stays low. |
-| ST-8b | 8 | bench | Relay off, simulate 3 W for 60 s; then 50 W for 3 s only. | No alarm in either case. |
-| ST-8c | 8 | bench | Raise the alarm, restart, then drop the power to 0. | The alarm survives the restart and clears by itself afterwards. |
-| ST-9a | 9 | bench | Run at 1000 W for 30 s after a checkpoint, stop the zero-cross signal, cut the supply 100 ms later. | After start-up the energy total is within 1 s of energy (0.3 Wh) of the value read just before. |
-| ST-9b | 9 | bench | Relay on, stop the zero-cross signal for 5 s with the supply kept up, restore it. | The relay pin goes low within 100 ms of the loss; after the return it follows the power-up rule and the restart delay; two lines in `events.csv`. |
-| ST-9c | 9 | board | With a steady load, pull the plug ten times at random moments (no USB). | Every time the total after start-up is within 0.3 Wh of a reference energy meter's step; no corrupt checkpoint. Also record the supply hold-up time on a scope once. |
-| ST-10a | 10 | bench | Limit 16 A for 10 s. Step the simulated load from 5 A to 18 A (120 V, 2160 W) just after a current measurement ends. | The trip comes 10 to 12 s after the step, not 13 to 16 s. |
-| ST-10b | 10 | bench | Hold 15 A for 10 minutes. | No trip; the current on the page never shows a step when the multiplexer changes. |
-| ST-10c | 10 | bench | Change the simulated voltage from 120 V to 110 V. | The page follows within 31 s; the power factor stays within 0.02 of 1.00 throughout. |
-| ST-11a | 11 | board | USB power only, coil hold on. Switch on and off 100 times, then leave on for 1 hour and tap the case. | The relay pulls in every time and never drops out; no sound from the coil. |
-| ST-11b | 11 | board | Mains and a lamp, scope on the load and on the coil. | Opening is still at the zero crossing after retuning; the coil current in hold is the chosen fraction; Wi-Fi signal and page response unchanged with the hold on. |
-| ST-11c | 11 | board | One hour at 10 A with the hold off, then on, lid closed. | The logged board temperatures (item 3) are lower with the hold on; note both in this file. |
-| ST-12a | 12 | bench | Start in setup mode. | The access point is WPA2, the password is on the display and on the console, it differs after a restart, and a wrong password cannot join. |
-| ST-12b | 12 | bench | Upload firmware, restore settings and change the MQTT broker without a code, with a wrong code, with an expired code. | All refused with a clear message; nothing changed. With the right code each works once. |
-| ST-12c | 12 | bench | Switch the relay and read every page without a code. | All work as before. |
-| ST-13a | 13 | bench | Zero-cross pulse width 1.5 ms, 3.9 ms, 5.5 ms. | Locked at 60.00 Hz each time; the page shows the width; switching is logged as "zero-cross". |
-| ST-13b | 13 | bench | Pulse width 7 ms with 120 V simulated. | Not locked, the refused count rises, the warning appears after 10 s, the relay still switches (untimed). |
-| ST-13c | 13 | board | First mains power-up of each board. | Write the measured pulse width of that board here; it must be under 5 ms, leaving 1 ms of margin. |
+| ST-1a | 1 | | Open *Device* on the web page, which lists every task with its core (new, kept in the release build). | The pulse task, the meter task and the three power interrupts are on core 1 and nothing else is pinned there; Wi-Fi, web server, MQTT, storage writer, scheduler, buttons and display are on core 0. |
+| ST-1b | 1 | lamp, scope | Lamp on. Switch the relay 20 times and note where the relay drive edge falls against the zero-cross pulse; log frequency and energy for 5 minutes. Repeat during a firmware upload, with four browsers on the page, and during a card flush on a slow card. | Under each load the frequency stays within 0.02 Hz of the quiet run, the 5-minute energy within 1 %, and the drive edge within 200 us of its quiet position. |
+| ST-1c | 1 | lamp, card | Switch the lamp from the web page every 20 s for 25 minutes; read the day file's size once a minute. | The file grows only at the 10-minute marks and holds a row for every switch. |
+| ST-1d | 1 | lamp, cards | No card for 15 minutes. Put a card in. Swap it for a full card. | Without a card and with a full card the dropped-row count rises and metering, switching, schedule, page and MQTT are unchanged; logging starts at the next period after a good card goes in. |
+| ST-1e | 1 | lamp, card | Let rows wait, then in turn: hold C, restart from the web page, run across midnight, download the day file, trip the overload (ST-3f). | Each one writes the waiting rows at once; the day file is complete, `daily.csv` has its line, and the trip is in `events.csv` before the next period. |
+| ST-1f | 1 | lamp, card | Write period set to 1 minute. Pull the plug 50 s after a flush, ten times. | Never more than one period of rows missing, the card mounts and every file reads back on a computer, the energy total is unaffected, the charts reload. |
+| ST-2a | 2 | hotspot | Hotspot off. Pull the plug and restore it with each power-up rule, with a schedule entry due two minutes later. | The relay follows the rule without waiting for Wi-Fi, the schedule entry runs on time from the clock chip, and the setup access point does not open. |
+| ST-2b | 2 | hotspot, broker | Same start; switch the hotspot on after 5 minutes. Then stop and start the broker. | The outlet joins within 35 s of the network appearing; MQTT reconnects by itself and publishes the current state. |
+| ST-2c | 2 | hotspot, second outlet, USB log | Keep the hotspot off for 10 minutes and read the retry times from both outlets' serial logs. | Each delay lies between 50 and 100 % of its step, never above 30 s, the retries never stop, and the two outlets' times differ. |
+| ST-2d | 2 | | Erase the flash, load the firmware and start. Separately, update an outlet whose saved rule is "Stay off". | The fresh outlet shows "As before" on the menu and the web page; the updated one still says "Stay off". |
+| ST-2e | 2 | hotspot | 24 hours with the hotspot off, a lamp on a schedule. | No restart (uptime column), no access point, the relay moves only by schedule or button. |
+| ST-3a | 3 | | Ask for a 30 A limit on the web page; step through the menu item. | 20 A is stored and shown; the menu offers off and 5 to 20 A; a fresh outlet has 16 A for 10 s. |
+| ST-3b | 3 | generator, USB only | Mains cord unplugged. Relay on from button A. Put 7.8 kHz on the CF input (at R20) for 1 s. | The relay drops within 100 ms, cause "Over-current", latched; the energy total does not move while the signal is there. |
+| ST-3c | 3 | generator, USB only | Same set-up, 1450 Hz on CF (what 20 A at 120 V gives), switched on and off once a minute for 10 minutes. | No over-current trip; the page reads about 2400 W. |
+| ST-3d | 3 | heater | Trip on overload as in ST-3f, then in turn: RESET button, pull the plug, restart from the web page, firmware upload. Repeat with the over-current trip of ST-3b and the rule "Switch on". | The outlet starts tripped every time with the relay off, and shows the cause and the current at the trip. |
+| ST-3e | 3 | heater, broker | Clear a trip with button A, on the web page and with the new MQTT button. Publish `ON` while tripped. | Each clears the latch and none switches the relay on; `ON` is refused while tripped; the cause is on the display, the page, in the MQTT state and in `events.csv`. |
+| ST-3f | 3 | heater | Limit 5 A for 10 s. Switch the heater on through the outlet. | The relay opens 10 to 12 s later, "Overload 12.x A" with the measured current; after a 2 s pull of the plug it is still tripped. |
+| ST-3g | 3 | low-voltage current source | About 40 A through the shunt from a low-voltage current source only, if one is to hand. | The chip puts out its flag, the firmware trips at once, and what the flag does when the current falls is written here. Without such a source this test is marked not done, not passed; ST-3b then stands for the firmware's part. |
+| ST-3h | 3 | heaters | One hour at 16 A and one hour at 20 A, lid closed. | Both temperature columns are in the day log and rise with the load; no warning and no trip comes from temperature. Note the end values here. |
+| ST-4a | 4 | hotspot, card | Log for 10 minutes connected, then 10 minutes with the hotspot off. | Each row ends with the two temperatures, uptime and signal strength; signal strength is empty while not connected; uptime restarts from 0 after a restart. |
+| ST-4b | 4 | card | On a computer, put a day file with the old header on the card for today and files with both headers for the last week. Start the outlet. | Today's file keeps the old columns until midnight and the next day's has the new header; the week chart shows all seven days. |
+| ST-4c | 4 | card, second outlet | Save settings, schedule and calibration. Download `settings.json` and upload it to the second outlet. Repeat with no card. | The file matches what was saved and holds no Wi-Fi or MQTT password; the second outlet takes the settings and keeps its own network; with no card saving works and nothing is written. |
+| ST-4d | 4 | card, USB | Overwrite the settings partition with random data (`esptool write-flash 0x9000`) and start with the file on the card. Separately, start with valid settings and an older file on the card. | The damaged outlet comes up with the settings from the file; the valid one keeps its own. |
+| ST-4e | 4 | card filled in advance | Start with a card under the limit (5 % or 50 MB free). Then delete files from the web page. | Warning on the page, yellow RGB, the MQTT value; logging stops without a failed write, dropped rows are counted, and it resumes by itself when space is freed. |
+| ST-5a | 5 | lamp, test-hook build, USB | Relay on. `stall meter`. | The chip restarts within the watchdog time, the restart reason is "task watchdog", the lamp comes back per the power-up rule and the restart delay. |
+| ST-5b | 5 | lamp, test-hook build, USB | `stall meter` three times in a row, each as soon as the outlet is up. | After the third restart the relay stays off and the page says why. |
+| ST-5c | 5 | lamp, test-hook build, USB | Relay on. `stall pulse`. | The lamp goes out within 4 s, cause "Meter fault", latched; it cannot be switched on until cleared. |
+| ST-6a | 6 | lamp | Rule "As before", lamp on. Add a schedule entry "off" three minutes from now. Pull the plug before it and restore it two minutes after it. | The lamp comes on per the rule and goes off as soon as the clock is read; `events.csv` has one line, source schedule. |
+| ST-6b | 6 | lamp | Straight after ST-6a, switch on with button A and restart from the web page. | The lamp returns to on: the missed entry is not applied a second time. |
+| ST-6c | 6 | heater | Latch an overload trip (ST-3f). Add an entry "on" three minutes from now and pull the plug across it. | The relay stays off; the trip is not cleared. |
+| ST-7a | 7 | lamp, stopwatch or scope | Rule "Switch on", restart delay 10 s. Pull the plug for 5 s. | The lamp lights 10 to 12 s after start-up, once; the display counts down; on the scope the drive edge sits at its usual place before a zero crossing. |
+| ST-7b | 7 | lamp, USB connected | Same settings with USB keeping the processor up. Switch the mains off for 5 s, on, and off again for 1 s five seconds later. | The wait starts again from the second return of the mains. |
+| ST-7c | 7 | lamp, broker | Minimum off time 30 s. Switch off, then ask for on with button A, the web page and MQTT; add a schedule entry "on" inside the 30 s. | Each request is refused with the seconds left; the schedule entry switches on when the time ends; off is never delayed. |
+| ST-8a | 8 | lamp, jumper | Mains cord unplugged: fit the jumper from the Line terminal of J3 to the Line terminal of J4, across the relay contact. Plug in, relay off. | The lamp is lit; within 6 s "Contact stuck" is on the display, the page, in MQTT and in `events.csv`; red RGB; the relay is not driven. |
+| ST-8b | 8 | lamp | Jumper removed. Relay off for an hour with the lamp plugged in; on a board with the snubber fitted, also with a phone charger as the load. | No alarm. (The case of power that stops after 3 s is left to the host tests.) |
+| ST-8c | 8 | lamp, jumper | Raise the alarm as in ST-8a, restart from the web page, then unplug the lamp from the outlet. | The alarm survives the restart and clears by itself once the power reads zero. |
+| ST-9a | 9 | heater | Heater on, no USB. Read the energy total from the page once a second; pull the plug at ten random moments. | After each start-up the total is within 1 Wh of the last value read before the cut, and never lower; no checkpoint is refused as corrupt. |
+| ST-9b | 9 | lamp, USB connected, scope | Relay on. Switch the mains off for 5 s. | The relay drive goes low within 100 ms of the last zero-cross pulse; after the return it follows the power-up rule and the restart delay; `events.csv` has "mains lost" and "mains back". |
+| ST-9c | 9 | heater, scope | Once per board revision: scope the 5 V rail and the zero-cross signal while pulling the plug at full load with the relay on. | Write the hold-up time here (last zero-cross pulse to 5 V falling below 4.5 V). It must be longer than the 50 ms detection plus the checkpoint write, with margin. |
+| ST-10a | 10 | lamp, heater | Limit 5 A for 10 s, lamp on. Switch the heater on at the outlet's output ten times at random moments, clearing the trip in between. | Every trip comes 10 to 12 s after the heater starts, never 13 to 16 s. |
+| ST-10b | 10 | heater | Limit 14 A, heater on for 10 minutes. | No trip; the current on the page shows no step when the multiplexer changes. |
+| ST-10c | 10 | heater, multimeter | Heater on for 10 minutes. With a variable transformer, if there is one, step the supply from 120 V to 110 V. | The power factor stays at 0.98 or above throughout; the voltage on the page agrees with the multimeter and follows a step within 31 s. |
+| ST-11a | 11 | USB only | Coil hold on. Switch on and off 100 times, then leave on for 1 hour and tap the case. | The relay pulls in every time and never drops out; no sound from the coil. |
+| ST-11b | 11 | lamp, scope, differential probe | Scope the load and the relay drive. | Opening is still at the zero crossing after retuning; the drive shows the chosen duty; Wi-Fi signal and page response are unchanged with the hold on. |
+| ST-11c | 11 | heater | One hour at 10 A with the hold off, then on, lid closed. | The logged board temperatures (item 3) are lower with the hold on; note both here. |
+| ST-12a | 12 | phone | Hold B + C at power-up. | The access point is WPA2, the password is on the display and on the console, it differs after a restart, and a wrong password cannot join. |
+| ST-12b | 12 | | Upload firmware, restore settings and change the MQTT broker without a code, with a wrong code, with an expired code. | All refused with a clear message; nothing changed. With the right code each works once. |
+| ST-12c | 12 | | Switch the relay and read every page without a code. | All work as before. |
+| ST-13a | 13 | lamp | First mains power-up of each board. | Locked at 60 Hz, switching is logged as "zero-cross", and the Network page shows the pulse width. Write that board's width here; it must be under 5 ms. |
+| ST-13b | 13 | generator, USB only | Mains cord unplugged. Put 120 pulses a second on the zero-cross input (at RZ3), 1.5 ms, 3.9 ms and 5.5 ms wide. | Locked at 60.00 Hz each time and the page shows the width set. |
+| ST-13c | 13 | generator, USB only | Same, 7 ms wide. | Not locked, the refused count rises, the relay still switches (untimed). (The warning needs mains voltage as well and is left to the host tests.) |
 
-Items 1 to 4 keep the checks named at the end of each item; they get rows in this table when they are worked on.
+**Order of testing: lowest risk and least effort first (decided 2026-12-10).** Risk here is the risk of doing
+the test, to the person and to the board: none without mains, low with the lid closed on a small load, higher
+with a large current, an open lid, a laptop connected while on mains, or a deliberate fault. Effort is the
+equipment, preparation and time. A stage is started only when the one before it has passed; inside a stage the
+tests are listed in the order to run them. A test whose item is not in the code yet is skipped and picked up
+when the item arrives, starting again from the lowest stage that has a test for it.
+
+| Stage | Risk | Effort | Set-up | Tests, in order |
+|---|---|---|---|---|
+| 1 | None | Low | USB only, mains cord unplugged, lid on or off. A browser, a card, the second outlet. | ST-1a, ST-3a, ST-2d, ST-12a, ST-12b, ST-12c, ST-4b, ST-4c, ST-4e, ST-4d, ST-11a |
+| 2 | None | Medium | USB only, mains cord unplugged. Generator leads soldered to R20 and RZ3. | ST-13b, ST-13c, ST-3c, ST-3b |
+| 3 | Low | Low to medium | Mains, lid closed, 100 W lamp, no USB cable and nothing probed. The three ST-5 tests need the test-hook build and a USB cable, so they come last. | ST-13a, ST-7a, ST-7c, ST-6a, ST-6b, ST-8b, ST-1c, ST-1d, ST-1f, ST-4a, ST-2a, ST-2b, ST-2c, ST-2e, ST-5a, ST-5b, ST-5c |
+| 4 | Medium | Medium | Mains, lid closed, the 1500 W heater (12.5 A). Feel the cords, the plug and the case for heat after each run. | ST-3f, ST-3e, ST-3d, ST-6c, ST-1e, ST-10b, ST-10a, ST-10c, ST-9a, ST-11c |
+| 5 | Higher | High | Mains with the scope on the low-voltage side, or a USB cable connected while on mains. Before the first of these, measure with a multimeter that nothing on the low-voltage side connects to Line or Neutral (cord unplugged, USB shell to each mains terminal: open circuit). | ST-7b, ST-9b, ST-9c, ST-1b |
+| 6 | Highest | High | A deliberate fault or the full rated current. One test at a time, never left alone, on a circuit whose breaker is known to work. | ST-8a, ST-8c, ST-3h, ST-11b, ST-3g |
+
+Notes on the order:
+
+- Stages 1 and 2 need no mains at all: 15 of the 51 tests, among them everything about access codes, the
+  settings file and the over-current signal.
+- Stage 3 begins with ST-13a because it is the first time the board sees mains, and it records the zero-cross
+  pulse width that later timing tests rely on.
+- Tests that run for a long time without attention are placed at the end of their stage: ST-11a (1 hour),
+  ST-2e (24 hours), ST-11c (2 hours), ST-3h (2 hours, attended).
+- In stage 4, ST-3f comes first: it proves the overload cutoff works before the heater is used for anything else.
+- In stage 6, ST-3h at 20 A is above the rating of a NEMA 5-15 plug and cord; use a cord set rated for the
+  current or stop at 15 A. ST-3g is done only with a low-voltage current source and is otherwise recorded as
+  not done.
+- The stages follow the same path as the bring-up checklist below (USB, then mains without load, then a lamp,
+  then the scope), so the first pass through them is also the bring-up of a new board.
 
 ## Bring-up checklist (not done yet)
 
