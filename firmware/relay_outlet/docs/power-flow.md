@@ -148,3 +148,22 @@ flowchart TD
 ```
 
 Starting a countdown (menu or web page) switches the relay on at once and off when the time is up.
+
+## 5. Planned changes (not in the code yet)
+
+The charts above show the code as it is. The README lists four open items for the next firmware pass
+("Open items for the next firmware pass"); this is what they change here. Redraw the chart in the same change
+that brings the code.
+
+| Chart | What changes | README item |
+|---|---|---|
+| 1, 2 | The pulse and zero-cross interrupts, the relay timer interrupt, the pulse task and the meter task move to core 1 and nothing else runs there | 1 |
+| 1, 3 | A storage task on core 0 does every SD write. The meter task still decides which rows are due but puts them in a queue without waiting; the queue is appended to the day file every 10 minutes by default, and earlier on hold C, a restart, a day change, a nearly full buffer, a download or an overload trip | 1 |
+| 3, storage table | No card, a closed card or a full card: rows are dropped and counted, nothing else changes | 1 |
+| 4 | The scheduler task is pinned to core 0 | 1 |
+| 1 | The default power-up rule becomes "As before" in place of "Stay off" | 2 |
+| 2 | The pulse interrupt recognises the meter chip's over-current flag (a steady 7.8 kHz in place of pulses, about 36 A) and trips at once; pulses seen while the flag is up are not counted as energy | 3 |
+| 3 | The overload limit stays 16 A for 10 s by default and is capped at 20 A | 3 |
+| 1 | The trip latch is saved in the ESP32 flash (NVS) with its cause and the current at the trip, and restored at start-up before the power-up rule; MQTT can clear it as well as button A and the web page | 3 |
+| 3, storage table | The day log gains four columns at the end of each row: board temperature from the clock chip and from the ESP32-S3, uptime, Wi-Fi signal strength. `events.csv` records the cause of a trip | 3, 4 |
+| 3, storage table | Settings, schedule and calibration are also written to `/logs/settings.json` when saved. Logging stops cleanly when the card is nearly full and resumes when space is freed | 4 |

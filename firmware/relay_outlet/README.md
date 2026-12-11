@@ -330,7 +330,9 @@ cutoff is one stage (RMS current above the limit for the delay) and the latch is
   datasheet on which pin the flag appears (CF as remembered, not verified) and what it does when the current
   falls again. Pulses seen while the flag is up are not energy and must not be counted. The first stage has a
   blind spot this stage does not: CF1 is shared, so the current is measured for 3 s out of every 6 s.
-- **Latch kept through a restart.** Save the latch in the EEPROM with its cause (overload or over-current) and the
+- **Latch kept through a restart.** Save the latch in the ESP32 flash (NVS in `components/settings`, next to the
+  last relay state; not the I2C EEPROM, so it does not depend on the bus shared with the display and the clock
+  chip and is read before that bus is up) with its cause (overload or over-current) and the
   current at the trip, and restore it at start-up before the power-up rule runs, so a power cut, a firmware
   upload, a restart or a crash cannot clear a trip or switch a tripped outlet back on.
 - **Show the cause**: for example "Overload 17.2 A" or "Over-current" on the display, the web page, the MQTT

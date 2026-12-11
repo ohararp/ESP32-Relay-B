@@ -174,3 +174,20 @@ flowchart TD
 
 Every pass redraws the whole frame from current data. The pixel shift walks a 5 x 2 grid (up to 4 px right, 1 px
 down); pages are laid out inside 124 x 63 px so the shift does not cut content off.
+
+## 6. Planned changes (not in the code yet)
+
+The charts above show the code as it is. The README lists four open items for the next firmware pass
+("Open items for the next firmware pass"); this is what they change here. Redraw the chart in the same change
+that brings the code.
+
+| Chart | What changes | README item |
+|---|---|---|
+| 1 | The meter pulse and zero-cross interrupts are installed from a short task on core 1 instead of from start-up on core 0 | 1 |
+| 4, 5 | The button task and the display task are pinned to core 0 | 1 |
+| 1, 3 | The default of the menu item "After power cut" becomes "As before" in place of "Stay off" | 2 |
+| 1 | A saved overload latch is restored before the power-up rule runs, so a tripped outlet starts tripped | 3 |
+| 3, 5 | The display shows the cause of a trip, for example "Overload 17.2 A" or "Over-current", where it now shows OVERLOAD | 3 |
+| 3 | The menu item "Overload limit" keeps its range (off, 5 to 20 A); the default stays 16 A | 3 |
+| 4 (LED colours) | Yellow also means the SD card is nearly full | 4 |
+| 1 | If the settings in flash fail their check at start-up, they are restored from `/logs/settings.json` on the card | 4 |
