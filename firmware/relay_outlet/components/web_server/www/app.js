@@ -324,7 +324,7 @@ $('schedSave').onclick = async () => {
 
 // ---- Settings ----------------------------------------------------------------------
 const SET_FIELDS = ['hostname', 'tz', 'ntp', 'mqtt_uri', 'mqtt_user', 'power_on', 'zc_lead_on_us',
-                    'zc_lead_off_us', 'overload_a', 'overload_s', 'price'];
+                    'zc_lead_off_us', 'overload_a', 'overload_s', 'price', 'log_period_min'];
 
 function showSettings(s) {
   for (const f of SET_FIELDS) $('s_' + f).value = s[f];
@@ -426,6 +426,21 @@ async function loadHealth() {
       ['MQTT', !h.mqtt_enabled ? 'off' : (h.mqtt_connected ? 'connected' : 'not connected')],
       ['Display', h.oled.present ? (h.oled.lit ? 'on' : 'off') : 'not found'],
     ];
+    if (h.log) {
+      // Rows wait in memory and are written together; dropped = no card, full card or full buffer.
+      const l = h.log;
+      rows.push(['Log writes', 'every ' + Math.round(l.period_s / 60) + ' min, ' + l.waiting + ' waiting, last '
+        + (l.last_write ? dateTime(l.last_write) : 'none yet') + (l.dropped ? ', ' + l.dropped + ' dropped' : '')]);
+    }
+    if (h.cores) {
+      // Which core does what: core 1 should hold only the meter tasks and the power interrupts.
+      const c = h.cores, on = (n) => c.tasks.filter((t) => t.core === n).map((t) => t.name).join(', ') || '-';
+      const core = (n) => (n < 0 ? 'not running' : 'core ' + n);
+      rows.push(['Power interrupts', 'meter and zero-cross: ' + core(c.meter_isr) + ', relay timer: ' + core(c.relay_timer)]);
+      rows.push(['Core ' + c.power + ' (power)', on(c.power)]);
+      rows.push(['Core ' + (1 - c.power), on(1 - c.power)]);
+      rows.push(['Any core', on(-1)]);
+    }
     const body = $('device');
     body.replaceChildren();
     for (const [k, v] of rows) {

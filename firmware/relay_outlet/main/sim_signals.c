@@ -12,6 +12,7 @@
 
 #include "bl0937_calc.h"
 #include "board.h"
+#include "cores.h"
 
 static const char *TAG = "sim";
 
@@ -70,7 +71,7 @@ void sim_signals_start(void)
             (uint32_t)(SIM_VOLTS * BL0937_HZ_PER_V + 0.5), LEDC_TIMER_10_BIT, 512);
     // Zero-cross: 120 pulses per second, 1.5 ms wide (18 % of 8.33 ms)
     channel(LEDC_TIMER_2, LEDC_CHANNEL_2, BOARD_ZCD_GPIO, 120, LEDC_TIMER_13_BIT, 8192 * 18 / 100);
-    xTaskCreate(sim_task, "sim", 3072, NULL, 4, NULL);
+    xTaskCreatePinnedToCore(sim_task, "sim", 3072, NULL, 4, NULL, CORE_SYSTEM);
 }
 
 #else

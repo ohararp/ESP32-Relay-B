@@ -154,8 +154,16 @@ FAT32. Files in `/logs`:
 | `daily.csv` | `date,energy_kwh,cost,on_minutes`, one line per finished day. |
 | `events.csv` | `epoch,iso8601,relay,source` for every switch (button, web, mqtt, schedule, timer, overload, boot). |
 
-The card can be pulled at any time; hold C first for a clean close. A new card is mounted automatically. After a
-restart the charts are refilled from the last 7 days on the card.
+Rows are made by the rule in the table but reach the card together, once per log period (*Settings > Write the
+log to the SD card every*, 10 minutes by default, 1 to 60): fewer, larger writes wear the card less and leave
+fewer moments at which a power cut can catch a write. A day change, a download of a log file, a restart from the
+web page and an overload trip write at once. A power cut loses the rows still in memory, at most one period; the
+energy total is not affected.
+
+The card can be pulled at any time; hold C first, which writes what is waiting and closes the card. A new card
+is mounted automatically. Without a card everything else works and nothing is logged; the rows that could not be
+written are counted under *Device* on the web page. After a restart the charts are refilled from the last 7 days
+on the card.
 
 ## Calibration
 
@@ -194,9 +202,11 @@ name or the address. Keep the outlet off untrusted networks. The MQTT password i
 |---|---|
 | `main/` | `app_main.c` start-up order, `board.h` pins, `ui.c` buttons / display pages / LEDs, `sim_signals.c` bench signals |
 | `settings` | Everything changeable, as versioned NVS blobs: network, outlet, calibration, schedule |
+| `cores` | Which core does what: the core numbers, the GPIO interrupt service on the power core, the task list for the web page |
 | `zcd`, `relay_ctrl` | Zero-cross tracker and the only code that drives the relay |
 | `bl0937`, `meter` | Pulse measurement; power, energy, cost, overload, logging decisions |
 | `live_buf`, `sd_log`, `eeprom_at24` | Chart history in PSRAM, SD card files, energy checkpoint |
+| `storage` | The task that writes the SD card: queue, log period, early writes, dropped-row count |
 | `scheduler` | Weekly schedule and countdown timer |
 | `oled`, `rgb`, `i2c_bus` | Display driver and status LED |
 | `net_wifi`, `web_server`, `mqtt_ha` | Network |
@@ -218,7 +228,8 @@ tools/render_web.sh               # re-render docs/web-desktop.png and docs/web-
 ```
 
 Host tests cover the meter scale factors against `../README.md`, frequency measurement, the zero-cross tracker,
-energy checkpoint selection and corruption, overload timing, the SD logging decision, schedule evaluation, the
+energy checkpoint selection and corruption, overload timing, the SD logging decision, the storage writer's
+write rules (period, early write, full buffer, no card), schedule evaluation, the
 display's burn-in shift, and the web server's form decoding and Host header check.
 
 **Bench build without the board** (`sdkconfig.sim`): generates 120 V / 8.333 A / 1000 W / 60 Hz on the meter and
@@ -232,17 +243,39 @@ idf.py -B build-sim -D SDKCONFIG=build-sim/sdkconfig -D "SDKCONFIG_DEFAULTS=sdkc
 
 ## Open items for the next firmware pass
 
-**1. Assign the processor cores (first thing to do when this firmware is next worked on).** Today no task names a
-core: every `xTaskCreate` in this project leaves the choice to the system. The meter pulse and zero-cross
-interrupts and the relay timer interrupt all sit on core 0, because `app_main` installs them there, and core 0 is
-also where the Wi-Fi driver is pinned. The goal (set 2026-12-10): the power interrupts are kept apart from all
+**1. Assign the processor cores.** The goal (set 2026-12-10): the power interrupts are kept apart from all
 networking and, as far as the system allows, from the operating system's task scheduler; SD card writes happen on
 core 0, handed over through a firmware write queue.
+
+*Done in the code on 2026-12-10, built but not run (no board yet):* the core split of the table below and the
+storage writer with its queue. Every task of this project names its core (`components/cores/include/cores.h` is the one
+place for the numbers), the GPIO interrupt service is installed on core 1 at interrupt level 3, the relay's
+timed edge comes from its own hardware timer (GPTimer) whose interrupt is on core 1 at level 3, and the
+system's free-running tasks (network stack, MQTT client, FreeRTOS timer task) are set to core 0 in
+`sdkconfig.defaults`. *Device* on the web page lists the power interrupts and every task with its core
+(system test ST-1a).
+
+The storage writer (`components/storage`, task `storage` on core 0) is the only code that mounts or writes the
+card. The meter task and whoever switches the relay post to its queue and never wait. It writes once per log
+period (*Settings > Write the log to the SD card every*, 10 minutes by default, 1 to 60), and earlier on a day
+change, hold C, a restart from the web page or the menu, a download of a log file, an overload trip, or a
+buffer three quarters full. With no card, a closed card or a failed write the waiting rows are dropped and
+counted. *Device* on the web page shows the period, the rows waiting, the last write and the dropped count. The
+history reload at start-up runs on the same task. Details and the task loop: `docs/power-flow.md`, chart 5.
+
+*Still open:* system tests ST-1a to ST-1f on a board; figure 15 of the system flow page; and from the list
+below, not done on purpose: the EEPROM energy checkpoint is still written by the meter task (it was a
+suggestion, and item 9 changes that write anyway), file downloads and deletes are still done by the web server
+itself (on core 0, as the plan allows), and a firmware upload flushes the log before the restart, not before the
+upload starts.
+
+An existing local `sdkconfig` (it is not in the repository) keeps its old values: delete it, or build into a
+new directory, so the new defaults are taken.
 
 | Core 1: power only | Core 0: everything else |
 |---|---|
 | GPIO interrupts for CF, CF1 and the zero-cross detector | Wi-Fi driver, lwIP, system events, mDNS (Wi-Fi is already there) |
-| Relay timer interrupt (`relay_zc`) | Web server (`httpd`), MQTT client and `mqtt_pub` |
+| Relay timer interrupt (GPTimer in `relay_ctrl`) | Web server (`httpd`), MQTT client and `mqtt_pub` |
 | Pulse task `bl0937`, meter task `meter` (calculation only) | **Storage writer task (new): every SD card write** |
 | | `sched`, `ui`, `oled`, `rtc_wb` |
 
@@ -250,18 +283,22 @@ core 0, handed over through a firmware write queue.
 it cannot be taken off core 1. What can be done is to leave it nothing to do there: with only the pulse and meter
 tasks pinned to core 1, no other task can be switched in, and the two that remain are short and periodic. The
 power interrupts already preempt tasks; what can still delay them is a critical section or the tick on the same
-core. To be checked at that point: the interrupt level the GPIO service and the relay timer are allocated at
-(a higher level is held off by less), and that nothing pinned to core 1 holds a long critical section.
+core. Both power interrupts are now at level 3, the highest a C handler can have, so the tick and other
+level 1 interrupts no longer hold them off; a critical section on core 1 still does. Still to be checked on a
+board: that nothing pinned to core 1 holds a long critical section. Not avoidable: while the ESP32 writes its
+own flash (settings, the relay's last state, a firmware upload) the tasks of both cores pause for the length of
+the write; the interrupt handlers run from RAM and keep time through it.
 
-**Scheduled SD writes.** The meter task stops touching the card. It decides, as now, which rows are due (a row
+**Scheduled SD writes (the design as it was planned; now in the code, see above).** The meter task stops touching the card. It decides, as now, which rows are due (a row
 when the power changes, at most every 5 s) and posts each to a queue; it never waits for the card. A storage
 writer task pinned to core 0 keeps the rows in RAM and appends them to the day file in one go on a fixed period.
 Asked for on 2026-12-10: periodic appends to the daily log, about every 10 minutes, balancing how fresh the file
 is against wear on the card; and the board must work fully with no card fitted, logging simply being off.
 
 - **Period: 10 minutes by default (decided 2026-12-10), as a setting.** One append and one `fsync` per period:
-  144 card writes a day instead of up to 17 000 today. The row rule stays, so the file keeps its detail; only the
-  moment of writing changes. At most 120 rows wait in RAM (about 10 kB).
+  144 card writes a day instead of up to 17 000 before. The row rule stays, so the file keeps its detail; only the
+  moment of writing changes. At most 120 rows wait in RAM at the default (about 3 kB; the buffer holds 256 and
+  is written early at 192, which is what bounds a 60-minute period under a busy load).
 - **1 to 5 minutes is also acceptable** when fresher files matter more: 1 440 to 288 writes a day. Rough
   worst-case estimate, not a measurement: if a poor card rewrites a whole 4 MB block per sync, 1 minute is about
   6 GB a day, or some 7 years on a 16 GB card good for 1 000 rewrite cycles; 10 minutes is decades. Do not go
@@ -284,15 +321,19 @@ is against wear on the card; and the board must work fully with no card fitted, 
 - The EEPROM energy checkpoint is an I2C write on a bus shared with the display and the RTC. The same queue can
   carry it (suggestion, not yet decided); a forced checkpoint on switch-off must still be written promptly.
 
-How to move the rest, as far as it has been worked out (nothing of this is done or tested):
+How the core split was done, and what is left:
 
-- The GPIO interrupt service runs on the core that calls `gpio_install_isr_service()`. Call it, `zcd_init()` and
-  `bl0937_init()` from a short task pinned to core 1 instead of from `app_main`.
-- The relay timer uses the `esp_timer` interrupt dispatch, whose core is `CONFIG_ESP_TIMER_ISR_AFFINITY` (CPU0 now).
-  Moving it moves every `esp_timer` interrupt callback; check what else depends on it first.
-- Tasks: `xTaskCreatePinnedToCore()` in `bl0937.c`, `meter.c`, `scheduler.c`, `ui.c`, `mqtt_ha.c`, `sntp_time.c`;
-  `config.core_id` for the web server; `CONFIG_LWIP_TCPIP_TASK_AFFINITY` and `CONFIG_MQTT_TASK_CORE_SELECTION` in
-  `sdkconfig.defaults`.
+- The GPIO interrupt service runs on the core that installs it. `cores_install_gpio_isr()` installs it from a
+  short task pinned to core 1; `zcd_init()` and `bl0937_init()` then add their handlers from `app_main` as
+  before, and the driver enables them on the service's core.
+- The relay timer no longer uses `esp_timer`. Moving the `esp_timer` interrupt to core 1 is an option ESP-IDF
+  marks experimental ("may break other features") and it would have moved every other timer callback with it.
+  `relay_ctrl` has its own GPTimer instead, created from a short task on core 1. If it cannot be created the
+  relay still works and switches untimed, with an error in the log.
+- Tasks: `xTaskCreatePinnedToCore()` everywhere, `config.core_id` for the web server,
+  `CONFIG_LWIP_TCPIP_TASK_AFFINITY_CPU0`, `CONFIG_MQTT_USE_CORE_0` and `CONFIG_FREERTOS_TIMER_TASK_AFFINITY_CPU0`
+  in `sdkconfig.defaults`. What stays on core 1 besides the two meter tasks is the system's own per-core
+  housekeeping (`IDLE1`, `ipc1`), which cannot be moved.
 - The meter task and the web server share locks (latest reading, history ring, relay events). Keep those
   sections short so a web request on core 0 cannot hold up the meter task on core 1.
 - Afterwards update figure 15 of the system flow page and the flow charts in `docs/` (the meter task loop and the
@@ -515,9 +556,9 @@ item after any change to it.
 
 | Test | Item | Needs | Steps | Passes when |
 |---|---|---|---|---|
-| ST-1a | 1 | | Open *Device* on the web page, which lists every task with its core (new, kept in the release build). | The pulse task, the meter task and the three power interrupts are on core 1 and nothing else is pinned there; Wi-Fi, web server, MQTT, storage writer, scheduler, buttons and display are on core 0. |
+| ST-1a | 1 | | Open *Device* on the web page, which lists every task with its core (new, kept in the release build). | The power interrupts (meter and zero-cross, relay timer) are on core 1. The core 1 row holds `bl0937`, `meter` and the system's own `IDLE1` and `ipc1`, nothing else; Wi-Fi, network stack, web server, MQTT, storage writer, scheduler, buttons and display are on core 0; the "any core" row is empty or holds only short-lived system tasks, which are noted here. |
 | ST-1b | 1 | lamp, scope | Lamp on. Switch the relay 20 times and note where the relay drive edge falls against the zero-cross pulse; log frequency and energy for 5 minutes. Repeat during a firmware upload, with four browsers on the page, and during a card flush on a slow card. | Under each load the frequency stays within 0.02 Hz of the quiet run, the 5-minute energy within 1 %, and the drive edge within 200 us of its quiet position. |
-| ST-1c | 1 | lamp, card | Switch the lamp from the web page every 20 s for 25 minutes; read the day file's size once a minute. | The file grows only at the 10-minute marks and holds a row for every switch. |
+| ST-1c | 1 | lamp, card | Switch the lamp from the web page every 20 s for 25 minutes; read the day file's size in the file list once a minute (the list, not a download: a download writes first). | The file grows only once per 10 minutes, counted from the last write, and holds a row for every switch; *Device* shows the rows waiting in between. |
 | ST-1d | 1 | lamp, cards | No card for 15 minutes. Put a card in. Swap it for a full card. | Without a card and with a full card the dropped-row count rises and metering, switching, schedule, page and MQTT are unchanged; logging starts at the next period after a good card goes in. |
 | ST-1e | 1 | lamp, card | Let rows wait, then in turn: hold C, restart from the web page, run across midnight, download the day file, trip the overload (ST-3f). | Each one writes the waiting rows at once; the day file is complete, `daily.csv` has its line, and the trip is in `events.csv` before the next period. |
 | ST-1f | 1 | lamp, card | Write period set to 1 minute. Pull the plug 50 s after a flush, ten times. | Never more than one period of rows missing, the card mounts and every file reads back on a computer, the energy total is unaffected, the charts reload. |

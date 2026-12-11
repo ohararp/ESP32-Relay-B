@@ -1,5 +1,6 @@
 #include "mqtt_ha.h"
 
+#include "cores.h"
 #include "meter.h"
 #include "net_wifi.h"
 #include "relay_ctrl.h"
@@ -192,7 +193,7 @@ void mqtt_ha_start(void)
     }
     s_enabled = true;
     esp_mqtt_client_register_event(s_client, ESP_EVENT_ANY_ID, on_event, NULL);
-    xTaskCreate(mqtt_task, "mqtt_pub", 4096, NULL, 4, &s_task);
+    xTaskCreatePinnedToCore(mqtt_task, "mqtt_pub", 4096, NULL, 4, &s_task, CORE_SYSTEM);
     relay_ctrl_on_change(on_relay_change, NULL);
     esp_mqtt_client_start(s_client); // connects and reconnects on its own
 }

@@ -213,6 +213,7 @@ body { padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-are
       <label>Price per kWh <input id="s_price" type="number" step="0.001" min="0"></label>
       <label>Overload limit, A (0 = off) <input id="s_overload_a" type="number" step="0.5" min="0" max="30"></label>
       <label>Overload delay, s <input id="s_overload_s" type="number" min="1" max="600"></label>
+      <label>Write the log to the SD card every, min <input id="s_log_period_min" type="number" min="1" max="60"></label>
       <label>Display
         <select id="s_oled"><option value="auto">Off when idle</option><option value="always">Always on</option></select></label>
       <label>Time zone (POSIX)

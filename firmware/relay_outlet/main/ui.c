@@ -23,6 +23,7 @@
 #include <time.h>
 
 #include "board.h"
+#include "cores.h"
 #include "live_buf.h"
 #include "meter.h"
 #include "mqtt_ha.h"
@@ -34,6 +35,7 @@
 #include "sd_log.h"
 #include "settings.h"
 #include "sntp_time.h"
+#include "storage.h"
 #include "zcd.h"
 
 static const char *TAG = "ui";
@@ -182,6 +184,7 @@ static void menu_leave(void)
         ESP_LOGW(TAG, "restarting into Wi-Fi setup mode");
         message("Restarting...");
         settings_set_setup_request();
+        storage_flush(2000); // the log rows still in memory
         vTaskDelay(pdMS_TO_TICKS(800));
         esp_restart();
     }
@@ -244,7 +247,7 @@ static void ui_task(void *arg)
                     }
                 }
                 if (ec == BTN_HOLD) {
-                    sd_log_unmount();
+                    storage_close_card(); // writes what is waiting first
                     message("SD card closed");
                 }
             }
@@ -544,6 +547,6 @@ static void oled_task(void *arg)
 
 void ui_start(void)
 {
-    xTaskCreate(ui_task, "ui", 4096, NULL, 3, NULL);
-    if (oled_present()) xTaskCreate(oled_task, "oled", 4096, NULL, 3, NULL);
+    xTaskCreatePinnedToCore(ui_task, "ui", 4096, NULL, 3, NULL, CORE_SYSTEM);
+    if (oled_present()) xTaskCreatePinnedToCore(oled_task, "oled", 4096, NULL, 3, NULL, CORE_SYSTEM);
 }

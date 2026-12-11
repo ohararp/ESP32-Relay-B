@@ -16,7 +16,7 @@ static const char *TAG = "settings";
 
 // Bump a version when its struct changes: the stored blob is then replaced by defaults.
 #define VER_NET    1
-#define VER_OUTLET 1
+#define VER_OUTLET 2 // 2: log_period_min added
 #define VER_CAL    1
 #define VER_SCHED  1
 
@@ -92,7 +92,19 @@ static void outlet_defaults(settings_outlet_t *o)
     o->overload_a = 16.0f;    // 80 % of a 20 A branch circuit
     o->overload_s = 10;
     o->price_per_kwh = 0.15f;
+    o->log_period_min = SETTINGS_LOG_PERIOD_DEFAULT;
 }
+
+// Version 1 of the outlet settings: everything before log_period_min.
+typedef struct {
+    uint8_t  power_on;
+    uint8_t  zc_enable;
+    uint16_t overload_s;
+    uint32_t zc_lead_on_us;
+    uint32_t zc_lead_off_us;
+    float    overload_a;
+    float    price_per_kwh;
+} settings_outlet_v1_t;
 
 static float clampf(float v, float lo, float hi, float fallback)
 {
@@ -110,6 +122,9 @@ static void outlet_clamp(settings_outlet_t *o)
     if (o->overload_s < 1) o->overload_s = 1;
     if (o->overload_s > 600) o->overload_s = 600;
     o->price_per_kwh = clampf(o->price_per_kwh, 0.0f, 100.0f, 0.0f);
+    if (o->log_period_min < 1) o->log_period_min = 1;
+    if (o->log_period_min > 60) o->log_period_min = 60;
+    o->reserved = 0;
 }
 
 static void cal_defaults(settings_cal_t *c)
@@ -196,7 +211,13 @@ esp_err_t settings_init(void)
         ESP_LOGI(TAG, "network settings: defaults");
         net_defaults(&s_net);
     }
+    settings_outlet_v1_t v1;
     if (blob_load("outlet", VER_OUTLET, &s_outlet, sizeof(s_outlet))) {
+        outlet_clamp(&s_outlet);
+    } else if (blob_load("outlet", 1, &v1, sizeof(v1))) {
+        // Saved by an older firmware: keep what was set, defaults for what is new.
+        outlet_defaults(&s_outlet);
+        memcpy(&s_outlet, &v1, sizeof(v1));
         outlet_clamp(&s_outlet);
     } else {
         outlet_defaults(&s_outlet);

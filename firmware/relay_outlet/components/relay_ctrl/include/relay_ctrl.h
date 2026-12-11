@@ -59,6 +59,8 @@ esp_err_t relay_ctrl_request(bool on, relay_src_t src);
 esp_err_t relay_ctrl_toggle(relay_src_t src);
 
 bool relay_ctrl_is_on(void);
+// Core the timed-switch interrupt runs on, -1 if the timer is not available.
+int relay_ctrl_timer_core(void);
 void relay_ctrl_get_status(relay_status_t *out);
 
 // Overload: open the relay now and latch. Cleared only by relay_ctrl_clear_trip().

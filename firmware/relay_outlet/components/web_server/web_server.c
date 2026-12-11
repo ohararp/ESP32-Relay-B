@@ -1,6 +1,7 @@
 #include "web_server.h"
 #include "web_form.h"
 
+#include "cores.h"
 #include "ds3231.h"
 #include "live_buf.h"
 #include "meter.h"
@@ -12,6 +13,7 @@
 #include "sd_log.h"
 #include "settings.h"
 #include "sntp_time.h"
+#include "storage.h"
 
 #include "esp_app_desc.h"
 #include "esp_heap_caps.h"
@@ -21,6 +23,7 @@
 #include "esp_system.h"
 #include "esp_timer.h"
 #include "freertos/FreeRTOS.h"
+#include "freertos/semphr.h"
 #include "freertos/task.h"
 #include <math.h>
 #include <stdarg.h>
@@ -252,13 +255,14 @@ static void iso_time(uint32_t epoch, char *buf, size_t len)
 // Restart shortly after the reply has gone out.
 static void restart_task(void *arg)
 {
-    vTaskDelay(pdMS_TO_TICKS(1200));
+    vTaskDelay(pdMS_TO_TICKS(1200)); // let the reply go out
+    storage_flush(3000);             // the log rows still in memory
     esp_restart();
 }
 
 static void restart_soon(void)
 {
-    xTaskCreate(restart_task, "restart", 2048, NULL, 5, NULL);
+    xTaskCreatePinnedToCore(restart_task, "restart", 2048, NULL, 5, NULL, CORE_SYSTEM);
 }
 
 // ---------------------------------------------------------------------------
@@ -397,14 +401,39 @@ static esp_err_t h_health(httpd_req_t *req)
               (unsigned long)sntp_time_last_sync());
     rw_printf(&w, "\"sd_present\":%s,\"sd_card\":%s,\"sd_total\":%llu,\"sd_free\":%llu,",
               B(sd_log_present()), B(sd_log_card_detected()), total, free_b);
+    storage_status_t st;
+    storage_get_status(&st);
+    rw_printf(&w, "\"log\":{\"period_s\":%lu,\"waiting\":%lu,\"dropped\":%lu,\"writes\":%lu,"
+                  "\"last_write\":%lu},",
+              (unsigned long)st.period_s, (unsigned long)(st.rows_waiting + st.events_waiting),
+              (unsigned long)(st.dropped_rows + st.dropped_events), (unsigned long)st.writes,
+              (unsigned long)st.last_write);
     rw_printf(&w, "\"mqtt_enabled\":%s,\"mqtt_connected\":%s,", B(mqtt_ha_enabled()),
               B(mqtt_ha_connected()));
     rw_printf(&w, "\"ring_count\":%u,\"ring_capacity\":%u,", (unsigned)live_buf_count(),
               (unsigned)live_buf_capacity());
-    rw_printf(&w, "\"oled\":{\"present\":%s,\"lit\":%s,\"policy\":\"%s\",\"timeout_s\":%lu}}",
+    rw_printf(&w, "\"oled\":{\"present\":%s,\"lit\":%s,\"policy\":\"%s\",\"timeout_s\":%lu},",
               B(oled_present()), B(oled_enabled()),
               oled_get_policy() == OLED_POLICY_ALWAYS ? "always" : "auto",
               (unsigned long)oled_get_timeout_s());
+    // Which core does what: the interrupts of the power side and every task
+    // with the core it is pinned to (-1 = any core).
+    static cores_task_t tasks[48];
+    static SemaphoreHandle_t tasks_lock;
+    if (!tasks_lock) tasks_lock = xSemaphoreCreateMutex();
+    rw_printf(&w, "\"cores\":{\"power\":%d,\"meter_isr\":%d,\"relay_timer\":%d,\"tasks\":[",
+              CORE_POWER, cores_gpio_isr_core(), relay_ctrl_timer_core());
+    if (tasks_lock) {
+        xSemaphoreTake(tasks_lock, portMAX_DELAY);
+        int n = cores_task_list(tasks, sizeof(tasks) / sizeof(tasks[0]));
+        for (int i = 0; i < n; i++) {
+            rw_printf(&w, "%s{\"name\":\"%s\",\"core\":%d,\"prio\":%u,\"stack_free\":%u}",
+                      i ? "," : "", tasks[i].name, tasks[i].core, tasks[i].priority,
+                      tasks[i].stack_free);
+        }
+        xSemaphoreGive(tasks_lock);
+    }
+    rw_str(&w, "]}}");
     return rw_end(&w);
 }
 
@@ -567,8 +596,9 @@ static esp_err_t reply_settings(httpd_req_t *req, bool restart)
     rw_printf(&w, "\"power_on\":%u,\"zc_enable\":%s,\"zc_lead_on_us\":%lu,\"zc_lead_off_us\":%lu,",
               o.power_on, B(o.zc_enable), (unsigned long)o.zc_lead_on_us,
               (unsigned long)o.zc_lead_off_us);
-    rw_printf(&w, "\"overload_a\":%.1f,\"overload_s\":%u,\"price\":%.4f,\"restarting\":%s}",
-              o.overload_a, o.overload_s, o.price_per_kwh, B(restart));
+    rw_printf(&w, "\"overload_a\":%.1f,\"overload_s\":%u,\"price\":%.4f,\"log_period_min\":%u,"
+                  "\"restarting\":%s}",
+              o.overload_a, o.overload_s, o.price_per_kwh, o.log_period_min, B(restart));
     return rw_end(&w);
 }
 
@@ -612,6 +642,7 @@ static esp_err_t h_settings_post(httpd_req_t *req)
     if (form_float(body, "overload_a", &f)) o.overload_a = f;
     if (form_long(body, "overload_s", &l) && l > 0) o.overload_s = (uint16_t)(l > 600 ? 600 : l);
     if (form_float(body, "price", &f)) o.price_per_kwh = f;
+    if (form_long(body, "log_period_min", &l) && l >= 1) o.log_period_min = (uint16_t)(l > 60 ? 60 : l);
 
     bool restart = false;
     if (memcmp(&o, &o0, sizeof(o)) != 0) settings_set_outlet(&o);
@@ -852,6 +883,7 @@ static esp_err_t h_logs(httpd_req_t *req)
     if (!sd_log_resolve(name, path, sizeof(path))) {
         return httpd_resp_send_err(req, HTTPD_400_BAD_REQUEST, "bad name");
     }
+    storage_flush(3000); // rows still in memory go to the card first, so the file is current
     FILE *f = fopen(path, "r");
     if (!f) return httpd_resp_send_err(req, HTTPD_404_NOT_FOUND, "no such file");
 
@@ -1062,6 +1094,7 @@ esp_err_t web_server_start(void)
     httpd_handle_t server = NULL;
     httpd_config_t config = HTTPD_DEFAULT_CONFIG();
     config.stack_size = 8192;
+    config.core_id = CORE_SYSTEM;
     config.lru_purge_enable = true;
     config.max_uri_handlers = 32;
     config.max_open_sockets = 10;  // several browsers at once

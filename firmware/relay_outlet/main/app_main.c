@@ -10,6 +10,7 @@
 
 #include "bl0937.h"
 #include "board.h"
+#include "cores.h"
 #include "ds3231.h"
 #include "eeprom_at24.h"
 #include "i2c_bus.h"
@@ -25,6 +26,7 @@
 #include "settings.h"
 #include "sim_signals.h"
 #include "sntp_time.h"
+#include "storage.h"
 #include "ui.h"
 #include "web_server.h"
 #include "zcd.h"
@@ -113,9 +115,10 @@ void app_main(void)
     ESP_ERROR_CHECK(settings_init());
 
     gpio_setup();
-    // Interrupt handlers for the zero-cross and meter inputs stay in RAM so
-    // flash writes (settings, logs, firmware upload) do not delay them.
-    ESP_ERROR_CHECK(gpio_install_isr_service(ESP_INTR_FLAG_IRAM));
+    // The zero-cross and meter inputs are the only GPIO interrupts. Their
+    // service is installed on the power core, away from Wi-Fi and the network;
+    // handlers added below run there whichever core adds them.
+    ESP_ERROR_CHECK(cores_install_gpio_isr());
     ESP_ERROR_CHECK(zcd_init(BOARD_ZCD_GPIO));
     ESP_ERROR_CHECK(bl0937_init(BOARD_CF_GPIO, BOARD_CF1_GPIO, BOARD_SEL_GPIO));
     sim_signals_start(); // does nothing unless the bench-test option is set
@@ -139,8 +142,9 @@ void app_main(void)
         .cd = BOARD_SD_CD_GPIO,
         .max_freq_khz = CONFIG_OUTLET_SD_MAX_FREQ_KHZ,
     };
-    sd_log_init(&sd); // the meter task mounts the card when one is present
+    sd_log_init(&sd);
     ESP_ERROR_CHECK(live_buf_init((size_t)CONFIG_OUTLET_LIVE_RING_KB * 1024));
+    storage_start(); // mounts the card and does every write to it, on the system core
 
     ESP_ERROR_CHECK(meter_init()); // before the relay starts: it records every switch
     relay_ctrl_start(); // applies the power-on state

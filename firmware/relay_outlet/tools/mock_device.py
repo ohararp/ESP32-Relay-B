@@ -20,7 +20,7 @@ state = {
     "settings": {"hostname": "relay-b-1a2b", "tz": "EST5EDT,M3.2.0/2,M11.1.0", "ntp": "pool.ntp.org",
                  "mqtt_uri": "", "mqtt_user": "", "mqtt_pass_set": False, "power_on": 0, "zc_enable": True,
                  "zc_lead_on_us": 8000, "zc_lead_off_us": 5000, "overload_a": 16.0, "overload_s": 10,
-                 "price": 0.15, "restarting": False},
+                 "price": 0.15, "log_period_min": 10, "restarting": False},
     "sched": [{"enabled": i == 0, "days": 62 if i == 0 else 0, "hour": 7 if i == 0 else 0, "minute": 0,
                "on": i == 0} for i in range(8)],
     "cal": {"v_gain": 1.0, "i_gain": 1.0, "p_gain": 1.0},
@@ -91,7 +91,15 @@ def health():
             "clock_source": "NTP", "rtc": False, "last_ntp": int(time.time()) - 1200, "sd_present": True, "sd_card": True,
             "sd_total": 31900000000, "sd_free": 31200000000, "ring_count": 60480, "ring_capacity": 131072,
             "mqtt_enabled": bool(state["settings"]["mqtt_uri"]), "mqtt_connected": False,
-            "oled": state["oled"]}
+            "oled": state["oled"],
+            "log": {"period_s": state["settings"].get("log_period_min", 10) * 60, "waiting": 37, "dropped": 0,
+                    "writes": 431, "last_write": int(time.time()) - 290},
+            "cores": {"power": 1, "meter_isr": 1, "relay_timer": 1, "tasks": [
+                {"name": n, "core": c, "prio": p, "stack_free": 1500} for n, c, p in [
+                    ("esp_timer", 0, 22), ("httpd", 0, 5), ("ipc0", 0, 24), ("IDLE0", 0, 0), ("mdns", 0, 1),
+                    ("mqtt_pub", 0, 4), ("mqtt_task", 0, 5), ("oled", 0, 3), ("sched", 0, 4), ("sys_evt", 0, 20),
+                    ("tiT", 0, 18), ("Tmr Svc", 0, 1), ("ui", 0, 3), ("wifi", 0, 23),
+                    ("bl0937", 1, 6), ("IDLE1", 1, 0), ("ipc1", 1, 24), ("meter", 1, 5)]]}}
 
 
 def daily():

@@ -38,7 +38,11 @@ typedef struct {
     uint32_t zc_lead_off_us;  // relay release time
     float    overload_a;      // current limit in amps; 0 = overload cutoff disabled
     float    price_per_kwh;   // energy price, in the user's currency
+    uint16_t log_period_min;  // SD card: minutes between writes of the log (1..60)
+    uint16_t reserved;        // 0
 } settings_outlet_t;
+
+#define SETTINGS_LOG_PERIOD_DEFAULT 10
 
 // ---- Meter calibration ---------------------------------------------------
 typedef struct {

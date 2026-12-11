@@ -1,5 +1,6 @@
 #include "bl0937.h"
 #include "bl0937_calc.h"
+#include "cores.h"
 #include "settings.h"
 
 #include "sdkconfig.h"
@@ -150,7 +151,8 @@ static void bl0937_task(void *arg)
 
 void bl0937_start(void)
 {
-    xTaskCreate(bl0937_task, "bl0937", 3072, NULL, 6, NULL);
+    // Power core: next to its interrupts, away from the network.
+    xTaskCreatePinnedToCore(bl0937_task, "bl0937", 3072, NULL, 6, NULL, CORE_POWER);
 }
 
 void bl0937_get(bl0937_reading_t *out)

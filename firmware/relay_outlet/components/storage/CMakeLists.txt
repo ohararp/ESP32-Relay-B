@@ -1,0 +1,6 @@
+idf_component_register(
+    SRCS "storage.c"
+    INCLUDE_DIRS "include"
+    REQUIRES sd_log live_buf
+    PRIV_REQUIRES cores settings esp_timer
+)

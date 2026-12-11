@@ -26,8 +26,19 @@ CONFIG_BOOTLOADER_APP_ROLLBACK_ENABLE=y
 
 # GPIO ISRs for the meter pulses and the zero-cross detector must run with the flash cache off.
 CONFIG_GPIO_CTRL_FUNC_IN_IRAM=y
-# The zero-cross relay timer fires from the esp_timer ISR for low jitter.
-CONFIG_ESP_TIMER_SUPPORTS_ISR_DISPATCH_METHOD=y
+# The zero-cross relay timer is a hardware timer (GPTimer) whose interrupt must also run with the flash cache off.
+CONFIG_GPTIMER_ISR_CACHE_SAFE=y
+
+# Cores (components/cores/include/cores.h): core 1 measures and switches, core 0 does everything else.
+# The tasks and interrupts of this project name their core in the code; these move the system's own tasks
+# that would otherwise be free to run on core 1. Wi-Fi, the esp_timer task, the event loop and mDNS are on
+# core 0 by default.
+CONFIG_LWIP_TCPIP_TASK_AFFINITY_CPU0=y
+CONFIG_MQTT_TASK_CORE_SELECTION_ENABLED=y
+CONFIG_MQTT_USE_CORE_0=y
+CONFIG_FREERTOS_TIMER_TASK_AFFINITY_CPU0=y
+# Task list with cores on the web page (Device)
+CONFIG_FREERTOS_USE_TRACE_FACILITY=y
 
 # FATFS long file names for the SD card logs
 CONFIG_FATFS_LFN_HEAP=y

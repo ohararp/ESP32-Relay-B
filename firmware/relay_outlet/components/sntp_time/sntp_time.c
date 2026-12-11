@@ -1,4 +1,5 @@
 #include "sntp_time.h"
+#include "cores.h"
 #include "ds3231.h"
 #include "settings.h"
 
@@ -96,7 +97,7 @@ void sntp_time_start(void)
 
     if (ds3231_present()) {
         s_sync_sem = xSemaphoreCreateBinary();
-        xTaskCreate(rtc_writeback_task, "rtc_wb", 3072, NULL, 4, NULL);
+        xTaskCreatePinnedToCore(rtc_writeback_task, "rtc_wb", 3072, NULL, 4, NULL, CORE_SYSTEM);
     }
 
     esp_sntp_config_t cfg = ESP_NETIF_SNTP_DEFAULT_CONFIG(s_server);

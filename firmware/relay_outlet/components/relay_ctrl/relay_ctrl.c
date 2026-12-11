@@ -1,4 +1,5 @@
 #include "relay_ctrl.h"
+#include "cores.h"
 #include "settings.h"
 #include "zcd.h"
 
@@ -6,6 +7,7 @@
 #include "freertos/semphr.h"
 #include "freertos/task.h"
 #include "driver/gpio.h"
+#include "driver/gptimer.h"
 #include "esp_attr.h"
 #include "esp_heap_caps.h"
 #include "esp_log.h"
@@ -39,7 +41,12 @@ static esp_timer_handle_t s_crash_timer;
 
 static DRAM_ATTR int s_gpio = -1;
 static DRAM_ATTR volatile int s_timer_level; // level the timer callback will drive
-static esp_timer_handle_t s_timer;
+// One-shot hardware timer for the timed edge. It has its own interrupt, bound
+// to the power core, so nothing on the system core (Wi-Fi, the esp_timer
+// callbacks of other code) can delay the switch.
+static gptimer_handle_t s_timer;   // NULL = not available: switch untimed
+static bool s_timer_running;       // started and not stopped yet. Guarded by s_lock.
+static int s_timer_core = -1;
 static SemaphoreHandle_t s_lock;
 
 static bool s_on;
@@ -73,10 +80,54 @@ relay_src_t relay_src_parse(const char *name)
     return RELAY_SRC_BOOT;
 }
 
-// Runs in the esp_timer interrupt: drive the pin at the computed instant.
-static void IRAM_ATTR timer_cb(void *arg)
+// Runs in the timer interrupt on the power core: drive the pin at the computed instant.
+static bool IRAM_ATTR timer_cb(gptimer_handle_t timer, const gptimer_alarm_event_data_t *ev, void *ctx)
 {
     gpio_set_level(s_gpio, s_timer_level);
+    return false; // no task to wake
+}
+
+// Called on the power core: the timer's interrupt belongs to the core that registers the callback.
+static esp_err_t timer_setup(void *arg)
+{
+    const gptimer_config_t cfg = {
+        .clk_src = GPTIMER_CLK_SRC_DEFAULT,
+        .direction = GPTIMER_COUNT_UP,
+        .resolution_hz = 1000000, // 1 us per count
+        .intr_priority = 3,       // as the meter and zero-cross inputs
+    };
+    gptimer_handle_t t = NULL;
+    esp_err_t err = gptimer_new_timer(&cfg, &t);
+    if (err != ESP_OK) return err;
+    const gptimer_event_callbacks_t cbs = { .on_alarm = timer_cb };
+    err = gptimer_register_event_callbacks(t, &cbs, NULL);
+    if (err == ESP_OK) err = gptimer_enable(t);
+    if (err != ESP_OK) {
+        gptimer_del_timer(t);
+        return err;
+    }
+    s_timer_core = xPortGetCoreID();
+    s_timer = t;
+    return ESP_OK;
+}
+
+// Cancel a timed switch that has not fired yet. Caller holds s_lock.
+static void timer_cancel(void)
+{
+    if (s_timer && s_timer_running) gptimer_stop(s_timer);
+    s_timer_running = false;
+}
+
+// Fire timer_cb once, delay_us from now. Caller holds s_lock.
+static esp_err_t timer_fire_in(uint64_t delay_us)
+{
+    if (!s_timer) return ESP_ERR_INVALID_STATE;
+    const gptimer_alarm_config_t alarm = { .alarm_count = delay_us }; // no reload: one shot
+    esp_err_t err = gptimer_set_raw_count(s_timer, 0);
+    if (err == ESP_OK) err = gptimer_set_alarm_action(s_timer, &alarm);
+    if (err == ESP_OK) err = gptimer_start(s_timer);
+    s_timer_running = err == ESP_OK;
+    return err;
 }
 
 static void ring_push(const relay_event_t *ev)
@@ -98,11 +149,11 @@ static void drive(bool on)
 {
     settings_outlet_t o;
     settings_get_outlet(&o);
-    esp_timer_stop(s_timer); // cancel a switch that has not fired yet
+    timer_cancel();
 
     uint32_t lead = on ? o.zc_lead_on_us : o.zc_lead_off_us;
     int64_t now = esp_timer_get_time();
-    int64_t cross = o.zc_enable ? zcd_next_crossing(now + lead + ZC_MARGIN_US) : -1;
+    int64_t cross = (o.zc_enable && s_timer) ? zcd_next_crossing(now + lead + ZC_MARGIN_US) : -1;
     if (cross < 0) {
         gpio_set_level(s_gpio, on);
         s_zc_synced = false;
@@ -111,7 +162,7 @@ static void drive(bool on)
     s_timer_level = on;
     int64_t delay = cross - lead - esp_timer_get_time();
     if (delay < 50) delay = 50;
-    if (esp_timer_start_once(s_timer, (uint64_t)delay) != ESP_OK) {
+    if (timer_fire_in((uint64_t)delay) != ESP_OK) {
         gpio_set_level(s_gpio, on);
         s_zc_synced = false;
         return;
@@ -188,12 +239,13 @@ void relay_ctrl_start(void)
                                 MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT);
     if (!s_events) s_events = calloc(EVENT_RING, sizeof(relay_event_t));
 
-    const esp_timer_create_args_t targs = {
-        .callback = timer_cb,
-        .dispatch_method = ESP_TIMER_ISR,
-        .name = "relay_zc",
-    };
-    ESP_ERROR_CHECK(esp_timer_create(&targs, &s_timer));
+    esp_err_t terr = cores_run_on(CORE_POWER, timer_setup, NULL);
+    if (terr != ESP_OK) {
+        // The relay still works; it is switched at once instead of at a zero crossing.
+        ESP_LOGE(TAG, "relay timer: %s. Switching will not be timed.", esp_err_to_name(terr));
+    } else {
+        ESP_LOGI(TAG, "relay timer on core %d", s_timer_core);
+    }
 
     settings_outlet_t o;
     settings_get_outlet(&o);
@@ -247,6 +299,8 @@ esp_err_t relay_ctrl_toggle(relay_src_t src)
 }
 
 bool relay_ctrl_is_on(void) { return s_on; }
+
+int relay_ctrl_timer_core(void) { return s_timer_core; }
 
 void relay_ctrl_get_status(relay_status_t *out)
 {

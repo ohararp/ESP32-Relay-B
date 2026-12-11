@@ -7,6 +7,9 @@
 // The card can be removed at any time: the card-detect switch is polled and
 // the card is mounted / unmounted automatically. sd_log_unmount() (button C)
 // lets the user close the card cleanly first.
+//
+// Only the storage writer task (components/storage) writes and mounts; the
+// rest of the firmware posts to it and reads through the functions below.
 #pragma once
 
 #include "esp_err.h"
@@ -32,6 +35,17 @@ typedef struct {
     uint32_t on_minutes;
 } sd_daily_t;
 
+typedef struct {
+    meter_rec_t rec;
+    float       freq_hz;
+} sd_row_t;
+
+typedef struct {
+    uint32_t    epoch;
+    bool        on;
+    const char *source;
+} sd_event_t;
+
 typedef void (*sd_file_cb)(void *ctx, const char *name, uint32_t size);
 typedef void (*sd_event_cb)(void *ctx, uint32_t epoch, bool on, const char *source);
 
@@ -44,10 +58,13 @@ esp_err_t sd_log_unmount(void);            // stays unmounted until the card is 
 // Call about once a second: mounts a newly inserted card, unmounts a removed one.
 void      sd_log_poll(void);
 
-// Append one sample to its day file (the file is created with a header line).
-esp_err_t sd_log_append(const meter_rec_t *rec, float freq_hz);
+// Append samples (oldest first) to their day files; a file is created with a
+// header line. Each file is opened and closed once, so a batch is one write
+// to the card per day it touches. Returns the number of rows written.
+size_t    sd_log_append_rows(const sd_row_t *rows, size_t n);
+// Append relay switches to events.csv in one go. Returns the number written.
+size_t    sd_log_append_events(const sd_event_t *events, size_t n);
 esp_err_t sd_log_append_daily(const sd_daily_t *day);
-esp_err_t sd_log_append_event(uint32_t epoch, bool on, const char *source);
 
 // Samples with start <= epoch < end from the day files, oldest first.
 esp_err_t sd_log_query_range(uint32_t start, uint32_t end, live_rec_cb cb, void *ctx);

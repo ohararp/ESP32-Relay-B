@@ -20,9 +20,9 @@ The metering side is in [power-flow.md](power-flow.md).
 ```mermaid
 flowchart LR
     A["Relay off<br/>relay_ctrl_init"] --> B["Settings<br/>NVS"]
-    B --> C["Inputs<br/>buttons, zero cross,<br/>meter pulses"]
+    B --> C["Inputs<br/>buttons; zero cross and<br/>meter pulses on core 1"]
     C --> D["I2C bus<br/>EEPROM, RTC,<br/>display init + wake"]
-    D --> E["Storage<br/>SD card,<br/>history ring"]
+    D --> E["Storage<br/>SD card, history ring,<br/>storage writer task"]
     E --> F["Services<br/>meter, relay,<br/>pulse task, scheduler"]
     F --> G["UI tasks<br/>ui_start"]
     G --> H{"B + C held<br/>for 1 s?"}
@@ -30,6 +30,9 @@ flowchart LR
     H -->|"no: saved network"| I
     I --> J["Confirm a new<br/>firmware image"]
 ```
+
+Start-up itself runs on core 0. The interrupt service for the zero-cross and meter inputs is installed from a
+short task on core 1, so those interrupts run there; the button task and the display task are pinned to core 0.
 
 The display is found and lit on the I2C step, so it shows something before the network is up. The UI tasks start
 one step before the B + C check, so the buttons are already live while that check runs.
@@ -65,7 +68,7 @@ flowchart LR
     BTN -->|"tap / hold"| UIT
     UIT -->|"toggle, clear trip"| RLY
     UIT -->|"save on leaving the menu"| SET
-    UIT -->|"close (hold C)"| SDC
+    UIT -->|"hold C: write what is<br/>waiting, then close"| SDC
     UIT -->|"status colour"| LED
     UIT -->|"wake, sleep"| PWR
     UIT -->|"writes"| UIS
@@ -135,7 +138,7 @@ flowchart TD
     B -->|"yes"| E["Note whether the display was lit,<br/>wake it, note the time"]
     E --> F{"menu open?"}
     F -->|"yes"| G["A tap: +<br/>C tap: -<br/>B tap: next item<br/>B hold: save and leave"]
-    F -->|"no"| H["A tap: switch the relay, or clear a trip<br/>C hold: close the SD card"]
+    F -->|"no"| H["A tap: switch the relay, or clear a trip<br/>C hold: write the waiting log rows<br/>and close the SD card"]
     H --> I{"display was lit?"}
     I -->|"no"| J["Wake only"]
     I -->|"yes"| K["B tap: next page<br/>B hold: open the menu<br/>C tap: next graph range, or display off"]
@@ -183,8 +186,6 @@ that brings the code.
 
 | Chart | What changes | README item |
 |---|---|---|
-| 1 | The meter pulse and zero-cross interrupts are installed from a short task on core 1 instead of from start-up on core 0 | 1 |
-| 4, 5 | The button task and the display task are pinned to core 0 | 1 |
 | 1, 3 | The default of the menu item "After power cut" becomes "As before" in place of "Stay off" | 2 |
 | 1 | A saved overload latch is restored before the power-up rule runs, so a tripped outlet starts tripped | 3 |
 | 3, 5 | The display shows the cause of a trip, for example "Overload 17.2 A" or "Over-current", where it now shows OVERLOAD | 3 |

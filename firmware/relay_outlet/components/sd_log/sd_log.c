@@ -189,27 +189,62 @@ static FILE *open_append(const char *path, const char *header)
     return f;
 }
 
-esp_err_t sd_log_append(const meter_rec_t *rec, float freq_hz)
+size_t sd_log_append_rows(const sd_row_t *rows, size_t n)
 {
     LOCK();
     if (!s_mounted) {
         UNLOCK();
-        return ESP_ERR_INVALID_STATE;
+        return 0;
     }
-    char path[64], iso[32];
-    day_path((time_t)rec->epoch, path, sizeof(path));
-    iso8601(rec->epoch, iso, sizeof(iso));
-    FILE *f = open_append(path, "epoch,iso8601,relay,power_w,voltage_v,current_a,pf,energy_kwh,freq_hz\n");
-    esp_err_t err = ESP_FAIL;
-    if (f) {
-        int n = fprintf(f, "%lu,%s,%d,%.1f,%.1f,%.3f,%.2f,%.3f,%.2f\n",
-                        (unsigned long)rec->epoch, iso, (rec->flags & METER_REC_RELAY_ON) ? 1 : 0,
-                        rec->power_dw / 10.0, rec->volt_dv / 10.0, rec->curr_ma / 1000.0,
-                        rec->pf_pct / 100.0, rec->energy_wh / 1000.0, freq_hz);
-        if (fclose(f) == 0 && n > 0) err = ESP_OK;
+    size_t written = 0, i = 0;
+    while (i < n) {
+        // One open and close per day file: rows of the same day follow each other.
+        char path[64];
+        day_path((time_t)rows[i].rec.epoch, path, sizeof(path));
+        FILE *f = open_append(path, "epoch,iso8601,relay,power_w,voltage_v,current_a,pf,energy_kwh,freq_hz\n");
+        size_t first = i, ok = 0;
+        for (; i < n; i++) {
+            const meter_rec_t *rec = &rows[i].rec;
+            char p2[64], iso[32];
+            day_path((time_t)rec->epoch, p2, sizeof(p2));
+            if (strcmp(p2, path) != 0) break; // next day: next file
+            if (!f) continue;                 // could not open: this day's rows are lost
+            iso8601(rec->epoch, iso, sizeof(iso));
+            int c = fprintf(f, "%lu,%s,%d,%.1f,%.1f,%.3f,%.2f,%.3f,%.2f\n",
+                            (unsigned long)rec->epoch, iso, (rec->flags & METER_REC_RELAY_ON) ? 1 : 0,
+                            rec->power_dw / 10.0, rec->volt_dv / 10.0, rec->curr_ma / 1000.0,
+                            rec->pf_pct / 100.0, rec->energy_wh / 1000.0, rows[i].freq_hz);
+            if (c > 0) ok++;
+        }
+        // A failed close (card full, card pulled) loses what this file was given.
+        if (f && fclose(f) == 0) written += ok;
+        else if (i > first) ESP_LOGW(TAG, "day file write failed: %s", path);
     }
     UNLOCK();
-    return err;
+    return written;
+}
+
+size_t sd_log_append_events(const sd_event_t *events, size_t n)
+{
+    LOCK();
+    if (!s_mounted || n == 0) {
+        UNLOCK();
+        return 0;
+    }
+    size_t ok = 0;
+    FILE *f = open_append(EVENTS, "epoch,iso8601,relay,source\n");
+    if (f) {
+        for (size_t i = 0; i < n; i++) {
+            char iso[32];
+            iso8601(events[i].epoch, iso, sizeof(iso));
+            int c = fprintf(f, "%lu,%s,%d,%s\n", (unsigned long)events[i].epoch, iso,
+                            events[i].on ? 1 : 0, events[i].source ? events[i].source : "?");
+            if (c > 0) ok++;
+        }
+        if (fclose(f) != 0) ok = 0;
+    }
+    UNLOCK();
+    return ok;
 }
 
 esp_err_t sd_log_append_daily(const sd_daily_t *day)
@@ -226,25 +261,6 @@ esp_err_t sd_log_append_daily(const sd_daily_t *day)
                         (unsigned long)(day->ymd / 10000), (unsigned long)(day->ymd / 100 % 100),
                         (unsigned long)(day->ymd % 100), day->energy_kwh, day->cost,
                         (unsigned long)day->on_minutes);
-        if (fclose(f) == 0 && n > 0) err = ESP_OK;
-    }
-    UNLOCK();
-    return err;
-}
-
-esp_err_t sd_log_append_event(uint32_t epoch, bool on, const char *source)
-{
-    LOCK();
-    if (!s_mounted) {
-        UNLOCK();
-        return ESP_ERR_INVALID_STATE;
-    }
-    char iso[32];
-    iso8601(epoch, iso, sizeof(iso));
-    FILE *f = open_append(EVENTS, "epoch,iso8601,relay,source\n");
-    esp_err_t err = ESP_FAIL;
-    if (f) {
-        int n = fprintf(f, "%lu,%s,%d,%s\n", (unsigned long)epoch, iso, on ? 1 : 0, source);
         if (fclose(f) == 0 && n > 0) err = ESP_OK;
     }
     UNLOCK();

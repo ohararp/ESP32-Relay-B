@@ -3,10 +3,11 @@
 
 #include "bl0937.h"
 #include "bl0937_calc.h"
+#include "cores.h"
 #include "eeprom_at24.h"
 #include "live_buf.h"
 #include "relay_ctrl.h"
-#include "sd_log.h"
+#include "storage.h"
 #include "settings.h"
 #include "sntp_time.h"
 #include "zcd.h"
@@ -66,21 +67,15 @@ static void save_checkpoint(void)
     s_since_save_s = 0; // also after a failure: do not retry every second
 }
 
-// The switch at start-up happens before the meter task has mounted the SD
-// card: it is kept here and written by the meter task once the card is there.
-static relay_event_t s_boot_event;
-static volatile bool s_boot_event_pending;
-
+// Runs in the task that switched the relay. The switch is handed to the
+// storage writer, which never makes the caller wait; an overload trip is
+// written to the card at once, the rest with the next periodic write.
 static void on_relay_change(const relay_event_t *ev, void *ctx)
 {
     if (!ev->on) s_force_save = true; // a load was just switched off: record its energy
     if (!ev->epoch) return;           // no clock: nothing is logged
-    if (ev->src == RELAY_SRC_BOOT && !sd_log_present()) {
-        s_boot_event = *ev;
-        s_boot_event_pending = true;
-        return;
-    }
-    sd_log_append_event(ev->epoch, ev->on, relay_src_str((relay_src_t)ev->src));
+    storage_post_event(ev->epoch, ev->on, relay_src_str((relay_src_t)ev->src),
+                       ev->src == RELAY_SRC_OVERLOAD);
 }
 
 static void preload_rec(void *ctx, const meter_rec_t *rec)
@@ -96,10 +91,14 @@ static void preload_event(void *ctx, uint32_t epoch, bool on, const char *source
 }
 
 // Once, when the clock becomes valid: refill the chart ring and the relay
-// history from the SD card so the charts survive a restart.
-static void preload_history(uint32_t now)
+// history from the SD card so the charts survive a restart. Runs on the
+// storage writer task (system core): the meter task never waits for the card.
+// Switches posted before this (the one at start-up) are still waiting in the
+// writer's memory, so events.csv is read back without them.
+static void preload_history(void *arg)
 {
     if (!sd_log_present()) return;
+    uint32_t now = (uint32_t)time(NULL);
     uint32_t n = 0;
     sd_log_query_range(now - PRELOAD_DAYS * 86400u, now, preload_rec, &n);
     sd_log_read_events(preload_event, NULL);
@@ -117,7 +116,7 @@ static void close_day(double price)
         .cost = (float)(kwh * price),
         .on_minutes = s_on_s_today / 60,
     };
-    sd_log_append_daily(&day);
+    storage_post_daily(&day); // also writes the finished day's waiting rows now
 }
 
 esp_err_t meter_init(void)
@@ -159,16 +158,9 @@ static void meter_task(void *arg)
         bool time_valid = sntp_time_valid();
         time_t now = time(NULL);
 
-        sd_log_poll(); // mount a newly inserted card, release a removed one
         if (time_valid && !preloaded) {
             preloaded = true;
-            preload_history((uint32_t)now);
-        }
-        // After the reload, which reads the same file back into the relay history.
-        if (s_boot_event_pending && sd_log_present()) {
-            s_boot_event_pending = false;
-            sd_log_append_event(s_boot_event.epoch, s_boot_event.on,
-                                relay_src_str((relay_src_t)s_boot_event.src));
+            storage_run(preload_history, NULL);
         }
 
         if (s_reset_request) {
@@ -242,13 +234,14 @@ static void meter_task(void *arg)
         s_cur = m;
         xSemaphoreGive(s_lock);
 
-        // Chart ring and SD card log (both need a valid clock)
+        // Chart ring and SD card log (both need a valid clock). The row rule is
+        // unchanged; only the moment the card is written has moved.
         if (time_valid) {
             meter_rec_t rec = meter_rec_make(m.epoch, m.power_w, m.voltage_v, m.current_a, m.pf,
                                              m.energy_kwh, m.relay_on);
             if (tick % LIVE_PERIOD_S == 0) live_buf_push(&rec);
             if (log_due(&log, m.power_w, m.relay_on, LOG_MIN_S, LOG_HEARTBEAT_S)) {
-                sd_log_append(&rec, m.freq_hz);
+                storage_post_row(&rec, m.freq_hz); // queued; written on the log period
             }
         }
 
@@ -262,7 +255,9 @@ static void meter_task(void *arg)
 
 void meter_start(void)
 {
-    xTaskCreate(meter_task, "meter", 5120, NULL, 5, NULL);
+    // Power core. It calculates and decides; the SD card is written by the
+    // storage task on the system core.
+    xTaskCreatePinnedToCore(meter_task, "meter", 5120, NULL, 5, NULL, CORE_POWER);
 }
 
 void meter_get(meter_reading_t *out)

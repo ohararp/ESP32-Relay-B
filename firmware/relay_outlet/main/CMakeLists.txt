@@ -5,6 +5,7 @@ idf_component_register(
         nvs_flash
         esp_driver_gpio
         i2c_bus
+        cores
         rgb
         zcd
         relay_ctrl
@@ -14,6 +15,7 @@ idf_component_register(
         meter
         live_buf
         sd_log
+        storage
         oled
         scheduler
         web_server

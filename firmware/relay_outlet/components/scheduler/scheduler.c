@@ -1,6 +1,7 @@
 #include "scheduler.h"
 #include "sched_logic.h"
 
+#include "cores.h"
 #include "relay_ctrl.h"
 #include "settings.h"
 #include "sntp_time.h"
@@ -87,5 +88,5 @@ static void scheduler_task(void *arg)
 void scheduler_start(void)
 {
     relay_ctrl_on_change(on_relay_change, NULL);
-    xTaskCreate(scheduler_task, "sched", 3072, NULL, 4, NULL);
+    xTaskCreatePinnedToCore(scheduler_task, "sched", 3072, NULL, 4, NULL, CORE_SYSTEM);
 }
