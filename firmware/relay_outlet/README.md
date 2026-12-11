@@ -348,6 +348,26 @@ Afterwards extend the host tests (flag detection from pulse spacing, latch save 
 "Behaviour details" above, `docs/power-flow.md`, `docs/hmi-flow.md` and the system flow page, and add to the
 bring-up list: the flag on a real over-current, and a trip that survives a power cut.
 
+**4. Logging additions (decided on 2026-12-10, ideas taken from the SparkFun DataLogger IoT documentation).** Do
+these together with the storage task of item 1, since they change the same code.
+
+- **Health columns in the day log**: add uptime in seconds and Wi-Fi signal strength in dBm (empty when not
+  connected) to each row of `YYYY-MM-DD.csv`, next to the two temperature columns of item 3, so a log explains a
+  restart or a network dropout by itself. New columns go at the end of the row. A day file that was started with
+  the old header keeps its old columns until the next day; the reload of the last 7 days must accept both.
+- **Settings backup on the card**: write the outlet settings, schedule and calibration to `/logs/settings.json`
+  when they are saved, and offer the same file as a download and an upload on the web page, which also copies the
+  settings to a second outlet. Leave the Wi-Fi and MQTT passwords out of the file. Restore from it at start-up
+  only if the settings in flash fail their check, never over valid settings. With no card nothing is written and
+  nothing else changes.
+- **Free card space**: the web page already shows free and total space under *Device*. Add a warning there, a
+  yellow RGB state and an MQTT value when the card is nearly full (for example under 5 % or 50 MB), and stop
+  logging cleanly before the card is full: rows are dropped and counted as with no card, and logging resumes by
+  itself when space is freed.
+
+Also say under "SD card" above that a card sold as exFAT (most cards over 32 GB) has to be reformatted as FAT32.
+Not taken: a password on the log download (the page has no login anywhere; decide that for the whole page).
+
 ## Bring-up checklist (not done yet)
 
 1. USB only, no mains: boots, display pages (auto-off, wake on any button, the picture stepping one pixel a minute), buttons, relay clicks from button A, I2C scan shows 0x50 and 0x3C,
