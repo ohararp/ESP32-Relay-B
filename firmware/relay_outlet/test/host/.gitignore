@@ -8,3 +8,7 @@ test_oled_shift
 test_web_form
 test_storage_logic
 test_net_retry
+test_relay_logic
+test_settings_json
+test_access_logic
+test_bringup_logic

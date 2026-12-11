@@ -18,7 +18,7 @@ First flash over USB-C (hold BOOT, tap RESET, release BOOT; both are side button
 | Buttons A / B / C | 41 / 42 / 40 | Side-actuated, to GND, use internal pull-ups. |
 | Status LED (green) | 21 | Active high through 1k. |
 | RGB LED SK6805-EC15 | 48 | WS2812 timing, 3.3 V supply. |
-| I2C SDA / SCL | 8 / 9 | Qwiic J5/J6, OLED port J7 (GND, 3V3, SCL, SDA), AT24CS32 EEPROM (0x50), DS3231MZ (0x68, **not populated**). 4.7k pull-ups. |
+| I2C SDA / SCL | 8 / 9 | Qwiic J5/J6, OLED port J7 (GND, 3V3, SCL, SDA), AT24CS32 EEPROM (0x50), DS3231MZ (0x68; populated in the design, left out of fab release 1). 4.7k pull-ups. |
 | SPI MOSI / SCK / MISO | 11 / 12 / 13 | microSD (edge mounted, push-push). |
 | SD CS / card detect | 10 / 38 | |
 | RTC INT/SQW | 17 | Only if U4 is fitted (R5 pull-up footprint, DNP). |
@@ -77,8 +77,9 @@ ESPHome: the stock `gpio` switch does not do this; wrap steps 1-3 in a small ext
 
 `relay_outlet/` implements the two recipes above (pulse timestamps in GPIO interrupts with SEL cycling, and
 zero-cross timed switching with separate closing / opening lead times) together with the web page, display, SD card
-logs, schedules and MQTT. It was written before the boards arrived and has not run on hardware yet; its README
-has the bring-up checklist.
+logs, schedules and MQTT. It was written before the boards arrived and has not run on hardware yet. It checks the
+board itself at start-up (*Device > Board checks* on its web page, and the serial log), which covers most of the
+bring-up order below; its README has those checks, the staged system tests and `tools/system_test.py`.
 
 ## attic_logger (ESP-IDF)
 

@@ -11,6 +11,7 @@
 
 #include <dirent.h>
 #include <errno.h>
+#include <math.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -23,6 +24,11 @@ static const char *MOUNT = "/sdcard";
 static const char *LOGDIR = "/sdcard/logs";
 static const char *DAILY = "/sdcard/logs/daily.csv";
 static const char *EVENTS = "/sdcard/logs/events.csv";
+static const char *SETTINGS_FILE = "/sdcard/logs/settings.json";
+
+#define ROW_HEADER_OLD "epoch,iso8601,relay,power_w,voltage_v,current_a,pf,energy_kwh,freq_hz\n"
+#define ROW_HEADER     "epoch,iso8601,relay,power_w,voltage_v,current_a,pf,energy_kwh,freq_hz," \
+                       "temp_rtc_c,temp_chip_c,uptime_s,rssi_dbm\n"
 
 #define TAIL_BYTES     (64 * 1024) // how much of events.csv / daily.csv is read back
 #define MOUNT_RETRY_S  10
@@ -189,6 +195,19 @@ static FILE *open_append(const char *path, const char *header)
     return f;
 }
 
+// Does this day file have the health columns? A file started by an older
+// firmware keeps its old columns to its end; a new file gets the new header.
+static bool day_file_has_health(const char *path)
+{
+    FILE *f = fopen(path, "r");
+    if (!f) return true; // new file
+    char head[160];
+    bool health = true;
+    if (fgets(head, sizeof(head), f)) health = strstr(head, "uptime_s") != NULL;
+    fclose(f);
+    return health;
+}
+
 size_t sd_log_append_rows(const sd_row_t *rows, size_t n)
 {
     LOCK();
@@ -201,7 +220,8 @@ size_t sd_log_append_rows(const sd_row_t *rows, size_t n)
         // One open and close per day file: rows of the same day follow each other.
         char path[64];
         day_path((time_t)rows[i].rec.epoch, path, sizeof(path));
-        FILE *f = open_append(path, "epoch,iso8601,relay,power_w,voltage_v,current_a,pf,energy_kwh,freq_hz\n");
+        bool health = day_file_has_health(path);
+        FILE *f = open_append(path, health ? ROW_HEADER : ROW_HEADER_OLD);
         size_t first = i, ok = 0;
         for (; i < n; i++) {
             const meter_rec_t *rec = &rows[i].rec;
@@ -210,11 +230,18 @@ size_t sd_log_append_rows(const sd_row_t *rows, size_t n)
             if (strcmp(p2, path) != 0) break; // next day: next file
             if (!f) continue;                 // could not open: this day's rows are lost
             iso8601(rec->epoch, iso, sizeof(iso));
-            int c = fprintf(f, "%lu,%s,%d,%.1f,%.1f,%.3f,%.2f,%.3f,%.2f\n",
+            int c = fprintf(f, "%lu,%s,%d,%.1f,%.1f,%.3f,%.2f,%.3f,%.2f",
                             (unsigned long)rec->epoch, iso, (rec->flags & METER_REC_RELAY_ON) ? 1 : 0,
                             rec->power_dw / 10.0, rec->volt_dv / 10.0, rec->curr_ma / 1000.0,
                             rec->pf_pct / 100.0, rec->energy_wh / 1000.0, rows[i].freq_hz);
-            if (c > 0) ok++;
+            if (c > 0 && health) {
+                char t1[12] = "", t2[12] = "", rs[8] = "";
+                if (!isnan(rows[i].temp_rtc_c)) snprintf(t1, sizeof(t1), "%.1f", rows[i].temp_rtc_c);
+                if (!isnan(rows[i].temp_chip_c)) snprintf(t2, sizeof(t2), "%.1f", rows[i].temp_chip_c);
+                if (rows[i].rssi_dbm != 0) snprintf(rs, sizeof(rs), "%d", rows[i].rssi_dbm);
+                c = fprintf(f, ",%s,%s,%lu,%s", t1, t2, (unsigned long)rows[i].uptime_s, rs);
+            }
+            if (c > 0 && fputc('\n', f) != EOF) ok++;
         }
         // A failed close (card full, card pulled) loses what this file was given.
         if (f && fclose(f) == 0) written += ok;
@@ -427,4 +454,37 @@ esp_err_t sd_log_space(uint64_t *total_bytes, uint64_t *free_bytes)
     if (free_bytes) *free_bytes = 0;
     if (!s_mounted) return ESP_ERR_INVALID_STATE;
     return esp_vfs_fat_info(MOUNT, total_bytes, free_bytes);
+}
+
+esp_err_t sd_log_write_settings(const char *text)
+{
+    LOCK();
+    esp_err_t err = ESP_ERR_INVALID_STATE;
+    if (s_mounted) {
+        FILE *f = fopen(SETTINGS_FILE, "w");
+        err = ESP_FAIL;
+        if (f) {
+            bool ok = fputs(text, f) >= 0;
+            if (fclose(f) == 0 && ok) err = ESP_OK;
+        }
+    }
+    UNLOCK();
+    return err;
+}
+
+esp_err_t sd_log_read_settings(char *buf, size_t len)
+{
+    if (!len) return ESP_ERR_INVALID_SIZE;
+    buf[0] = 0;
+    if (!s_mounted) return ESP_ERR_INVALID_STATE;
+    FILE *f = fopen(SETTINGS_FILE, "r");
+    if (!f) return ESP_ERR_NOT_FOUND;
+    size_t n = fread(buf, 1, len, f);
+    fclose(f);
+    if (n >= len) {
+        buf[0] = 0;
+        return ESP_ERR_INVALID_SIZE;
+    }
+    buf[n] = 0;
+    return ESP_OK;
 }

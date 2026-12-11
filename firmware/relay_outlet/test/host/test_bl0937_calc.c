@@ -79,6 +79,44 @@ int main(void)
     CHECK_NEAR(run(&f, 605.0, 2000000, 2500000, WIN, TMO, &phase), 605.0, 30.0);
     CHECK_NEAR(run(&f, 605.0, 2500000, 3000000, WIN, TMO, &phase), 605.0, 1.0);
 
+    // --- Over-current signal: a steady 7.8 kHz in place of pulses ---------------
+    oc_detect_t d;
+    oc_detect_reset(&d);
+    int64_t t = 1000000;
+    // 20 A at 120 V gives CF about 1450 Hz and CF1 about 1720 Hz: never the signal.
+    for (int i = 0; i < 5000; i++) { t += 581; CHECK(!oc_detect_edge(&d, t)); }
+    for (int i = 0; i < 5000; i++) { t += 690; CHECK(!oc_detect_edge(&d, t)); }
+    // 277 V on CF1 (1650 Hz) and a 4 kHz burst: still not.
+    for (int i = 0; i < 2000; i++) { t += 250; CHECK(!oc_detect_edge(&d, t)); }
+    // 7.8 kHz (128 us): active after 8 fast edges in a row, about 1 ms.
+    int counted = 0, first_active = -1;
+    for (int i = 0; i < 100; i++) {
+        t += 128;
+        bool oc = oc_detect_edge(&d, t);
+        if (!oc) counted++;
+        else if (first_active < 0) first_active = i;
+    }
+    CHECK(first_active == BL0937_OC_EDGES - 1);
+    CHECK(counted == BL0937_OC_EDGES - 1);   // only the first few edges were taken for energy
+    CHECK(d.active);
+    // Still active just after the last edge; cleared once the signal has stopped.
+    oc_detect_idle(&d, t + 500);
+    CHECK(d.active);
+    oc_detect_idle(&d, t + BL0937_OC_IDLE_US + 1);
+    CHECK(!d.active);
+    // Normal pulses afterwards are counted again from the first one.
+    t += 100000;
+    CHECK(!oc_detect_edge(&d, t));
+    CHECK(!oc_detect_edge(&d, t + 600));
+    // The signal ending in a normal pulse clears it on that edge.
+    for (int i = 0; i < 20; i++) { t += 128; oc_detect_edge(&d, t); }
+    CHECK(d.active);
+    CHECK(!oc_detect_edge(&d, t + 700));
+    // A few fast edges (contact noise) are not enough.
+    oc_detect_reset(&d);
+    for (int i = 0; i < BL0937_OC_EDGES - 1; i++) { t += 100; CHECK(!oc_detect_edge(&d, t)); }
+    CHECK(!oc_detect_edge(&d, t + 1000));
+
     TEST_DONE("bl0937_calc");
     return 0;
 }

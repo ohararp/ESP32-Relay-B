@@ -54,11 +54,18 @@ int main(void)
     CHECK(z.count == count && z.last_cross == last);
     pulse(&z, t + 4000, 1500);
     CHECK(z.count == count && z.last_cross == last);
-    // An over-long pulse is not a crossing either.
-    pulse(&z, t + 4000, 5000);
+    // An over-long pulse is not a crossing either, and is counted with its width.
+    uint32_t refused = z.refused;
+    t = feed(&z, t, 1, 8333, 0);
+    count = z.count;
+    last = z.last_cross;
+    pulse(&z, t + 8333, 7000);
     CHECK(z.count == count && z.last_cross == last);
-    t = feed(&z, t, 4, 8333, 0);
-    CHECK(z.count == count + 4);
+    CHECK(z.refused == refused + 1 && z.refused_width_us == 7000);
+    CHECK(z.width_us == 1500);               // the last accepted pulse
+    t += 8333;                               // that crossing was missed: the lock starts over
+    t = feed(&z, t, 9, 8333, 0);
+    CHECK(z.count == count + 9);
     CHECK(zc_track_locked(&z, t));
 
     // One missed crossing is a gap: the lock is dropped and rebuilt.
@@ -84,6 +91,30 @@ int main(void)
     zc_track_init(&z);
     zc_track_edge(&z, false, 100);
     CHECK(z.count == 0);
+
+    // A weak optocoupler: pulses 3.9 ms and 5.5 ms wide still lock at 60 Hz, and
+    // the crossing is still the middle of the pulse.
+    for (int64_t width = 3900; width <= 5500; width += 1600) {
+        zc_track_init(&z);
+        t = 1000000;
+        for (int i = 0; i < 12; i++) {
+            t += 8333;
+            pulse(&z, t, width);
+        }
+        CHECK(zc_track_locked(&z, t));
+        CHECK(z.last_cross == t);
+        CHECK(z.width_us == (uint32_t)width && z.refused == 0);
+        CHECK_NEAR(zc_track_freq_mhz(&z, t), 60002, 30);
+    }
+    // 7 ms wide: every pulse is refused, the tracker never locks, and it shows why.
+    zc_track_init(&z);
+    t = 1000000;
+    for (int i = 0; i < 12; i++) {
+        t += 8333;
+        pulse(&z, t, 7000);
+    }
+    CHECK(!zc_track_locked(&z, t));
+    CHECK(z.count == 0 && z.refused == 12 && z.refused_width_us == 7000);
 
     TEST_DONE("zc_track");
     return 0;

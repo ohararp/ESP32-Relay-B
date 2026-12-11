@@ -10,6 +10,7 @@
 
 #include "bl0937.h"
 #include "board.h"
+#include "bringup.h"
 #include "cores.h"
 #include "ds3231.h"
 #include "eeprom_at24.h"
@@ -160,6 +161,7 @@ void app_main(void)
     mdns_start();
     mqtt_ha_start(); // does nothing until a broker is set on the web page
     confirm_ota_image();
+    bringup_start(); // board checks: in the log after 20 s, on the web page at any time
 
     ESP_LOGI(TAG, "relay_outlet started");
 }

@@ -15,11 +15,32 @@
 static const char *TAG = "sched";
 
 static volatile int64_t s_timer_end_us; // 0 = no countdown
+// A schedule action the relay has not accepted yet (minimum off time, the
+// start-up wait, the 1 s rule): 1 = on, 0 = off, -1 = none. It is tried again
+// every pass until it goes through, or until someone else switches.
+static volatile int s_pending = -1;
 
 static void on_relay_change(const relay_event_t *ev, void *ctx)
 {
-    // Switched off by hand, schedule or overload: the countdown no longer applies.
-    if (!ev->on && ev->src != RELAY_SRC_TIMER) s_timer_end_us = 0;
+    bool mains = ev->src == RELAY_SRC_MAINS_LOST || ev->src == RELAY_SRC_MAINS_BACK;
+    // Switched off by hand, schedule or a trip: the countdown no longer applies.
+    if (!ev->on && ev->src != RELAY_SRC_TIMER && !mains) s_timer_end_us = 0;
+    // Switched by anyone but the schedule and the power-up rule: a waiting
+    // schedule action has been overridden.
+    if (ev->src != RELAY_SRC_SCHEDULE && ev->src != RELAY_SRC_BOOT && !mains) s_pending = -1;
+}
+
+// Try the waiting schedule action.
+static void try_pending(void)
+{
+    int action = s_pending;
+    if (action < 0) return;
+    esp_err_t err = relay_ctrl_request(action == 1, RELAY_SRC_SCHEDULE);
+    if (err == ESP_ERR_NOT_FINISHED) return; // not yet: next pass
+    if (s_pending == action) s_pending = -1;
+    if (err != ESP_OK) {
+        ESP_LOGW(TAG, "schedule could not switch %s (a trip is latched)", action ? "on" : "off");
+    }
 }
 
 void scheduler_timer_start(uint32_t minutes)
@@ -52,6 +73,7 @@ uint32_t scheduler_timer_remaining_s(void)
 static void scheduler_task(void *arg)
 {
     int last_minute = -1; // minute of the week already evaluated
+    bool caught_up = false;
     for (;;) {
         vTaskDelay(pdMS_TO_TICKS(500));
 
@@ -64,24 +86,38 @@ static void scheduler_task(void *arg)
             }
         }
 
-        if (!sntp_time_valid()) continue;
+        if (!sntp_time_valid()) {
+            try_pending();
+            continue;
+        }
         time_t now = time(NULL);
         struct tm lt;
         localtime_r(&now, &lt);
-        int minute = lt.tm_wday * 1440 + lt.tm_hour * 60 + lt.tm_min;
-        if (minute == last_minute) continue;
-        last_minute = minute;
-
         settings_sched_t sched;
         settings_get_sched(&sched);
-        int action = sched_eval(&sched, lt.tm_wday, lt.tm_hour, lt.tm_min);
-        if (action < 0) continue;
-        esp_err_t err = relay_ctrl_request(action == 1, RELAY_SRC_SCHEDULE);
-        if (err == ESP_ERR_NOT_FINISHED) {
-            last_minute = -1; // switched less than 1 s ago: try again
-        } else if (err != ESP_OK) {
-            ESP_LOGW(TAG, "schedule could not switch %s (overload trip)", action ? "on" : "off");
+
+        // Once, when the clock is first known: apply the entry that passed while
+        // the outlet had no power or no time, unless someone has switched since.
+        if (!caught_up) {
+            caught_up = true;
+            if (!s_timer_end_us) {
+                int missed = sched_catch_up(&sched, lt.tm_wday, lt.tm_hour, lt.tm_min, (uint32_t)now,
+                                            settings_get_relay_last_epoch());
+                if (missed >= 0) {
+                    ESP_LOGI(TAG, "catch-up: a schedule entry was missed, switching %s",
+                             missed ? "on" : "off");
+                    s_pending = missed;
+                }
+            }
         }
+
+        int minute = lt.tm_wday * 1440 + lt.tm_hour * 60 + lt.tm_min;
+        if (minute != last_minute) {
+            last_minute = minute;
+            int action = sched_eval(&sched, lt.tm_wday, lt.tm_hour, lt.tm_min);
+            if (action >= 0) s_pending = action; // a newer entry replaces one still waiting
+        }
+        try_pending();
     }
 }
 

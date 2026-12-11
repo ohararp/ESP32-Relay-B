@@ -11,11 +11,18 @@ async function api(path) {
   return r.json();
 }
 
-// State-changing requests carry X-Outlet (the device refuses them without it).
+// State-changing requests carry X-Outlet (the device refuses them without it), and the access code
+// from the display when one has been typed under Device (the device asks for it where it is needed).
+function headers(type) {
+  const h = { 'X-Outlet': '1', 'Content-Type': type };
+  const code = $('accessCode').value.trim();
+  if (code) h['X-Outlet-Code'] = code;
+  return h;
+}
 async function send(path, params, method = 'POST') {
   const r = await fetch(path, {
     method,
-    headers: { 'X-Outlet': '1', 'Content-Type': 'application/x-www-form-urlencoded' },
+    headers: headers('application/x-www-form-urlencoded'),
     body: params ? new URLSearchParams(params).toString() : undefined,
   });
   if (!r.ok) throw new Error((await r.text()) || r.status);
@@ -78,8 +85,17 @@ function showRelay(r) {
   b.classList.toggle('on', r.on);
   let note = (r.on ? 'On' : 'Off') + (r.since ? ' since ' + dateTime(r.since) : '') + ', by ' + r.source;
   if (r.on && !r.zc) note += ' (not at a zero crossing)';
+  if (r.start_wait_s && r.start_target) note = 'Off. Switching on in ' + r.start_wait_s + ' s (wait after a power cut)';
+  else if (r.min_off_left_s) note += '. Minimum off time: ' + r.min_off_left_s + ' s left';
+  else if (r.crash_hold && !r.on) note += '. Held off after repeated unplanned restarts: switch on by hand';
   $('relayNote').textContent = note;
   $('tripBox').classList.toggle('hidden', !r.tripped);
+  const TRIPS = {
+    'overload': 'Overload' + (r.trip_amps ? ' ' + fix(r.trip_amps, 1) + ' A' : '') + ': the current stayed above the limit.',
+    'over-current': 'Over-current: the meter chip signalled a current far above the rating.',
+    'meter-fault': 'Meter fault: the meter stopped reporting while the outlet was on.',
+  };
+  $('tripText').textContent = (TRIPS[r.trip_cause] || 'Tripped.') + ' The outlet is off and stays off until this is cleared.';
   $('timerCancel').classList.toggle('hidden', !r.timer_s);
   $('timerLeft').textContent = r.timer_s ? 'off in ' + hms(r.timer_s) : '';
 }
@@ -101,6 +117,12 @@ async function pollCurrent() {
     dot('dTime', c.time_valid);
     dot('dMains', c.mains);
     showRelay(c.relay);
+    if (c.relay.on && c.mains && !c.relay.tripped) {
+      $('relayNote').textContent += c.load_seen ? '. Load drawing' : '. No load seen';
+    }
+    $('stuckBox').classList.toggle('hidden', !c.alarm_stuck);
+    $('noLoadBox').classList.toggle('hidden', !c.alarm_no_load);
+    $('zcBox').classList.toggle('hidden', !c.warn_zero_cross);
   } catch (e) {
     $('clock').textContent = 'not reachable';
   }
@@ -324,7 +346,8 @@ $('schedSave').onclick = async () => {
 
 // ---- Settings ----------------------------------------------------------------------
 const SET_FIELDS = ['hostname', 'tz', 'ntp', 'mqtt_uri', 'mqtt_user', 'power_on', 'zc_lead_on_us',
-                    'zc_lead_off_us', 'overload_a', 'overload_s', 'price', 'log_period_min'];
+                    'zc_lead_off_us', 'overload_a', 'overload_s', 'price', 'log_period_min', 'restart_delay_s',
+                    'min_off_s', 'expect_w', 'expect_s'];
 
 function showSettings(s) {
   for (const f of SET_FIELDS) $('s_' + f).value = s[f];
@@ -430,8 +453,16 @@ async function loadHealth() {
       // Rows wait in memory and are written together; dropped = no card, full card or full buffer.
       const l = h.log;
       rows.push(['Log writes', 'every ' + Math.round(l.period_s / 60) + ' min, ' + l.waiting + ' waiting, last '
-        + (l.last_write ? dateTime(l.last_write) : 'none yet') + (l.dropped ? ', ' + l.dropped + ' dropped' : '')]);
+        + (l.last_write ? dateTime(l.last_write) : 'none yet') + (l.dropped ? ', ' + l.dropped + ' dropped' : '')
+        + (l.card_low ? '. CARD NEARLY FULL: logging has stopped, delete files to resume' : '')]);
     }
+    if (h.zero_cross) {
+      // The detector pulse: the tracker takes 0.3 to 6 ms; a board whose pulses are refused never locks.
+      const z = h.zero_cross;
+      rows.push(['Zero-cross', (z.locked ? 'locked, pulse ' + fix(z.width_us / 1000, 2) + ' ms' : 'not locked')
+        + (z.refused ? ', ' + z.refused + ' refused (last ' + fix(z.refused_width_us / 1000, 2) + ' ms)' : '')]);
+    }
+    $('codeRow').classList.toggle('hidden', h.code_needed === false);
     if (h.cores) {
       // Which core does what: core 1 should hold only the meter tasks and the power interrupts.
       const c = h.cores, on = (n) => c.tasks.filter((t) => t.core === n).map((t) => t.name).join(', ') || '-';
@@ -458,8 +489,7 @@ $('fwUpload').onclick = () => {
   if (!confirm('Upload ' + file.name + ' (' + bytes(file.size) + ')? The outlet restarts afterwards.')) return;
   const x = new XMLHttpRequest();
   x.open('POST', '/api/ota');
-  x.setRequestHeader('X-Outlet', '1');
-  x.setRequestHeader('Content-Type', 'application/octet-stream');
+  for (const [k, v] of Object.entries(headers('application/octet-stream'))) x.setRequestHeader(k, v);
   x.upload.onprogress = (e) => { $('fwStatus').textContent = Math.round(100 * e.loaded / e.total) + ' %'; };
   x.onload = () => {
     if (x.status === 200) {
@@ -472,6 +502,53 @@ $('fwUpload').onclick = () => {
   x.onerror = () => { $('fwStatus').textContent = 'Upload failed'; };
   $('fwUpload').disabled = true;
   x.send(file);
+};
+// ---- Board checks ---------------------------------------------------------------------------------
+function showChecks(b) {
+  if (!b) return;
+  const MARK = { pass: 'ok', warn: 'warn', fail: 'FAIL', wait: '...' };
+  $('checksSum').textContent = b.pass + ' pass, ' + b.warn + ' warning, ' + b.fail + ' fail, ' + b.wait + ' waiting'
+    + (b.record.locked ? ' (record locked in' + (b.record.epoch ? ' ' + dateTime(b.record.epoch) : '') + ')' : '');
+  const body = $('checks');
+  body.replaceChildren();
+  for (const c of b.checks) {
+    const tr = body.insertRow();
+    const m = tr.insertCell();
+    m.textContent = MARK[c.status] || c.status;
+    if (c.status === 'fail' || c.status === 'warn') m.style.color = css('--accent');
+    tr.insertCell().textContent = c.what;
+    tr.insertCell().textContent = c.note;
+  }
+  if (b.fail) $('checksBox').open = true; // a failed check is shown without asking
+}
+async function loadChecks() {
+  try { showChecks(await api('/api/bringup')); } catch (e) { /* older firmware */ }
+}
+$('checksRun').onclick = loadChecks;
+$('checksLock').onclick = async () => {
+  const r = await act(() => send('/api/bringup', { lock: 1 }), 'Locked in');
+  showChecks(r);
+};
+$('checksUnlock').onclick = async () => {
+  if (!confirm('Forget the locked-in record of this board?')) return;
+  showChecks(await act(() => send('/api/bringup', { lock: 0 }), 'Record forgotten'));
+};
+
+$('setRestore').onclick = async () => {
+  const file = $('setFile').files[0];
+  if (!file) return toast('Choose a settings.json file first');
+  if (!confirm('Replace the outlet settings, the schedule and the calibration with ' + file.name + '?')) return;
+  const text = await file.text();
+  try {
+    const r = await fetch('/api/settings/file', { method: 'POST', headers: headers('application/json'), body: text });
+    if (!r.ok) throw new Error((await r.text()) || r.status);
+    showSettings(await r.json());
+    buildSchedule((await api('/api/schedule')).entries);
+    loadCal();
+    toast('Settings restored');
+  } catch (e) {
+    toast('Failed: ' + e.message);
+  }
 };
 $('setClock').onclick = async () => {
   const r = await act(() => send('/api/time', { epoch: Math.floor(Date.now() / 1000), force: 1 }), 'Clock set from this device');
@@ -531,6 +608,8 @@ document.addEventListener('visibilitychange', () => {
   setInterval(loadFiles, 60000);
   loadCal();
   setInterval(loadCal, 5000);
+  loadChecks();
+  setInterval(loadChecks, 60000);
   try { showSettings(await api('/api/settings')); } catch (e) { /* later */ }
   try { buildSchedule((await api('/api/schedule')).entries); } catch (e) { /* later */ }
 })();

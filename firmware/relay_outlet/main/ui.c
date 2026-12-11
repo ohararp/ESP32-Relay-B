@@ -1,7 +1,8 @@
 // Local user interface: three side buttons, the lid OLED, the status LEDs.
 //
-// Buttons (normal):  A  toggle the relay (after an overload: first press clears the trip)
+// Buttons (normal):  A  toggle the relay (after a trip: first press clears the trip)
 //                    B  next page; hold 1.5 s: settings menu
+//                       (on the Network page: hold shows the access code for the web page)
 //                    C  graph page: next range; other pages: display off; hold 1.5 s: close the SD card
 // Buttons (menu):    A  +      C  -      B  next item; hold 1.5 s or 15 s idle: save and leave
 //
@@ -23,6 +24,7 @@
 #include <time.h>
 
 #include "board.h"
+#include "access.h"
 #include "cores.h"
 #include "live_buf.h"
 #include "meter.h"
@@ -52,10 +54,25 @@ static const char *TAG = "ui";
 
 typedef enum { PAGE_POWER, PAGE_ENERGY, PAGE_GRAPH, PAGE_NET, PAGE_COUNT } page_t;
 typedef enum { RANGE_LIVE, RANGE_DAY, RANGE_WEEK, RANGE_COUNT } range_t;
-typedef enum { MENU_POWER_ON, MENU_TIMER, MENU_OVERLOAD, MENU_DISPLAY, MENU_WIFI, MENU_COUNT } menu_item_t;
+typedef enum { MENU_POWER_ON, MENU_RESTART_DELAY, MENU_MIN_OFF, MENU_TIMER, MENU_OVERLOAD, MENU_DISPLAY,
+               MENU_WIFI, MENU_COUNT } menu_item_t;
 
 static const uint16_t TIMER_MINUTES[] = { 0, 5, 10, 15, 30, 60, 120, 240, 480 };
 #define TIMER_OPTIONS ((int)(sizeof(TIMER_MINUTES) / sizeof(TIMER_MINUTES[0])))
+// Restart delay and minimum off time are stepped through these (seconds).
+static const uint16_t DELAY_S[] = { 0, 5, 10, 20, 30, 60, 120, 300, 600 };
+#define DELAY_OPTIONS ((int)(sizeof(DELAY_S) / sizeof(DELAY_S[0])))
+
+// Next value up or down the DELAY_S list from wherever the setting is now.
+static uint16_t delay_step(uint16_t cur, int dir)
+{
+    if (dir > 0) {
+        for (int i = 0; i < DELAY_OPTIONS; i++) if (DELAY_S[i] > cur) return DELAY_S[i];
+        return DELAY_S[DELAY_OPTIONS - 1];
+    }
+    for (int i = DELAY_OPTIONS - 1; i >= 0; i--) if (DELAY_S[i] < cur) return DELAY_S[i];
+    return DELAY_S[0];
+}
 
 // Shared between the button task and the display task (single-word values).
 static volatile int s_page;
@@ -119,12 +136,17 @@ static void relay_button(void)
     relay_status_t st;
     relay_ctrl_get_status(&st);
     if (st.tripped) {
-        // First press after an overload only acknowledges it; the relay stays off.
+        // First press after a trip only acknowledges it; the relay stays off.
         relay_ctrl_clear_trip();
         message("Trip cleared");
         return;
     }
-    relay_ctrl_toggle(RELAY_SRC_BUTTON);
+    uint32_t wait_s = 0;
+    if (relay_ctrl_request_ex(!st.on, RELAY_SRC_BUTTON, &wait_s) == ESP_ERR_NOT_FINISHED && wait_s) {
+        char msg[17];
+        snprintf(msg, sizeof(msg), "Wait %lus", (unsigned long)wait_s); // minimum off time
+        message(msg);
+    }
 }
 
 // ---------------------------------------------------------------------------
@@ -146,6 +168,12 @@ static void menu_adjust(int dir)
     switch (s_menu_item) {
     case MENU_POWER_ON:
         o->power_on = (uint8_t)((o->power_on + 3 + dir) % 3);
+        break;
+    case MENU_RESTART_DELAY:
+        o->restart_delay_s = delay_step(o->restart_delay_s, dir);
+        break;
+    case MENU_MIN_OFF:
+        o->min_off_s = delay_step(o->min_off_s, dir);
         break;
     case MENU_TIMER:
         s_menu.timer_idx += dir;
@@ -192,6 +220,17 @@ static void menu_leave(void)
 }
 
 // ---------------------------------------------------------------------------
+// Access code (README "Security")
+// ---------------------------------------------------------------------------
+static volatile int64_t s_code_until_us;
+
+static void access_code_show(void)
+{
+    access_code_new();
+    s_code_until_us = esp_timer_get_time() + 60 * 1000000LL; // on the display for a minute
+}
+
+// ---------------------------------------------------------------------------
 // Button / LED task
 // ---------------------------------------------------------------------------
 static void status_leds(int tick)
@@ -202,12 +241,20 @@ static void status_leds(int tick)
     if (!rgb_ready() || tick % (500 / POLL_MS) != 0) return;
     relay_status_t st;
     relay_ctrl_get_status(&st);
-    if (st.tripped) {                       // red blink: overload trip
+    meter_reading_t m;
+    meter_get(&m);
+    storage_status_t sto;
+    storage_get_status(&sto);
+    if (st.tripped) {                       // red blink: a trip is latched
         if (phase) rgb_set(RGB_LEVEL, 0, 0); else rgb_off();
+    } else if (m.alarm_stuck || m.alarm_no_load) { // red: contact stuck, or no load
+        rgb_set(RGB_LEVEL, 0, 0);
     } else if (st.on) {                     // blue: relay on
         rgb_set(0, 0, RGB_LEVEL);
-    } else if (!net_wifi_is_connected() || !sntp_time_valid() || !sd_log_present()) {
-        rgb_set(RGB_LEVEL, RGB_LEVEL / 2, 0); // yellow: no network, clock or SD card
+    } else if (!net_wifi_is_connected() || !sntp_time_valid() || !sd_log_present() ||
+               sto.card_low || m.warn_zero_cross) {
+        // yellow: no network, clock or SD card; card nearly full; mains without a zero-cross lock
+        rgb_set(RGB_LEVEL, RGB_LEVEL / 2, 0);
     } else {                                // green: all well, relay off
         rgb_set(0, RGB_LEVEL, 0);
     }
@@ -240,7 +287,12 @@ static void ui_task(void *arg)
                 if (ea == BTN_TAP) relay_button(); // always acts, even with the display off
                 if (was_lit) { // with the display off, B and C only light it
                     if (eb == BTN_TAP) s_page = (s_page + 1) % PAGE_COUNT;
-                    if (eb == BTN_HOLD) menu_enter();
+                    if (eb == BTN_HOLD) {
+                        // Network page: show the code the web page asks for before a
+                        // firmware upload or a change of the network settings.
+                        if (s_page == PAGE_NET && !net_wifi_in_setup_mode()) access_code_show();
+                        else menu_enter();
+                    }
                     if (ec == BTN_TAP) {
                         if (s_page == PAGE_GRAPH) s_range = (s_range + 1) % RANGE_COUNT;
                         else oled_sleep();
@@ -279,32 +331,67 @@ static void fmt_duration(uint32_t s, char *buf, size_t len)
              (unsigned long)(s % 60));
 }
 
-// Bottom row shared by the power and energy pages: countdown, or who switched last.
-static void draw_footer(const relay_status_t *st)
+// Bottom row shared by the power and energy pages: a wait that is running,
+// the countdown, or who switched last, taking turns with whether the load draws.
+static void draw_footer(const relay_status_t *st, const meter_reading_t *m)
 {
     char line[24], d[12];
     uint32_t left = scheduler_timer_remaining_s();
-    if (left) {
+    bool turn = (esp_timer_get_time() / 2000000) & 1;
+    if (st->start_wait_s && st->start_target) {
+        snprintf(line, sizeof(line), "On in %lus", (unsigned long)st->start_wait_s);
+    } else if (st->min_off_left_s) {
+        snprintf(line, sizeof(line), "Off time %lus", (unsigned long)st->min_off_left_s);
+    } else if (st->crash_hold && !st->on) {
+        snprintf(line, sizeof(line), "Held: restarts");
+    } else if (left && !(st->on && turn)) {
         fmt_duration(left, d, sizeof(d));
         snprintf(line, sizeof(line), "Off in %s", d);
+    } else if (st->on && turn) {
+        snprintf(line, sizeof(line), "%s", !m->mains ? "no mains"
+                                           : (m->load_seen ? "load drawing" : "no load seen"));
     } else {
         snprintf(line, sizeof(line), "by %s", relay_src_str(st->src));
     }
     oled_text(0, 7, line);
 }
 
+// A long title takes the whole row; a short one shares it with the clock.
 static void draw_header(const char *title, bool highlight)
 {
     char clk[8];
     fmt_clock(clk, sizeof(clk));
     oled_text(0, 0, title);
-    oled_text_right(UI_W - 1, 0, clk);
+    if (strlen(title) <= 9) oled_text_right(UI_W - 1, 0, clk);
     if (highlight) oled_invert_row(0);
+}
+
+// What the top row of the power page says: a trip with its cause, an alarm, or on / off.
+static void state_title(const relay_status_t *st, const meter_reading_t *m, char *buf, size_t len)
+{
+    if (st->tripped) {
+        switch (st->trip_cause) {
+        case TRIP_OVERCURRENT: snprintf(buf, len, "OVER-CURRENT"); break;
+        case TRIP_METER_FAULT: snprintf(buf, len, "METER FAULT"); break;
+        default:
+            if (st->trip_amps > 0.05f) snprintf(buf, len, "OVERLOAD %.1fA", st->trip_amps);
+            else snprintf(buf, len, "OVERLOAD");
+            break;
+        }
+    } else if (m->alarm_stuck) {
+        snprintf(buf, len, "CONTACT STUCK");
+    } else if (m->alarm_no_load) {
+        snprintf(buf, len, "NO LOAD");
+    } else {
+        snprintf(buf, len, "%s", st->on ? "ON" : "OFF");
+    }
 }
 
 static void page_power(const meter_reading_t *m, const relay_status_t *st)
 {
-    draw_header(st->tripped ? "OVERLOAD" : (st->on ? "ON" : "OFF"), st->on);
+    char title[17];
+    state_title(st, m, title, sizeof(title));
+    draw_header(title, st->on);
 
     char num[12], line[24];
     // At most four characters of 24 x 24 px digits, then the unit: 96 + 4 + 8 px.
@@ -317,7 +404,7 @@ static void page_power(const meter_reading_t *m, const relay_status_t *st)
     oled_text(0, 5, line);
     snprintf(line, sizeof(line), "PF %4.2f %5.1fHz", m->pf, m->freq_hz);
     oled_text(0, 6, line);
-    draw_footer(st);
+    draw_footer(st, m);
 }
 
 static void page_energy(const meter_reading_t *m, const relay_status_t *st)
@@ -337,7 +424,7 @@ static void page_energy(const meter_reading_t *m, const relay_status_t *st)
     snprintf(v, sizeof(v), "%luh%02lum", (unsigned long)(m->on_s_today / 3600),
              (unsigned long)(m->on_s_today / 60 % 60));
     oled_text_right(UI_W - 1, 5, v);
-    draw_footer(st);
+    draw_footer(st, m);
 }
 
 // ---- Graph: mean power in 124 time buckets, one per pixel column -------------
@@ -413,10 +500,33 @@ static void page_net(void)
     if (net_wifi_in_setup_mode()) {
         oled_text(0, 0, "WI-FI SETUP");
         oled_invert_row(0);
-        oled_text(0, 2, "Join network:");
-        oled_text(0, 3, net_wifi_ap_ssid());
-        oled_text(0, 5, "then open");
-        oled_text(0, 6, NET_WIFI_SETUP_IP);
+        oled_text(0, 1, "Join network:");
+        oled_text(0, 2, net_wifi_ap_ssid());
+        const char *pw = net_wifi_ap_password();
+        if (pw[0]) {
+            snprintf(line, sizeof(line), "Pass %s", pw);
+            oled_text(0, 4, line);
+        } else {
+            oled_text(0, 4, "(open network)");
+        }
+        oled_text(0, 6, "then open");
+        oled_text(0, 7, NET_WIFI_SETUP_IP);
+        return;
+    }
+    if (esp_timer_get_time() < s_code_until_us) {
+        // Asked for with a hold of B: the code the web page wants.
+        char code[8];
+        uint32_t left = access_code_get(code, sizeof(code));
+        oled_text(0, 0, "ACCESS CODE");
+        oled_invert_row(0);
+        if (left) {
+            oled_text_scaled(8, 20, 2, code);
+            snprintf(line, sizeof(line), "good for %lu min", (unsigned long)((left + 59) / 60));
+            oled_text(0, 6, line);
+            oled_text(0, 7, "enter on the page");
+        } else {
+            oled_text(0, 3, "expired");
+        }
         return;
     }
     oled_text(0, 0, net.hostname);
@@ -442,8 +552,18 @@ static void page_net(void)
         snprintf(line, sizeof(line), sd_log_card_detected() ? "SD closed" : "SD no card");
     }
     oled_text(0, 5, line);
-    if (zcd_mains_present()) snprintf(line, sizeof(line), "Mains %.2f Hz", zcd_freq_hz());
-    else                     snprintf(line, sizeof(line), "Mains absent");
+    // Mains: frequency and the width of the zero-cross pulse; if pulses arrive
+    // but are refused for their width, that is shown instead of "absent".
+    zcd_stats_t zc;
+    zcd_get_stats(&zc);
+    if (zc.locked) {
+        snprintf(line, sizeof(line), "%.2fHz %.1fms", zcd_freq_hz(), zc.width_us / 1000.0);
+    } else if (zc.refused && zc.count == 0) {
+        snprintf(line, sizeof(line), "ZC %.1fms x%lu", zc.refused_width_us / 1000.0,
+                 (unsigned long)(zc.refused > 9999 ? 9999 : zc.refused));
+    } else {
+        snprintf(line, sizeof(line), "Mains absent");
+    }
     oled_text(0, 6, line);
     snprintf(line, sizeof(line), "Clock %s", sntp_time_source_str());
     oled_text(0, 7, line);
@@ -452,7 +572,8 @@ static void page_net(void)
 static void page_menu(void)
 {
     static const char *const NAMES[MENU_COUNT] = {
-        "After power cut", "Timer: on for", "Overload limit", "Display", "Wi-Fi setup",
+        "After power cut", "Restart delay", "Minimum off", "Timer: on for", "Overload limit",
+        "Display", "Wi-Fi setup",
     };
     static const char *const POWER_ON[] = { "Off", "On", "As before" };
     char v[20], line[24];
@@ -466,6 +587,13 @@ static void page_menu(void)
     switch (item) {
     case MENU_POWER_ON:
         snprintf(v, sizeof(v), "%s", POWER_ON[s_menu.outlet.power_on % 3]);
+        break;
+    case MENU_RESTART_DELAY:
+        snprintf(v, sizeof(v), "%u s", s_menu.outlet.restart_delay_s);
+        break;
+    case MENU_MIN_OFF:
+        if (s_menu.outlet.min_off_s) snprintf(v, sizeof(v), "%u s", s_menu.outlet.min_off_s);
+        else snprintf(v, sizeof(v), "Off");
         break;
     case MENU_TIMER:
         if (TIMER_MINUTES[s_menu.timer_idx]) snprintf(v, sizeof(v), "%u min", TIMER_MINUTES[s_menu.timer_idx]);
@@ -506,15 +634,22 @@ static void shift_step(void)
 
 static void oled_task(void *arg)
 {
-    bool was_tripped = false;
+    bool was_alert = false;
     for (;;) {
         vTaskDelay(pdMS_TO_TICKS(250));
         relay_status_t st;
         relay_ctrl_get_status(&st);
-        if (st.tripped && !was_tripped) oled_wake(); // show the overload, then time out as usual
-        was_tripped = st.tripped;
+        meter_reading_t m;
+        meter_get(&m);
+        // A trip or an alarm lights the display once, then it times out as usual.
+        bool alert = st.tripped || m.alarm_stuck || m.alarm_no_load;
+        if (alert && !was_alert) {
+            oled_wake();
+            s_page = PAGE_POWER;
+        }
+        was_alert = alert;
 
-        bool msg = esp_timer_get_time() < s_msg_until_us;
+        bool msg = esp_timer_get_time() < s_msg_until_us || esp_timer_get_time() < s_code_until_us;
         bool setup = net_wifi_in_setup_mode() && esp_timer_get_time() < SETUP_LIT_S * 1000000LL;
         // Off unless a button was pressed recently (or the policy is "always on").
         // The menu, messages and the setup instructions after start-up keep it lit.
@@ -522,9 +657,6 @@ static void oled_task(void *arg)
         oled_panel(lit);
         if (!lit) continue;
         shift_step();
-
-        meter_reading_t m;
-        meter_get(&m);
         oled_clear();
         if (s_menu_active) {
             page_menu();
@@ -536,7 +668,7 @@ static void oled_task(void *arg)
             default:          page_power(&m, &st); break;
             }
         }
-        if (msg) {
+        if (esp_timer_get_time() < s_msg_until_us) {
             oled_fill(0, 56, OLED_WIDTH, 8, false);
             oled_text(0, 7, s_msg);
             oled_invert_row(7);

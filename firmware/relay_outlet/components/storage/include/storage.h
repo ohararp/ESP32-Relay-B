@@ -28,6 +28,7 @@ typedef struct {
     uint32_t dropped_events;
     uint32_t writes;          // times something was written since start-up
     uint32_t last_write;      // epoch of the last write, 0 = none yet
+    bool     card_low;        // the card is nearly full: logging has stopped until space is freed
 } storage_status_t;
 
 typedef void (*storage_job_t)(void *arg);

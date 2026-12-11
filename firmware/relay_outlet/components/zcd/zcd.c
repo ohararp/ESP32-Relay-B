@@ -72,3 +72,20 @@ uint32_t zcd_count(void)
 {
     return snapshot().count;
 }
+
+int64_t zcd_crossing_age_us(void)
+{
+    zc_track_t t = snapshot();
+    if (t.last_cross == 0) return INT64_MAX;
+    return esp_timer_get_time() - t.last_cross;
+}
+
+void zcd_get_stats(zcd_stats_t *out)
+{
+    zc_track_t t = snapshot();
+    out->locked = zc_track_locked(&t, esp_timer_get_time());
+    out->count = t.count;
+    out->width_us = t.width_us;
+    out->refused = t.refused;
+    out->refused_width_us = t.refused_width_us;
+}

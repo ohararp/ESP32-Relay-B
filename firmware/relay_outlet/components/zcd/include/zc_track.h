@@ -10,7 +10,8 @@
 #include <stdint.h>
 
 #define ZC_PULSE_MIN_US     300    // shorter pulses are glitches
-#define ZC_PULSE_MAX_US     4000   // longer pulses are not a crossing
+#define ZC_PULSE_MAX_US     6000   // longer pulses are not a crossing. A weak optocoupler widens the
+                                   // pulse (design value 1.5 ms); the middle is still the crossing.
 #define ZC_HALF_MIN_US      7000   // 71 Hz
 #define ZC_HALF_MAX_US      11500  // 43 Hz
 #define ZC_LOCK_COUNT       8      // consecutive good half-cycles before the period is trusted
@@ -22,6 +23,9 @@ typedef struct {
     uint32_t half_us;     // running average of the half-cycle time, 0 = unknown
     uint32_t good;        // consecutive good half-cycles
     uint32_t count;       // accepted crossings since start
+    uint32_t width_us;    // width of the last accepted pulse
+    uint32_t refused;     // pulses refused for their width since start
+    uint32_t refused_width_us; // width of the last refused pulse
 } zc_track_t;
 
 #define ZC_INLINE static inline __attribute__((always_inline))
@@ -33,6 +37,9 @@ ZC_INLINE void zc_track_init(zc_track_t *z)
     z->half_us = 0;
     z->good = 0;
     z->count = 0;
+    z->width_us = 0;
+    z->refused = 0;
+    z->refused_width_us = 0;
 }
 
 // Feed every edge of the detector output. level = pin level after the edge.
@@ -46,7 +53,12 @@ ZC_INLINE void zc_track_edge(zc_track_t *z, bool level, int64_t t_us)
     int64_t width = t_us - z->t_rise;
     int64_t t_rise = z->t_rise;
     z->t_rise = 0;
-    if (width < ZC_PULSE_MIN_US || width > ZC_PULSE_MAX_US) return;
+    if (width < ZC_PULSE_MIN_US || width > ZC_PULSE_MAX_US) {
+        z->refused++;
+        z->refused_width_us = width > 0xFFFFFFFFLL ? 0xFFFFFFFFu : (uint32_t)width;
+        return;
+    }
+    z->width_us = (uint32_t)width;
 
     int64_t cross = t_rise + (width >> 1);
     if (z->last_cross != 0) {

@@ -2,7 +2,10 @@
 #include "storage_logic.h"
 
 #include "cores.h"
+#include "ds3231.h"
+#include "net_wifi.h"
 #include "settings.h"
+#include "settings_json.h"
 
 #include "freertos/FreeRTOS.h"
 #include "freertos/queue.h"
@@ -10,6 +13,8 @@
 #include "esp_heap_caps.h"
 #include "esp_log.h"
 #include "esp_timer.h"
+#include "driver/temperature_sensor.h"
+#include <math.h>
 #include <stdlib.h>
 #include <time.h>
 
@@ -46,6 +51,87 @@ static uint32_t s_period_s = 600;
 static uint32_t s_last_write;
 static uint32_t s_next_ticket;
 static volatile uint32_t s_done_ticket;
+static volatile bool s_card_low;
+
+// Health values for the log rows (writer task only), refreshed every 10 s.
+static temperature_sensor_handle_t s_tsens;
+static float s_temp_rtc = NAN, s_temp_chip = NAN;
+static int64_t s_health_at;
+
+static void health_refresh(int64_t now)
+{
+    if (s_health_at && now - s_health_at < 10000000) return;
+    s_health_at = now;
+    float t;
+    s_temp_rtc = (ds3231_present() && ds3231_temperature(&t) == ESP_OK) ? t : NAN;
+    s_temp_chip = (s_tsens && temperature_sensor_get_celsius(s_tsens, &t) == ESP_OK) ? t : NAN;
+}
+
+// Is the card nearly full? Asked before every write and once a minute.
+static void card_space_check(void)
+{
+    uint64_t total = 0, free_b = 0;
+    bool low = sd_log_present() && sd_log_space(&total, &free_b) == ESP_OK &&
+               storage_card_low(total, free_b);
+    if (low != s_card_low) {
+        if (low) {
+            ESP_LOGW(TAG, "SD card nearly full (%llu MB free): logging stopped until space is freed",
+                     free_b >> 20);
+        } else if (sd_log_present()) {
+            ESP_LOGI(TAG, "SD card has space again (%llu MB free): logging resumes", free_b >> 20);
+        }
+    }
+    s_card_low = low;
+}
+
+// The settings file on the card follows the settings in flash.
+static void settings_file_write(void *arg)
+{
+    if (!sd_log_present()) return;
+    settings_outlet_t o;
+    settings_cal_t c;
+    settings_sched_t sch;
+    settings_get_outlet(&o);
+    settings_get_cal(&c);
+    settings_get_sched(&sch);
+    static char text[SETTINGS_JSON_MAX];
+    if (settings_json_write(text, sizeof(text), &o, &c, &sch) == 0 ||
+        sd_log_write_settings(text) != ESP_OK) {
+        ESP_LOGW(TAG, "settings file not written");
+    }
+}
+
+// Start-up, once the card is mounted: a group with no valid record in flash
+// (new outlet, damaged flash) is taken from the settings file. A group that
+// has a valid record is never overwritten.
+static void settings_file_restore(void)
+{
+    uint8_t missing = settings_missing_groups();
+    const uint8_t ours = (1u << SETTINGS_OUTLET) | (1u << SETTINGS_CAL) | (1u << SETTINGS_SCHED);
+    if (!(missing & ours) || !sd_log_present()) return;
+    static char text[SETTINGS_JSON_MAX];
+    settings_outlet_t o;
+    settings_cal_t c;
+    settings_sched_t sch;
+    settings_get_outlet(&o);
+    settings_get_cal(&c);
+    settings_get_sched(&sch);
+    if (sd_log_read_settings(text, sizeof(text)) != ESP_OK ||
+        !settings_json_read(text, &o, &c, &sch)) {
+        return; // no file, or not ours: the defaults stand
+    }
+    if (missing & (1u << SETTINGS_OUTLET)) settings_set_outlet(&o);
+    if (missing & (1u << SETTINGS_CAL)) settings_set_cal(&c);
+    if (missing & (1u << SETTINGS_SCHED)) settings_set_sched(&sch);
+    settings_restored();
+    ESP_LOGW(TAG, "settings restored from the SD card (groups 0x%02x had no valid record in flash)",
+             missing & ours);
+}
+
+static void on_settings_change(settings_group_t group, void *ctx)
+{
+    if (group != SETTINGS_NET) storage_run(settings_file_write, NULL);
+}
 
 static void count_dropped(msg_kind_t kind)
 {
@@ -73,7 +159,8 @@ static void flush(void)
     portEXIT_CRITICAL(&s_mux);
 
     uint32_t rows = 0, events = 0, dailies = 0;
-    if (sd_log_present()) {
+    card_space_check();
+    if (sd_log_present() && !s_card_low) {
         if (st.rows) rows = (uint32_t)sd_log_append_rows(s_rows, st.rows);
         if (st.events) events = (uint32_t)sd_log_append_events(s_events, st.events);
         for (uint32_t i = 0; i < st.dailies; i++) {
@@ -92,7 +179,7 @@ static void flush(void)
 
     if (lost) {
         ESP_LOGW(TAG, "%lu log entries dropped (%s)", (unsigned long)lost,
-                 sd_log_present() ? "write failed: card full?" : "no card");
+                 !sd_log_present() ? "no card" : (s_card_low ? "card nearly full" : "write failed"));
     }
 }
 
@@ -106,7 +193,16 @@ static bool handle(const msg_t *m)
         room = storage_take_row(&s_state);
         uint32_t ri = s_state.rows;
         portEXIT_CRITICAL(&s_mux);
-        if (room) s_rows[ri - 1] = m->u.row;
+        if (room) {
+            // The health columns are filled in here, on the system core.
+            health_refresh(esp_timer_get_time());
+            sd_row_t *row = &s_rows[ri - 1];
+            *row = m->u.row;
+            row->temp_rtc_c = s_temp_rtc;
+            row->temp_chip_c = s_temp_chip;
+            row->uptime_s = (uint32_t)(esp_timer_get_time() / 1000000);
+            row->rssi_dbm = net_wifi_is_connected() ? (int8_t)net_wifi_rssi() : 0;
+        }
         return false;
     case MSG_EVENT:
         portENTER_CRITICAL(&s_mux);
@@ -140,7 +236,11 @@ static bool handle(const msg_t *m)
 static void storage_task(void *arg)
 {
     sd_log_poll(); // mount the card that is already in
+    settings_file_restore();
+    card_space_check();
     int64_t last_s = esp_timer_get_time();
+    uint32_t seconds = 0;
+    bool was_mounted = sd_log_present();
 
     for (;;) {
         msg_t m;
@@ -153,6 +253,9 @@ static void storage_task(void *arg)
             last_s += 1000000;
             if (now - last_s > 5000000) last_s = now; // after a long write or reload: do not catch up
             sd_log_poll();
+            bool mounted = sd_log_present();
+            if (mounted != was_mounted || ++seconds % 60 == 0) card_space_check();
+            was_mounted = mounted;
             settings_outlet_t o;
             settings_get_outlet(&o);
             portENTER_CRITICAL(&s_mux);
@@ -179,6 +282,12 @@ void storage_start(void)
         return;
     }
     s_queue = q;
+    temperature_sensor_config_t tcfg = TEMPERATURE_SENSOR_CONFIG_DEFAULT(-10, 80);
+    if (temperature_sensor_install(&tcfg, &s_tsens) != ESP_OK ||
+        temperature_sensor_enable(s_tsens) != ESP_OK) {
+        s_tsens = NULL; // the column stays empty
+    }
+    settings_on_change(on_settings_change, NULL);
     // System core, below the buttons and the display: a card write can take a while.
     if (xTaskCreatePinnedToCore(storage_task, "storage", 6144, NULL, 2, NULL, CORE_SYSTEM) != pdPASS) {
         ESP_LOGE(TAG, "task not started: nothing will be logged to the SD card");
@@ -253,4 +362,5 @@ void storage_get_status(storage_status_t *out)
     out->writes = s_state.writes;
     out->last_write = s_last_write;
     portEXIT_CRITICAL(&s_mux);
+    out->card_low = s_card_low;
 }

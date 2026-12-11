@@ -27,6 +27,86 @@ static inline bool overload_step(overload_t *o, float current_a, float limit_a,
     return false;
 }
 
+// ---- Current used by the overload cutoff -------------------------------------
+// CF1 is shared: the current is not measured while the voltage is. Active
+// power is measured all the time, and the real current cannot be less than
+// power / voltage, so that is a floor for it. The floor needs a voltage that
+// is not too old.
+#define METER_VOLT_MAX_AGE_S  60.0f
+#define METER_VOLT_MIN_V      50.0f
+
+static inline float overload_current(float current_a, float power_w, float voltage_v, float voltage_age_s)
+{
+    if (voltage_v < METER_VOLT_MIN_V || voltage_age_s > METER_VOLT_MAX_AGE_S || power_w <= 0.0f) {
+        return current_a;
+    }
+    float floor_a = power_w / voltage_v;
+    return floor_a > current_a ? floor_a : current_a;
+}
+
+// ---- Contact stuck -----------------------------------------------------------
+// The relay is told to be open and the load still draws power: the contact
+// has welded. An alarm, not a trip: there is nothing left to open. It clears
+// by itself once the power has read zero with the relay open.
+#define STUCK_POWER_W   5.0f   // well clear of what the snubber leaks (almost no active power)
+#define STUCK_ZERO_W    1.0f
+#define STUCK_S         5
+
+typedef struct {
+    uint32_t above_s, zero_s;
+    bool     active;
+} stuck_t;
+
+// Call once a second. `open` = the relay drive is off. Returns the alarm state.
+static inline bool stuck_step(stuck_t *s, bool open, float power_w)
+{
+    if (!open) { // drawing power is what "on" is for; an alarm already raised stays
+        s->above_s = s->zero_s = 0;
+        return s->active;
+    }
+    if (power_w >= STUCK_POWER_W) {
+        s->zero_s = 0;
+        if (++s->above_s >= STUCK_S) s->active = true;
+    } else if (power_w < STUCK_ZERO_W) {
+        s->above_s = 0;
+        if (++s->zero_s >= STUCK_S) s->active = false;
+    } else {
+        s->above_s = s->zero_s = 0;
+    }
+    return s->active;
+}
+
+// ---- Load seen, and "expect a load" ------------------------------------------
+// With the relay on, power at or above LOAD_SEEN_W shows that the contact has
+// closed and the load draws. Nothing drawn proves nothing: the load may be
+// off. For a load that always draws when on (expect_w > 0), power below
+// expect_w for expect_s seconds raises "No load": the relay did not close, or
+// the load has failed or is unplugged. Not judged without mains.
+#define LOAD_SEEN_W  2.0f
+
+static inline bool load_seen(bool relay_on, float power_w)
+{
+    return relay_on && power_w >= LOAD_SEEN_W;
+}
+
+typedef struct {
+    uint32_t below_s;
+    bool     active;
+} noload_t;
+
+// Call once a second. Returns the alarm state.
+static inline bool noload_step(noload_t *n, bool relay_on, bool mains, float power_w,
+                               uint32_t expect_w, uint32_t expect_s)
+{
+    if (!expect_w || !relay_on || !mains || power_w >= (float)expect_w) {
+        n->below_s = 0;
+        n->active = false;
+        return false;
+    }
+    if (++n->below_s >= expect_s) n->active = true;
+    return n->active;
+}
+
 // ---- Power factor ----------------------------------------------------------
 // Active / apparent power, 0 when the load is too small to tell.
 static inline float power_factor(float power_w, float voltage_v, float current_a)

@@ -1,6 +1,9 @@
 #include "web_server.h"
 #include "web_form.h"
 
+#include "access.h"
+#include "bl0937.h"
+#include "bringup.h"
 #include "cores.h"
 #include "ds3231.h"
 #include "live_buf.h"
@@ -12,8 +15,10 @@
 #include "scheduler.h"
 #include "sd_log.h"
 #include "settings.h"
+#include "settings_json.h"
 #include "sntp_time.h"
 #include "storage.h"
+#include "zcd.h"
 
 #include "esp_app_desc.h"
 #include "esp_heap_caps.h"
@@ -166,6 +171,25 @@ static bool guard(httpd_req_t *req)
 static void drop_client(httpd_req_t *req)
 {
     httpd_sess_trigger_close(req->handle, httpd_req_to_sockfd(req));
+}
+
+// A firmware upload, a settings restore and a change of the Wi-Fi or MQTT
+// settings ask for the access code the display shows (hold B on its Network
+// page), sent in "X-Outlet-Code": whoever makes such a change has been at the
+// device. Not asked for in setup mode, where the user joined the outlet's own
+// network with the password from the display.
+static bool guard_code(httpd_req_t *req)
+{
+    if (net_wifi_in_setup_mode()) return true;
+    char v[16];
+    if (httpd_req_get_hdr_value_str(req, "X-Outlet-Code", v, sizeof(v)) == ESP_OK &&
+        access_code_check(v)) {
+        return true;
+    }
+    httpd_resp_send_err(req, HTTPD_403_FORBIDDEN,
+                        "Access code needed: hold B on the display's Network page, "
+                        "then enter the 6 digits under Device");
+    return false;
 }
 
 // Read a form-encoded body (NUL-terminated). False (and an error reply) on failure.
@@ -344,9 +368,14 @@ static void write_relay(respw_t *w)
 {
     relay_status_t st;
     relay_ctrl_get_status(&st);
-    rw_printf(w, "\"relay\":{\"on\":%s,\"tripped\":%s,\"zc\":%s,\"source\":\"%s\","
-                 "\"since\":%lu,\"since_s\":%lu,\"switches\":%lu,\"timer_s\":%lu}",
-              B(st.on), B(st.tripped), B(st.zc_synced), relay_src_str(st.src),
+    rw_printf(w, "\"relay\":{\"on\":%s,\"tripped\":%s,\"trip_cause\":\"%s\",\"trip_amps\":%.1f,"
+                 "\"zc\":%s,\"source\":\"%s\",",
+              B(st.on), B(st.tripped), trip_cause_str(st.trip_cause), st.trip_amps,
+              B(st.zc_synced), relay_src_str(st.src));
+    rw_printf(w, "\"start_wait_s\":%lu,\"start_target\":%s,\"min_off_left_s\":%lu,\"crash_hold\":%s,",
+              (unsigned long)st.start_wait_s, B(st.start_target), (unsigned long)st.min_off_left_s,
+              B(st.crash_hold));
+    rw_printf(w, "\"since\":%lu,\"since_s\":%lu,\"switches\":%lu,\"timer_s\":%lu}",
               (unsigned long)st.since_epoch, (unsigned long)st.since_s,
               (unsigned long)st.switch_count, (unsigned long)scheduler_timer_remaining_s());
 }
@@ -366,6 +395,8 @@ static esp_err_t h_current(httpd_req_t *req)
               m.power_w, m.voltage_v, m.current_a, m.pf, m.freq_hz, B(m.mains));
     rw_printf(&w, "\"energy_kwh\":%.3f,\"today_kwh\":%.3f,\"cost_today\":%.2f,\"on_s_today\":%lu,",
               m.energy_kwh, m.energy_today_kwh, m.cost_today, (unsigned long)m.on_s_today);
+    rw_printf(&w, "\"load_seen\":%s,\"alarm_stuck\":%s,\"alarm_no_load\":%s,\"warn_zero_cross\":%s,",
+              B(m.load_seen), B(m.alarm_stuck), B(m.alarm_no_load), B(m.warn_zero_cross));
     write_relay(&w);
     rw_str(&w, "}");
     return rw_end(&w);
@@ -404,10 +435,25 @@ static esp_err_t h_health(httpd_req_t *req)
     storage_status_t st;
     storage_get_status(&st);
     rw_printf(&w, "\"log\":{\"period_s\":%lu,\"waiting\":%lu,\"dropped\":%lu,\"writes\":%lu,"
-                  "\"last_write\":%lu},",
+                  "\"last_write\":%lu,\"card_low\":%s},",
               (unsigned long)st.period_s, (unsigned long)(st.rows_waiting + st.events_waiting),
               (unsigned long)(st.dropped_rows + st.dropped_events), (unsigned long)st.writes,
-              (unsigned long)st.last_write);
+              (unsigned long)st.last_write, B(st.card_low));
+    zcd_stats_t zc;
+    zcd_get_stats(&zc);
+    rw_printf(&w, "\"zero_cross\":{\"locked\":%s,\"width_us\":%lu,\"refused\":%lu,"
+                  "\"refused_width_us\":%lu},",
+              B(zc.locked), (unsigned long)zc.width_us, (unsigned long)zc.refused,
+              (unsigned long)zc.refused_width_us);
+    char code[8];
+    rw_printf(&w, "\"code_needed\":%s,\"code_left_s\":%lu,\"test_hooks\":%s,",
+              B(!net_wifi_in_setup_mode()), (unsigned long)access_code_get(code, sizeof(code)),
+#if CONFIG_OUTLET_TEST_HOOKS
+              "true"
+#else
+              "false"
+#endif
+              );
     rw_printf(&w, "\"mqtt_enabled\":%s,\"mqtt_connected\":%s,", B(mqtt_ha_enabled()),
               B(mqtt_ha_connected()));
     rw_printf(&w, "\"ring_count\":%u,\"ring_capacity\":%u,", (unsigned)live_buf_count(),
@@ -559,6 +605,7 @@ static esp_err_t h_relay_post(httpd_req_t *req)
     char body[128], v[16];
     if (!guard(req) || !read_body(req, body, sizeof(body))) return ESP_OK;
     const char *error = NULL;
+    static char wait_msg[48]; // one request at a time: the server has a single task
     long minutes;
 
     if (form_str(body, "clear_trip", v, sizeof(v)) && v[0] == '1') relay_ctrl_clear_trip();
@@ -568,9 +615,16 @@ static esp_err_t h_relay_post(httpd_req_t *req)
     }
     if (form_str(body, "on", v, sizeof(v))) {
         bool want = strcmp(v, "toggle") == 0 ? !relay_ctrl_is_on() : v[0] == '1';
-        esp_err_t err = relay_ctrl_request(want, RELAY_SRC_WEB);
-        if (err == ESP_ERR_INVALID_STATE) error = "Overload trip: clear it first";
-        else if (err == ESP_ERR_NOT_FINISHED) error = "Switched less than a second ago";
+        uint32_t wait_s = 0;
+        esp_err_t err = relay_ctrl_request_ex(want, RELAY_SRC_WEB, &wait_s);
+        if (err == ESP_ERR_INVALID_STATE) {
+            error = "Tripped: clear it first";
+        } else if (err == ESP_ERR_NOT_FINISHED && wait_s) {
+            snprintf(wait_msg, sizeof(wait_msg), "Minimum off time: wait %lu s", (unsigned long)wait_s);
+            error = wait_msg;
+        } else if (err == ESP_ERR_NOT_FINISHED) {
+            error = "Switched less than a second ago";
+        }
     }
     return reply_relay(req, error);
 }
@@ -596,9 +650,11 @@ static esp_err_t reply_settings(httpd_req_t *req, bool restart)
     rw_printf(&w, "\"power_on\":%u,\"zc_enable\":%s,\"zc_lead_on_us\":%lu,\"zc_lead_off_us\":%lu,",
               o.power_on, B(o.zc_enable), (unsigned long)o.zc_lead_on_us,
               (unsigned long)o.zc_lead_off_us);
-    rw_printf(&w, "\"overload_a\":%.1f,\"overload_s\":%u,\"price\":%.4f,\"log_period_min\":%u,"
+    rw_printf(&w, "\"overload_a\":%.1f,\"overload_s\":%u,\"price\":%.4f,\"log_period_min\":%u,",
+              o.overload_a, o.overload_s, o.price_per_kwh, o.log_period_min);
+    rw_printf(&w, "\"restart_delay_s\":%u,\"min_off_s\":%u,\"expect_w\":%u,\"expect_s\":%u,"
                   "\"restarting\":%s}",
-              o.overload_a, o.overload_s, o.price_per_kwh, o.log_period_min, B(restart));
+              o.restart_delay_s, o.min_off_s, o.expect_w, o.expect_s, B(restart));
     return rw_end(&w);
 }
 
@@ -643,8 +699,18 @@ static esp_err_t h_settings_post(httpd_req_t *req)
     if (form_long(body, "overload_s", &l) && l > 0) o.overload_s = (uint16_t)(l > 600 ? 600 : l);
     if (form_float(body, "price", &f)) o.price_per_kwh = f;
     if (form_long(body, "log_period_min", &l) && l >= 1) o.log_period_min = (uint16_t)(l > 60 ? 60 : l);
+    if (form_long(body, "restart_delay_s", &l) && l >= 0) o.restart_delay_s = (uint16_t)(l > 600 ? 600 : l);
+    if (form_long(body, "min_off_s", &l) && l >= 0) o.min_off_s = (uint16_t)(l > 600 ? 600 : l);
+    if (form_long(body, "expect_w", &l) && l >= 0) o.expect_w = (uint16_t)(l > 2000 ? 2000 : l);
+    if (form_long(body, "expect_s", &l) && l >= 0) o.expect_s = (uint16_t)(l > 600 ? 600 : l);
 
     bool restart = false;
+    // The time zone is free to change; the name, the time server and the MQTT
+    // settings decide where the outlet reports to, and need the access code.
+    bool net_change = strcmp(n.hostname, n0.hostname) || strcmp(n.ntp, n0.ntp) ||
+                      strcmp(n.mqtt_uri, n0.mqtt_uri) || strcmp(n.mqtt_user, n0.mqtt_user) ||
+                      strcmp(n.mqtt_pass, n0.mqtt_pass);
+    if (net_change && !guard_code(req)) return ESP_OK;
     if (memcmp(&o, &o0, sizeof(o)) != 0) settings_set_outlet(&o);
     if (memcmp(&n, &n0, sizeof(n)) != 0) {
         settings_set_net(&n);
@@ -800,7 +866,7 @@ static esp_err_t h_wifi_scan(httpd_req_t *req)
 static esp_err_t h_wifi_post(httpd_req_t *req)
 {
     char body[400]; // 32 + 64 characters, each up to three when encoded
-    if (!guard(req) || !read_body(req, body, sizeof(body))) return ESP_OK;
+    if (!guard(req) || !guard_code(req) || !read_body(req, body, sizeof(body))) return ESP_OK;
     settings_net_t n;
     settings_get_net(&n);
     esp_err_t got = form_get(body, "ssid", n.ssid, sizeof(n.ssid));
@@ -993,9 +1059,125 @@ static esp_err_t h_restart(httpd_req_t *req)
 // POST /api/ota : stream a firmware .bin into the inactive slot, then restart.
 // The new image must confirm itself after boot or the bootloader rolls back.
 // ---------------------------------------------------------------------------
+// ---------------------------------------------------------------------------
+// GET / POST /api/settings/file : the settings as a file (outlet settings,
+// calibration, schedule; nothing of the network). The same text is written
+// to /logs/settings.json on the SD card whenever settings are saved.
+// ---------------------------------------------------------------------------
+static esp_err_t h_settings_file_get(httpd_req_t *req)
+{
+    settings_outlet_t o;
+    settings_cal_t c;
+    settings_sched_t sch;
+    settings_get_outlet(&o);
+    settings_get_cal(&c);
+    settings_get_sched(&sch);
+    char *text = malloc(SETTINGS_JSON_MAX);
+    if (!text) return httpd_resp_send_500(req);
+    size_t n = settings_json_write(text, SETTINGS_JSON_MAX, &o, &c, &sch);
+    httpd_resp_set_type(req, "application/json");
+    httpd_resp_set_hdr(req, "Cache-Control", "no-store");
+    httpd_resp_set_hdr(req, "Content-Disposition", "attachment; filename=\"settings.json\"");
+    esp_err_t err = httpd_resp_send(req, text, (ssize_t)n);
+    free(text);
+    return err;
+}
+
+static esp_err_t h_settings_file_post(httpd_req_t *req)
+{
+    if (!guard(req) || !guard_code(req)) return ESP_OK;
+    char *text = malloc(SETTINGS_JSON_MAX);
+    if (!text) return httpd_resp_send_500(req);
+    if (!read_body(req, text, SETTINGS_JSON_MAX)) {
+        free(text);
+        return ESP_OK;
+    }
+    settings_outlet_t o;
+    settings_cal_t c;
+    settings_sched_t sch;
+    settings_get_outlet(&o);
+    settings_get_cal(&c);
+    settings_get_sched(&sch);
+    bool ok = settings_json_read(text, &o, &c, &sch);
+    free(text);
+    if (!ok) return httpd_resp_send_err(req, HTTPD_400_BAD_REQUEST, "not a settings file of this outlet");
+    settings_set_outlet(&o); // each setter limits its values
+    settings_set_cal(&c);
+    settings_set_sched(&sch);
+    ESP_LOGW(TAG, "settings restored from an uploaded file");
+    return reply_settings(req, false);
+}
+
+// ---------------------------------------------------------------------------
+// GET /api/bringup : the board checks. POST lock=1 / lock=0 : lock in the
+// present values as this board's record, or forget the record.
+// ---------------------------------------------------------------------------
+static esp_err_t reply_bringup(httpd_req_t *req, const char *error)
+{
+    static bringup_check_t checks[BRINGUP_MAX_CHECKS]; // one request at a time
+    int n = bringup_checks(checks, BRINGUP_MAX_CHECKS);
+    int pass, warn, fail, wait;
+    bringup_count(checks, n, &pass, &warn, &fail, &wait);
+    bringup_record_t rec;
+    bool have = bringup_record(&rec);
+
+    respw_t w = rw_begin(req);
+    rw_printf(&w, "{\"pass\":%d,\"warn\":%d,\"fail\":%d,\"wait\":%d,", pass, warn, fail, wait);
+    if (error) { rw_kv(&w, "error", error); rw_str(&w, ","); }
+    rw_printf(&w, "\"record\":{\"locked\":%s,\"epoch\":%lu,\"zc_width_us\":%lu,\"noload_mw\":%lu,"
+                  "\"voltage_dv\":%lu},\"checks\":[",
+              B(have), (unsigned long)rec.epoch, (unsigned long)rec.zc_width_us,
+              (unsigned long)rec.noload_mw, (unsigned long)rec.voltage_dv);
+    for (int i = 0; i < n; i++) {
+        rw_str(&w, i ? ",{" : "{");
+        rw_kv(&w, "id", checks[i].id);      rw_str(&w, ",");
+        rw_kv(&w, "what", checks[i].what);  rw_str(&w, ",");
+        rw_kv(&w, "status", check_status_str(checks[i].status)); rw_str(&w, ",");
+        rw_kv(&w, "note", checks[i].note);
+        rw_str(&w, "}");
+    }
+    rw_str(&w, "]}");
+    return rw_end(&w);
+}
+
+static esp_err_t h_bringup_get(httpd_req_t *req)
+{
+    return reply_bringup(req, NULL);
+}
+
+static esp_err_t h_bringup_post(httpd_req_t *req)
+{
+    char body[64], v[8];
+    if (!guard(req) || !guard_code(req) || !read_body(req, body, sizeof(body))) return ESP_OK;
+    const char *error = NULL;
+    if (form_str(body, "lock", v, sizeof(v))) {
+        if (v[0] == '1') error = bringup_lock();
+        else bringup_unlock();
+    }
+    return reply_bringup(req, error);
+}
+
+#if CONFIG_OUTLET_TEST_HOOKS
+// POST /api/test stall=pulse|meter : system tests ST-5a to ST-5c only.
+static esp_err_t h_test(httpd_req_t *req)
+{
+    char body[64], v[16];
+    if (!guard(req) || !read_body(req, body, sizeof(body))) return ESP_OK;
+    if (form_str(body, "stall", v, sizeof(v))) {
+        ESP_LOGE(TAG, "TEST HOOK: stalling the %s task", v);
+        if (strcmp(v, "pulse") == 0) bl0937_test_stall();
+        else if (strcmp(v, "meter") == 0) meter_test_stall();
+        else return httpd_resp_send_err(req, HTTPD_400_BAD_REQUEST, "stall=pulse or stall=meter");
+    }
+    respw_t w = rw_begin(req);
+    rw_str(&w, "{\"ok\":true}");
+    return rw_end(&w);
+}
+#endif
+
 static esp_err_t h_ota(httpd_req_t *req)
 {
-    if (!guard(req)) return ESP_OK;
+    if (!guard(req) || !guard_code(req)) return ESP_OK;
     const esp_partition_t *part = esp_ota_get_next_update_partition(NULL);
     if (!part) {
         return httpd_resp_send_err(req, HTTPD_500_INTERNAL_SERVER_ERROR, "no OTA slot");
@@ -1087,6 +1269,13 @@ static const httpd_uri_t URIS[] = {
     { .uri = "/api/energy/reset", .method = HTTP_POST,   .handler = h_energy_reset },
     { .uri = "/api/restart",      .method = HTTP_POST,   .handler = h_restart },
     { .uri = "/api/ota",          .method = HTTP_POST,   .handler = h_ota },
+    { .uri = "/api/settings/file", .method = HTTP_GET,   .handler = h_settings_file_get },
+    { .uri = "/api/settings/file", .method = HTTP_POST,  .handler = h_settings_file_post },
+    { .uri = "/api/bringup",      .method = HTTP_GET,    .handler = h_bringup_get },
+    { .uri = "/api/bringup",      .method = HTTP_POST,   .handler = h_bringup_post },
+#if CONFIG_OUTLET_TEST_HOOKS
+    { .uri = "/api/test",         .method = HTTP_POST,   .handler = h_test },
+#endif
 };
 
 esp_err_t web_server_start(void)
@@ -1096,7 +1285,7 @@ esp_err_t web_server_start(void)
     config.stack_size = 8192;
     config.core_id = CORE_SYSTEM;
     config.lru_purge_enable = true;
-    config.max_uri_handlers = 32;
+    config.max_uri_handlers = 40;
     config.max_open_sockets = 10;  // several browsers at once
     config.recv_wait_timeout = 20; // slow firmware uploads over Wi-Fi
     config.send_wait_timeout = 5;

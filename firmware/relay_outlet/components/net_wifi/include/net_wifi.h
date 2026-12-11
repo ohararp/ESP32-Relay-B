@@ -1,7 +1,8 @@
 // Wi-Fi. Normal mode: station on the network saved in settings, reconnecting
 // with backoff. Setup mode: when no network is saved (or the caller forces it)
-// the device runs its own open access point, named after the hostname, at
-// 192.168.4.1 so the setup page can be reached.
+// the device runs its own access point, named after the hostname, at
+// 192.168.4.1 so the setup page can be reached. The access point is WPA2 with
+// a password made at random on every start and shown on the display.
 #pragma once
 
 #include "esp_err.h"
@@ -24,6 +25,11 @@ bool net_wifi_in_setup_mode(void);
 
 // Name of the setup access point (empty when not in setup mode).
 const char *net_wifi_ap_ssid(void);
+
+// Its password: 8 digits made at random on every start, shown on the display
+// and written to the log. Empty when the access point is open (bench build
+// option) or not running.
+const char *net_wifi_ap_password(void);
 
 // True once the station has an IP address.
 bool net_wifi_is_connected(void);

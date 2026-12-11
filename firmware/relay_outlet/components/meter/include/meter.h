@@ -1,5 +1,6 @@
 // Metering: turns the BL0937B readings into power, energy (lifetime and today),
-// cost and the overload cutoff, once per second.
+// cost, the overload cutoff and the two alarms (contact stuck, no load), once
+// per second.
 #pragma once
 
 #include "esp_err.h"
@@ -16,7 +17,7 @@ typedef struct {
     float    power_w;
     float    voltage_v;
     float    current_a;
-    float    pf;                // power factor 0..1 (approximate: V and I are sampled in turn)
+    float    pf;                // power factor 0..1, from a current and a voltage of the same cycle
     float    freq_hz;           // mains frequency, 0 without mains
     double   energy_kwh;        // lifetime
     double   energy_today_kwh;  // since local midnight
@@ -24,6 +25,10 @@ typedef struct {
     uint32_t on_s_today;        // seconds the relay was on today
     bool     relay_on;
     bool     mains;             // zero crossings present
+    bool     load_seen;         // relay on and the load draws power: the contact has closed
+    bool     alarm_stuck;       // relay off and the load still draws: contact stuck
+    bool     alarm_no_load;     // "expect a load" is set and nothing is drawn
+    bool     warn_zero_cross;   // mains voltage is there but the zero-cross detector has not locked
 } meter_reading_t;
 
 // Load the energy checkpoint. Call after eeprom_at24_init().
@@ -33,6 +38,9 @@ void      meter_get(meter_reading_t *out);
 
 // Set the lifetime energy counter to zero (also clears today's figures).
 void      meter_reset_energy(void);
+
+// Test hook (CONFIG_OUTLET_TEST_HOOKS only): stop the meter task for good.
+void      meter_test_stall(void);
 
 #ifdef __cplusplus
 }

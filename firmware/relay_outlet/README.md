@@ -16,10 +16,12 @@ Firmware that makes the ESP32-Relay-B board (rev B) a general-purpose switched o
 The Qwiic ports are not used. The pin map, the meter scale factors and the hardware bring-up order are in
 [`../README.md`](../README.md); the one place for GPIO numbers in the code is `main/board.h`.
 
-> **Status (2026-12-06): written before the boards arrived.** Everything builds, the pure logic is unit-tested on the
-> host and the web page has been exercised against a mock device, but **nothing has run on hardware yet**: not the
-> display layout, the SD card, Wi-Fi setup, firmware upload, MQTT, or the zero-cross and meter timing. Expect to tune
-> at bring-up; the checklist is at the end of this file.
+> **Status (2026-12-11): written before the boards arrived.** Everything builds, the pure logic is unit-tested on the
+> host (13 test programs) and the web page has been exercised against a mock device, but **nothing has run on
+> hardware yet**: not the display layout, the SD card, Wi-Fi setup, firmware upload, MQTT, or the zero-cross and
+> meter timing. Thirteen of the fourteen open items further down are in the code on the same terms. Expect to tune
+> at bring-up: the firmware checks the board itself (*Device > Board checks* on the web page, and in the serial
+> log 20 s after start-up), and the staged system tests at the end of this file take it from there.
 
 <table align="center">
   <tr>
@@ -54,10 +56,11 @@ To build with a second ESP-IDF version side by side, give it its own build direc
 
 ## First start: Wi-Fi
 
-With no network saved the outlet starts an open access point named after its hostname (`relay-b-xxxx`, the last four
-digits come from the MAC address, so several outlets can coexist). Join it, open `http://192.168.4.1/`, pick the
-network and enter the password. The outlet restarts and is then at `http://relay-b-xxxx.local/`. The display shows
-these instructions while in setup mode.
+With no network saved the outlet starts an access point named after its hostname (`relay-b-xxxx`, the last four
+digits come from the MAC address, so several outlets can coexist). Its password is 8 digits made at random on every
+start and shown on the display (and in the serial log, for a board without a display). Join it, open
+`http://192.168.4.1/`, pick the network and enter that network's password. The outlet restarts and is then at
+`http://relay-b-xxxx.local/`. The display shows these instructions while in setup mode.
 
 To change the network later: hold **B + C** while powering up, or use the menu item *Wi-Fi setup*.
 For bench work the network can be compiled in instead (`idf.py menuconfig` > *Relay Outlet Configuration* >
@@ -99,23 +102,29 @@ The icon source is `components/web_server/www/icon.svg`; regenerate the PNGs wit
 
 | Button | Normal | In the menu |
 |---|---|---|
-| **A** | Toggle the relay. After an overload trip the first press only clears the trip. | + |
-| **B** | Next page. Hold 1.5 s: settings menu. | Next item. Hold 1.5 s: save and leave. |
+| **A** | Toggle the relay. After a trip the first press only clears the trip. During the minimum off time it shows the seconds left. | + |
+| **B** | Next page. Hold 1.5 s: settings menu; on the Network page: show the access code for the web page. | Next item. Hold 1.5 s: save and leave. |
 | **C** | Graph page: next range (1 h / 24 h / 7 d). Other pages: display off. Hold 1.5 s: close the SD card. | - |
 
 Pages: **Power** (watts in large digits, volts, amps, power factor, frequency), **Energy** (today, cost, total,
-on-time), **Graph** (mean power as bars), **Network** (name, address, Wi-Fi, time, MQTT, SD card, mains).
-Menu: state after a power cut, countdown timer, overload limit, display policy, Wi-Fi setup. The menu saves and
-closes after 15 s without a press.
+on-time), **Graph** (mean power as bars), **Network** (name, address, Wi-Fi, time, MQTT, SD card, mains frequency
+with the width of the zero-cross pulse).
+The top row of the Power page says ON or OFF, or the reason the outlet is off or needs attention: `OVERLOAD 17.2A`,
+`OVER-CURRENT`, `METER FAULT`, `CONTACT STUCK`, `NO LOAD`. Its bottom row shows a wait that is running (`On in 12s`
+after a power cut, `Off time 25s`), the countdown, who switched last, and with the relay on whether the load draws
+(`load drawing` / `no load seen`).
+Menu: state after a power cut, restart delay, minimum off time, countdown timer, overload limit, display policy,
+Wi-Fi setup. The menu saves and closes after 15 s without a press.
 
 **Display preservation.** The panel switches off 2 minutes after the last button press (the time is a setting;
 *Display: Always on* disables it). Any button lights it again: B and C then only wake it, while A also switches the
-relay, so the outlet can always be operated blind. An overload trip lights it once; the Wi-Fi setup instructions
+relay, so the outlet can always be operated blind. A trip or an alarm lights it once; the Wi-Fi setup instructions
 stay up for 10 minutes after start-up. While lit, the whole picture moves by one pixel every minute through a
 5 x 2 pattern (up to 4 px right, 1 px down) so no pixel shows the same content for long; the pages are laid out
 inside 124 x 63 px so nothing is cut off. An open web page no longer keeps the display on.
 
-RGB LED: green = idle and healthy, blue = relay on, yellow = no Wi-Fi, clock or SD card, red blinking = overload trip.
+RGB LED: green = idle and healthy, blue = relay on, yellow = no Wi-Fi, clock or SD card, the card nearly full, or
+mains voltage without a zero-cross lock; red blinking = a trip is latched; red steady = contact stuck or no load.
 The green LED blinks once a second while the firmware runs.
 
 ## Behaviour details
@@ -129,10 +138,35 @@ The green LED blinks once a second while the firmware runs.
   same instant. The setup access point is never opened by itself.
 - **Schedule**: up to 8 entries (time, on or off, weekdays), evaluated once per minute of local time and only while
   the clock is set. An entry that falls in the hour skipped by a daylight-saving change does not run that day.
+  An entry that passed while the outlet had no power or no clock is caught up once when the clock is known again,
+  unless someone has switched the relay since that entry was due.
 - **Countdown timer**: switches on now and off after the chosen time; switching off any other way cancels it.
-- **Overload cutoff**: opens the relay when the current stays above the limit (default 16 A) for the delay
-  (default 10 s) and latches. Clear it with button A or on the web page. This is a convenience, not a safety device:
-  the branch breaker protects the wiring, and the 20 A path has no fuse on the board.
+- **After a power cut, the wait**: the rule above acts after the *restart delay* (default 5 s, plus up to 2 s at
+  random so several outlets do not close together), counted with the mains present; a second interruption starts
+  it again. Someone at the outlet or its page can switch at once; a schedule entry waits. Not applied after a
+  restart from the web page or a firmware upload.
+- **Minimum off time** (off by default, up to 600 s): after the relay opens it cannot be closed again until the
+  time has passed, whoever asks. Button, web page and MQTT are told how long; the schedule and the countdown wait
+  and then switch. For motors and compressors. Opening is never delayed.
+- **Mains lost while the processor runs** (USB connected, or a short interruption): no zero crossing for 60 ms
+  opens the relay drive, so the contact cannot close on returning power at an unknown point of the cycle, and
+  saves the energy total at once. When the mains is back the power-up rule and the restart delay apply as after a
+  power cut. One missed zero-cross pulse does not count.
+- **Trips**: three things open the relay and latch. *Overload*: the current stays above the limit (default 16 A,
+  at most 20 A) for the delay (default 10 s). *Over-current*: the meter chip's own signal, about 36 A, no delay.
+  *Meter fault*: the relay is on and the meter has stopped reporting for 3 s, so the cutoff would be blind. The
+  latch, its cause and the current at the trip are kept in flash: no restart, power cut or firmware upload clears
+  a trip. Clear it with button A, on the web page or from Home Assistant; clearing never switches on. This is a
+  convenience, not a safety device: the branch breaker protects the wiring, and the 20 A path has no fuse on the
+  board.
+- **Alarms** (the relay is not switched): *Contact stuck*: the relay is off and the load still draws more than 5 W
+  for 5 s; kept through a restart, clears by itself when the power reads zero. *No load*: optional (*Settings >
+  Expect a load*), for a load that always draws when on: power below the set minimum for the set time. It cannot
+  tell "the relay did not close" from "the load has failed or is unplugged".
+- **Has the relay closed?** With the relay on the display and the page say *load drawing* once power flows. The
+  voltage cannot show it (it is measured ahead of the contact), so with nothing drawn nothing is known.
+- **Watchdog**: the pulse task and the meter task report to the task watchdog; if either stops for 5 s the chip
+  restarts, and the rule on repeated restarts below applies.
 - **Clock**: three sources, shown on the Network page and under *Device* on the web page.
   - *RTC*: if a DS3231 (U4, with its coin cell) is fitted it is found at start-up and the time is known at once,
     with or without a network. Every NTP sync is written back to it. An RTC whose oscillator-stop flag is set
@@ -142,8 +176,12 @@ The green LED blinks once a second while the firmware runs.
     mode without internet. *Device > Set clock from this device* does the same on demand.
   While the time is not set, nothing is logged and schedules do not run; switching, the countdown timer and energy
   counting work normally. The time is never guessed from the last known value after a power cut.
-- **Energy total**: kept in the EEPROM (written every 0.01 kWh, at most once a minute, and when the relay opens),
-  so a power cut loses at most a minute of energy.
+- **Energy total**: kept in the EEPROM (written every 0.01 kWh, at most once a minute, when the relay opens, and
+  the moment the mains is lost while the supply still holds). How much of the last minute a power cut costs
+  depends on the supply's hold-up time, to be measured (ST-9c).
+- **Measuring**: power is measured all the time. Current and voltage share one output of the meter chip: voltage
+  gets 1 s in every 30 s, current the rest. While the voltage has its turn the overload cutoff uses power divided
+  by voltage as a floor for the current.
 - **Switching rate**: at most one switch per second.
 - **Repeated restarts**: if the firmware restarts three times in a row without being asked to (crash, watchdog,
   brown-out), the relay stays off whatever the power-cut setting says, so a fault cannot switch the load every few
@@ -156,9 +194,10 @@ FAT32. Files in `/logs`:
 
 | File | Content |
 |---|---|
-| `YYYY-MM-DD.csv` | `epoch,iso8601,relay,power_w,voltage_v,current_a,pf,energy_kwh,freq_hz`. A row when the power changes by 1 W or 2 % (at most every 5 s), on every switch, and at least every 5 min. |
+| `YYYY-MM-DD.csv` | `epoch,iso8601,relay,power_w,voltage_v,current_a,pf,energy_kwh,freq_hz,temp_rtc_c,temp_chip_c,uptime_s,rssi_dbm`. A row when the power changes by 1 W or 2 % (at most every 5 s), on every switch, and at least every 5 min. The last four columns are board temperature (clock chip, ESP32-S3), uptime and Wi-Fi signal (empty when not connected); a day file started by an older firmware keeps its nine columns to its end. |
 | `daily.csv` | `date,energy_kwh,cost,on_minutes`, one line per finished day. |
-| `events.csv` | `epoch,iso8601,relay,source` for every switch (button, web, mqtt, schedule, timer, overload, boot). |
+| `events.csv` | `epoch,iso8601,relay,source` for every switch (button, web, mqtt, schedule, timer, boot, overload, over-current, meter-fault), for the mains going and returning (mains-lost, mains-back) and for the alarms (contact-stuck, no-load). |
+| `settings.json` | The outlet settings, calibration and schedule (never the Wi-Fi or MQTT settings), rewritten whenever they are saved. |
 
 Rows are made by the rule in the table but reach the card together, once per log period (*Settings > Write the
 log to the SD card every*, 10 minutes by default, 1 to 60): fewer, larger writes wear the card less and leave
@@ -170,6 +209,18 @@ The card can be pulled at any time; hold C first, which writes what is waiting a
 is mounted automatically. Without a card everything else works and nothing is logged; the rows that could not be
 written are counted under *Device* on the web page. After a restart the charts are refilled from the last 7 days
 on the card.
+
+The card must be FAT32. A card sold as exFAT (most cards over 32 GB) has to be reformatted; until then the board
+checks say "card detected but not readable".
+
+**Nearly full.** Below 50 MB free (or below 5 % on a card smaller than 1 GB) logging stops before a write can
+fail half way: rows are dropped and counted, the RGB LED turns yellow, *Device* on the web page and the MQTT state
+say so, and logging resumes by itself when files are deleted.
+
+**Settings file.** `settings.json` is a backup and a way to copy settings: *Device > Download settings* gives the
+same text without a card, *Restore* takes it (access code needed). At start-up a group of settings that has no
+valid record in flash (a new outlet, damaged flash) is taken from the file on the card; settings that are valid
+in flash are never overwritten.
 
 ## Calibration
 
@@ -185,18 +236,31 @@ and 5 ms). Tune them with a scope on the load side so the contact closes at the 
 ## MQTT and Home Assistant
 
 Set *MQTT broker* on the web page (for example `mqtt://192.168.1.10:1883`), optionally user and password; the outlet
-restarts and appears in Home Assistant as one device with a switch, the meter sensors and an overload indicator.
+restarts and appears in Home Assistant as one device with a switch, the meter sensors, problem indicators (tripped,
+contact stuck, no load, SD card nearly full), a "load drawing" indicator, the trip cause, and a *Clear trip* button.
 
 | Topic | |
 |---|---|
 | `<hostname>/status` | `online` / `offline` (last will), retained |
-| `<hostname>/state` | JSON: `relay`, `overload`, `power`, `voltage`, `current`, `power_factor`, `energy`, `energy_today`, `frequency`, `rssi`, `source`; every 10 s and on every switch |
+| `<hostname>/state` | JSON: `relay`, `overload` (a trip is latched), `trip_cause`, `trip_amps`, `contact_stuck`, `no_load`, `load`, `sd_low`, `power`, `voltage`, `current`, `power_factor`, `energy`, `energy_today`, `frequency`, `zc_width_us`, `zc_refused`, `start_wait_s`, `rssi`, `source`; every 10 s and on every switch |
 | `<hostname>/relay/set` | `ON`, `OFF` or `TOGGLE` |
+| `<hostname>/trip/clear` | Any message clears a latched trip. It never switches the relay on. |
 
 ## Security
 
-There is no login. Anyone on the local network can switch the relay, change settings and upload firmware, and the
-setup access point is open. Requests that change something must carry the header `X-Outlet: 1` and must be addressed
+There is no login. Anyone on the local network can switch the relay, read everything and change the outlet's own
+settings. Three things are held back for someone who has been at the device:
+
+- **The setup access point** is WPA2. Its 8-digit password is made at random on every start and shown on the
+  display and in the serial log. (`OUTLET_SETUP_AP_OPEN` in menuconfig leaves it open, for the bench only.)
+- **A firmware upload, a settings restore, a change of the Wi-Fi network, of the name, time server or MQTT
+  settings, and locking in the board record** ask for an access code: hold B on the display's Network page, and
+  type the 6 digits under *Device* on the web page. The code is good for 5 minutes and is also written to the
+  serial log; five wrong tries cancel it. In setup mode no code is asked for, since the user joined with the
+  password from the display.
+- This is not a login for the page; that is still undecided.
+
+Requests that change something must carry the header `X-Outlet: 1` and must be addressed
 to the outlet itself (its numeric address, its hostname or `hostname.local`), which stops a web page on another site
 from driving the outlet through a visitor's browser; it is not authentication. A consequence: a name the router
 made up for the outlet (`relay-b-xxxx.lan` and the like) shows the page but cannot change anything; use the `.local`
@@ -207,10 +271,12 @@ name or the address. Keep the outlet off untrusted networks. The MQTT password i
 | Component | Role |
 |---|---|
 | `main/` | `app_main.c` start-up order, `board.h` pins, `ui.c` buttons / display pages / LEDs, `sim_signals.c` bench signals |
-| `settings` | Everything changeable, as versioned NVS blobs: network, outlet, calibration, schedule |
+| `settings` | Everything changeable, as versioned NVS blobs: network, outlet, calibration, schedule; the trip latch and the last relay state; the settings file's text format |
 | `cores` | Which core does what: the core numbers, the GPIO interrupt service on the power core, the task list for the web page |
-| `zcd`, `relay_ctrl` | Zero-cross tracker and the only code that drives the relay |
-| `bl0937`, `meter` | Pulse measurement; power, energy, cost, overload, logging decisions |
+| `zcd`, `relay_ctrl` | Zero-cross tracker and the only code that drives the relay: request rules, trip latch, and a supervisor task for the restart delay, the mains going, and a silent meter (`relay_logic.h` has the rules) |
+| `bl0937`, `meter` | Pulse measurement and the over-current signal; power, energy, cost, overload, the two alarms, logging decisions |
+| `access` | The 6-digit access code |
+| `bringup` | Board checks at start-up and on the web page, and the locked-in board record |
 | `live_buf`, `sd_log`, `eeprom_at24` | Chart history in PSRAM, SD card files, energy checkpoint |
 | `storage` | The task that writes the SD card: queue, log period, early writes, dropped-row count |
 | `scheduler` | Weekly schedule and countdown timer |
@@ -231,12 +297,34 @@ come from the [attic-logger](https://github.com/ohararp/attic-logger) firmware.
 make -C test/host test            # unit tests of the pure logic, plain C on the host
 python3 tools/mock_device.py      # the web page with simulated data at http://localhost:8080/
 tools/render_web.sh               # re-render docs/web-desktop.png and docs/web-phone.png (needs Google Chrome)
+tools/system_test.py <address>    # guided system tests on a real outlet, stage by stage (see the end of this file)
 ```
 
-Host tests cover the meter scale factors against `../README.md`, frequency measurement, the zero-cross tracker,
-energy checkpoint selection and corruption, the Wi-Fi retry timing, overload timing, the SD logging decision, the storage writer's
-write rules (period, early write, full buffer, no card), schedule evaluation, the
-display's burn-in shift, and the web server's form decoding and Host header check.
+Host tests cover the meter scale factors against `../README.md`, frequency measurement, the over-current signal,
+the zero-cross tracker and its pulse-width limits, energy checkpoint selection and corruption, the Wi-Fi retry
+timing, overload timing and the current floor, the two alarms, the SD logging decision, the storage writer's write
+rules (period, early write, full buffer, no card, card nearly full), schedule evaluation and catch-up, the relay's
+rules (requests, power-up state, restart delay, mains loss, meter supervision), the settings file, the access
+code, the board checks, the display's burn-in shift, and the web server's form decoding and Host header check.
+
+**Board checks.** The firmware checks what only the hardware can settle and says pass, warning or fail in plain
+words: parts found (memory, EEPROM, clock chip, display, card), each power interrupt and meter task on its core,
+the zero-cross detector (locked, pulse width, refused pulses), mains frequency, the meter's voltage (a reading of
+a few volts points at the SEL polarity), that it reads zero with the relay off, power pulses with a load, the
+relay switched at a zero crossing, clock, Wi-Fi, temperature, the last restart, and whether this is a release
+build. They are in the serial log 20 s after every start-up and under *Device > Board checks* on the web page;
+`tools/system_test.py <address> --checks` prints them. A check that cannot be judged yet says what it waits for
+("needs mains", "switch on with a load"). Once a board passes on mains with the relay off, *Lock in these values*
+stores its zero-cross pulse width, no-load reading and voltage as that board's record; later runs are compared
+with it, so a pulse that has widened by more than 30 % is flagged.
+
+**Test-hook build** (`sdkconfig.test`): the release firmware plus `POST /api/test` (`stall=pulse` or
+`stall=meter`), which stops one of the two meter tasks on purpose for system tests ST-5a to ST-5c. The board
+checks flag such a build.
+
+```sh
+idf.py -B build-test -D SDKCONFIG=build-test/sdkconfig -D "SDKCONFIG_DEFAULTS=sdkconfig.defaults;sdkconfig.test" build
+```
 
 **Bench build without the board** (`sdkconfig.sim`): generates 120 V / 8.333 A / 1000 W / 60 Hz on the meter and
 zero-cross inputs from inside the chip, so the firmware can run on a bare ESP32-S3 module or the YD-ESP32-S3
@@ -248,6 +336,33 @@ idf.py -B build-sim -D SDKCONFIG=build-sim/sdkconfig -D "SDKCONFIG_DEFAULTS=sdkc
 ```
 
 ## Open items for the next firmware pass
+
+**Where they stand (2026-12-11).** Items 1 to 10 and 12 to 14 are in the code; item 11 (coil hold) is not, on
+purpose: its numbers can only be found on a board. All of it builds on ESP-IDF v6.1.1 and its decisions are
+host-tested, and none of it has run on hardware. The text of each item below is the plan as it was written;
+where the code differs, this table says how. "Behaviour details", "SD card", "MQTT" and "Security" above describe
+the firmware as it is.
+
+| Item | State | As built, where it differs from the plan text |
+|---|---|---|
+| 1 Cores, storage writer | In the code | See the item. |
+| 2 No network | In the code | See the item. |
+| 3 Overload, over-current | In the code | The over-current detector runs on both CF and CF1, because which pin carries the signal is still not confirmed from the datasheet; it trips only after the signal has been there for 20 ms, since a trip has to be cleared by hand. Open hardware question: whether a 7.8 kHz signal passes the optocouplers at all (ST-3g). The temperatures are columns of the day log (item 4). |
+| 4 Logging | In the code | "Nearly full" is below 50 MB free, or below 5 % on a card under 1 GB. The settings file is also read on a new outlet, not only after damaged flash: any group with no valid record in flash is taken from it. The restore happens when the card is mounted, a moment after the relay's power-up state has been decided. |
+| 5 Supervision | In the code | The stale-reading check runs in the relay's supervisor task on core 0. The task watchdog now restarts the chip (it only warned before) and watches these two tasks alone; the system's idle-task check is off, so a busy moment on core 0 cannot restart the outlet. The test hook is a web request in a separate build, not a console command. |
+| 6 Schedule catch-up | In the code | An entry counts as missed when nobody has switched the relay since it was due; the time of the last switch is kept in flash for this. It runs once, when the clock is first known after start-up, whatever set the clock. |
+| 7 Restart delay, minimum off | In the code | A request by hand (button, web page, MQTT, countdown) overrides the restart delay; the schedule waits for it. Both are also in the display menu. |
+| 8 Welded contact | In the code | Clears after the power has read under 1 W for 5 s with the relay off. |
+| 9 Mains loss | In the code | "Gone" is no zero crossing for 60 ms, not the tracker losing its lock: the lock drops for a single missed pulse, and the load would have been dropped for the restart delay over a glitch. The remembered relay state is not changed by an interruption. |
+| 10 Overload blind spot | In the code | Voltage 1 s in every 30 s (2 s with its settling time), current the other 28 s. |
+| 11 Coil hold | Not started | Needs a board. |
+| 12 Access | In the code | The code is good for 5 minutes and can be used more than once in that time; five wrong tries cancel it. It is also asked for when the board record is locked in. Not asked for in setup mode. |
+| 13 Zero-cross width | In the code | See the item. |
+| 14 Relay closed? | In the code | See the item. |
+| `relay_ctrl` host tests | Done | The rules are in `relay_logic.h`. |
+
+Added beyond the plan: the board checks and the locked-in board record, the guided script `tools/system_test.py`
+and the test-hook build (all under "Tests and tools").
 
 **1. Assign the processor cores.** The goal (set 2026-12-10): the power interrupts are kept apart from all
 networking and, as far as the system allows, from the operating system's task scheduler; SD card writes happen on
@@ -552,7 +667,7 @@ Afterwards, for each of items 5 to 14: host tests of the new pure logic (also of
 limit, power-up rules and restart hold have none today: move its decisions into a header as the other components
 do), "Behaviour details" and "Security" above, the flow charts in `docs/` and the system flow page.
 
-## System tests for items 1 to 14 (not written yet)
+## System tests for items 1 to 14 (none run yet: no board)
 
 A system test runs the finished firmware on the real board and checks what it does from outside: the load, the
 web page's requests, MQTT, the serial log, the files on the card and, where timing matters, a scope. The host
@@ -584,12 +699,14 @@ item after any change to it.
   the processor and the relay coil alive.
 - Fault thresholds are brought within reach of a real load through the settings (for example a 5 A limit with
   the heater), not by simulating the fault.
-- Two tests need a task to be stalled on purpose. A build option `OUTLET_TEST_HOOKS` (proposal, off in release
-  builds) adds one console command over USB for that, `stall pulse` or `stall meter`, and nothing else. Every
+- Three tests need a task to be stalled on purpose. The test-hook build (`sdkconfig.test`, "Tests and tools")
+  adds one web request for that, `POST /api/test` with `stall=pulse` or `stall=meter`, and nothing else. Every
   other test runs on the release build.
-- A guided script `tools/system_test.py` (proposal) talks to the board over the network, does the requests and
-  the waiting, asks for each hand step ("switch the mains off now"), and writes a dated report with pass or fail
-  per test. Until it exists the table is worked through by hand.
+- The guided script `tools/system_test.py <address>` walks the tests in the stage order below. It first prints
+  the board checks; it checks by itself what can be checked over the network (ST-1a, ST-2d, ST-3a, ST-12b in
+  part, ST-12c, ST-13a, ST-14d); for every other test it names the test, waits while it is done by hand from this
+  table, and asks for the result and a note. It stops before the next stage if a test has failed, and writes a
+  dated report. `--stage N` runs one stage, `--test ST-13a` one test.
 - A few decisions cannot be provoked on real hardware at will (a stuck contact that frees itself after 3 s, a
   wide zero-cross pulse together with mains voltage). They are named in the table and left to the host tests.
 
@@ -619,9 +736,9 @@ item after any change to it.
 | ST-4c | 4 | card, second outlet | Save settings, schedule and calibration. Download `settings.json` and upload it to the second outlet. Repeat with no card. | The file matches what was saved and holds no Wi-Fi or MQTT password; the second outlet takes the settings and keeps its own network; with no card saving works and nothing is written. |
 | ST-4d | 4 | card, USB | Overwrite the settings partition with random data (`esptool write-flash 0x9000`) and start with the file on the card. Separately, start with valid settings and an older file on the card. | The damaged outlet comes up with the settings from the file; the valid one keeps its own. |
 | ST-4e | 4 | card filled in advance | Start with a card under the limit (5 % or 50 MB free). Then delete files from the web page. | Warning on the page, yellow RGB, the MQTT value; logging stops without a failed write, dropped rows are counted, and it resumes by itself when space is freed. |
-| ST-5a | 5 | lamp, test-hook build, USB | Relay on. `stall meter`. | The chip restarts within the watchdog time, the restart reason is "task watchdog", the lamp comes back per the power-up rule and the restart delay. |
-| ST-5b | 5 | lamp, test-hook build, USB | `stall meter` three times in a row, each as soon as the outlet is up. | After the third restart the relay stays off and the page says why. |
-| ST-5c | 5 | lamp, test-hook build, USB | Relay on. `stall pulse`. | The lamp goes out within 4 s, cause "Meter fault", latched; it cannot be switched on until cleared. |
+| ST-5a | 5 | lamp, test-hook build | Relay on. `POST /api/test` with `stall=meter`. | The chip restarts within the watchdog time, the restart reason is "task watchdog", the lamp comes back per the power-up rule and the restart delay. |
+| ST-5b | 5 | lamp, test-hook build | `stall=meter` three times in a row, each as soon as the outlet is up. | After the third restart the relay stays off and the page says why. |
+| ST-5c | 5 | lamp, test-hook build | Relay on. `stall=pulse`. | The lamp goes out within 4 s, cause "Meter fault", latched; it cannot be switched on until cleared. |
 | ST-6a | 6 | lamp | Rule "As before", lamp on. Add a schedule entry "off" three minutes from now. Pull the plug before it and restore it two minutes after it. | The lamp comes on per the rule and goes off as soon as the clock is read; `events.csv` has one line, source schedule. |
 | ST-6b | 6 | lamp | Straight after ST-6a, switch on with button A and restart from the web page. | The lamp returns to on: the missed entry is not applied a second time. |
 | ST-6c | 6 | heater | Latch an overload trip (ST-3f). Add an entry "on" three minutes from now and pull the plug across it. | The relay stays off; the trip is not cleared. |
@@ -662,7 +779,7 @@ when the item arrives, starting again from the lowest stage that has a test for 
 |---|---|---|---|---|
 | 1 | None | Low | USB only, mains cord unplugged, lid on or off. A browser, a card, the second outlet. | ST-1a, ST-3a, ST-2d, ST-12a, ST-12b, ST-12c, ST-14d, ST-4b, ST-4c, ST-4e, ST-4d, ST-11a |
 | 2 | None | Medium | USB only, mains cord unplugged. Generator leads soldered to R20 and RZ3. | ST-13b, ST-13c, ST-3c, ST-3b |
-| 3 | Low | Low to medium | Mains, lid closed, 100 W lamp, no USB cable and nothing probed. The three ST-5 tests need the test-hook build and a USB cable, so they come last. | ST-13a, ST-14a, ST-14b, ST-14c, ST-7a, ST-7c, ST-6a, ST-6b, ST-8b, ST-1c, ST-1d, ST-1f, ST-4a, ST-2a, ST-2b, ST-2c, ST-2e, ST-5a, ST-5b, ST-5c |
+| 3 | Low | Low to medium | Mains, lid closed, 100 W lamp, no USB cable and nothing probed. The three ST-5 tests need the test-hook build, so they come last. | ST-13a, ST-14a, ST-14b, ST-14c, ST-7a, ST-7c, ST-6a, ST-6b, ST-8b, ST-1c, ST-1d, ST-1f, ST-4a, ST-2a, ST-2b, ST-2c, ST-2e, ST-5a, ST-5b, ST-5c |
 | 4 | Medium | Medium | Mains, lid closed, the 1500 W heater (12.5 A). Feel the cords, the plug and the case for heat after each run. | ST-3f, ST-3e, ST-3d, ST-6c, ST-1e, ST-10b, ST-10a, ST-10c, ST-9a, ST-11c |
 | 5 | Higher | High | Mains with the scope on the low-voltage side, or a USB cable connected while on mains. Before the first of these, measure with a multimeter that nothing on the low-voltage side connects to Line or Neutral (cord unplugged, USB shell to each mains terminal: open circuit). | ST-7b, ST-9b, ST-9c, ST-1b |
 | 6 | Highest | High | A deliberate fault or the full rated current. One test at a time, never left alone, on a circuit whose breaker is known to work. | ST-8a, ST-8c, ST-3h, ST-11b, ST-3g |
@@ -684,6 +801,9 @@ Notes on the order:
   then the scope), so the first pass through them is also the bring-up of a new board.
 
 ## Bring-up checklist (not done yet)
+
+The board checks (*Device > Board checks*, or the serial log 20 s after start-up) cover most of steps 1 and 2 by
+themselves and name the part to look at when one fails; start there.
 
 1. USB only, no mains: boots, display pages (auto-off, wake on any button, the picture stepping one pixel a minute), buttons, relay clicks from button A, I2C scan shows 0x50 and 0x3C,
    SD card mounts, Wi-Fi setup, web page, firmware upload and a rollback with a deliberately bad image.

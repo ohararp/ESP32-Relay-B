@@ -20,7 +20,8 @@ state = {
     "settings": {"hostname": "relay-b-1a2b", "tz": "EST5EDT,M3.2.0/2,M11.1.0", "ntp": "pool.ntp.org",
                  "mqtt_uri": "", "mqtt_user": "", "mqtt_pass_set": False, "power_on": 2, "zc_enable": True,
                  "zc_lead_on_us": 8000, "zc_lead_off_us": 5000, "overload_a": 16.0, "overload_s": 10,
-                 "price": 0.15, "log_period_min": 10, "restarting": False},
+                 "price": 0.15, "log_period_min": 10, "restart_delay_s": 5, "min_off_s": 0,
+                 "expect_w": 0, "expect_s": 10, "restarting": False},
     "sched": [{"enabled": i == 0, "days": 62 if i == 0 else 0, "hour": 7 if i == 0 else 0, "minute": 0,
                "on": i == 0} for i in range(8)],
     "cal": {"v_gain": 1.0, "i_gain": 1.0, "p_gain": 1.0},
@@ -42,7 +43,9 @@ def relay():
     left = max(0, int(state["timer_end"] - time.time())) if state["timer_end"] else 0
     if state["timer_end"] and not left:
         state.update(on=False, source="timer", since=int(time.time()), timer_end=0)
-    return {"on": state["on"], "tripped": state["tripped"], "zc": True, "source": state["source"],
+    return {"on": state["on"], "tripped": state["tripped"], "trip_cause": "overload" if state["tripped"] else "none",
+            "trip_amps": 17.2 if state["tripped"] else 0, "zc": True, "source": state["source"],
+            "start_wait_s": 0, "start_target": False, "min_off_left_s": 0, "crash_hold": False,
             "since": state["since"], "since_s": int(time.time()) - state["since"], "switches": 7, "timer_s": left}
 
 
@@ -55,7 +58,8 @@ def current():
             "power_w": round(w, 1), "voltage_v": round(v, 1), "current_a": round(a, 3),
             "pf": 0.97 if w else 0.0, "freq_hz": 60.01, "mains": True, "energy_kwh": 123.456,
             "today_kwh": 1.234, "cost_today": round(1.234 * state["settings"]["price"], 2),
-            "on_s_today": 15000, "relay": relay()}
+            "on_s_today": 15000, "load_seen": bool(w), "alarm_stuck": False, "alarm_no_load": False,
+            "warn_zero_cross": False, "relay": relay()}
 
 
 def series(rng):
@@ -83,6 +87,26 @@ def events(since):
     return {"now": now, "since": since, "on_at_since": load_at(since)[0], "on": state["on"], "events": ev}
 
 
+def bringup():
+    rows = [("psram", "Module memory (PSRAM)", "pass", "found"), ("flash", "Module flash", "pass", "16 MB"),
+            ("eeprom", "EEPROM (U6)", "pass", "found"), ("rtc", "Clock chip (U4)", "pass", "found, time held"),
+            ("oled", "Display on J7", "pass", "found"), ("sd", "microSD card", "pass", "mounted"),
+            ("isr-cores", "Power interrupts on their core", "pass", "meter and zero-cross: core 1, relay timer: core 1 (want 1)"),
+            ("task-cores", "Meter tasks on their core", "pass", "core 1 holds only the meter tasks"),
+            ("zero-cross", "Zero-cross detector (ZC1)", "pass", "locked, pulse 1.48 ms, 0 refused"),
+            ("frequency", "Mains frequency", "pass", "60.01 Hz"), ("voltage", "Meter: voltage", "pass", "120.9 V"),
+            ("no-load", "Meter: reads zero with nothing drawn", "wait", "switch the relay off to check"),
+            ("load", "Meter: power pulses with a load", "pass", "294.0 W: pulses reach the processor (U8)"),
+            ("relay-timing", "Relay switched at a zero crossing", "pass", "last switch was timed"),
+            ("clock", "Clock", "pass", "set"), ("wifi", "Wi-Fi", "pass", "-58 dBm"),
+            ("temperature", "Board temperature", "pass", "34 C"), ("restart", "Last restart", "pass", "normal"),
+            ("record", "Locked-in record", "wait", "none yet: lock in once every check passes on mains")]
+    st = [r[2] for r in rows]
+    return {"pass": st.count("pass"), "warn": st.count("warn"), "fail": st.count("fail"), "wait": st.count("wait"),
+            "record": {"locked": False, "epoch": 0, "zc_width_us": 0, "noload_mw": 0, "voltage_dv": 0},
+            "checks": [dict(zip(("id", "what", "status", "note"), r)) for r in rows]}
+
+
 def health():
     return {"hostname": state["settings"]["hostname"], "version": "mock", "built": "Dec  6 2026 12:00:00",
             "idf": "v6.1.1", "slot": "ota_0", "uptime_s": int(time.time() - START) + 86400 * 3,
@@ -93,7 +117,9 @@ def health():
             "mqtt_enabled": bool(state["settings"]["mqtt_uri"]), "mqtt_connected": False,
             "oled": state["oled"],
             "log": {"period_s": state["settings"].get("log_period_min", 10) * 60, "waiting": 37, "dropped": 0,
-                    "writes": 431, "last_write": int(time.time()) - 290},
+                    "writes": 431, "last_write": int(time.time()) - 290, "card_low": False},
+            "zero_cross": {"locked": True, "width_us": 1480, "refused": 0, "refused_width_us": 0},
+            "code_needed": True, "code_left_s": 0, "test_hooks": False,
             "cores": {"power": 1, "meter_isr": 1, "relay_timer": 1, "tasks": [
                 {"name": n, "core": c, "prio": p, "stack_free": 1500} for n, c, p in [
                     ("esp_timer", 0, 22), ("httpd", 0, 5), ("ipc0", 0, 24), ("IDLE0", 0, 0), ("mdns", 0, 1),
@@ -177,7 +203,7 @@ class Handler(BaseHTTPRequestHandler):
             self.end_headers()
             return self.wfile.write(body)
         routes = {
-            "/api/current": current, "/api/health": health, "/api/daily": daily,
+            "/api/current": current, "/api/health": health, "/api/bringup": bringup, "/api/daily": daily,
             "/api/series": lambda: series(q.get("range", "live")),
             "/api/events": lambda: events(int(q.get("since", 0))),
             "/api/relay": lambda: {"relay": relay()},
@@ -240,6 +266,7 @@ class Handler(BaseHTTPRequestHandler):
                 elif k in s:
                     s[k] = type(s[k])(float(v)) if isinstance(s[k], (int, float)) and not isinstance(s[k], bool) \
                         else (v not in ("0", "")) if isinstance(s[k], bool) else v
+            s["overload_a"] = min(float(s["overload_a"]), 20.0)  # as the firmware limits it
             return self.reply(s)
         if u.path == "/api/schedule":
             for i in range(8):

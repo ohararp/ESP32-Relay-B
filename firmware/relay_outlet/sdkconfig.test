@@ -1,0 +1,5 @@
+# System-test build: the release firmware plus the test hooks (POST /api/test),
+# for system tests ST-5a to ST-5c only. Not for an outlet in use.
+#   idf.py -B build-test -D SDKCONFIG=build-test/sdkconfig \
+#          -D "SDKCONFIG_DEFAULTS=sdkconfig.defaults;sdkconfig.test" build
+CONFIG_OUTLET_TEST_HOOKS=y

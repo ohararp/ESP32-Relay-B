@@ -8,8 +8,10 @@
 #include "esp_event.h"
 #include "esp_netif.h"
 #include "esp_timer.h"
+#include "sdkconfig.h"
 #include "esp_log.h"
 #include "esp_random.h"
+#include <stdio.h>
 #include <string.h>
 
 static const char *TAG = "net_wifi";
@@ -23,6 +25,7 @@ static int s_retries;
 static bool s_setup_mode;
 static bool s_have_sta;
 static char s_ap_ssid[33];
+static char s_ap_pass[9]; // 8 digits, empty = open
 static volatile bool s_connected;
 static volatile uint32_t s_ip;
 
@@ -116,13 +119,22 @@ esp_err_t net_wifi_start(bool force_setup)
         ap.ap.ssid_len = (uint8_t)strlen(s_ap_ssid);
         ap.ap.channel = 1;
         ap.ap.max_connection = 4;
-        ap.ap.authmode = WIFI_AUTH_OPEN;
+#if CONFIG_OUTLET_SETUP_AP_OPEN
+        ap.ap.authmode = WIFI_AUTH_OPEN; // bench only
+#else
+        // The setup page can switch the relay and save a network: whoever joins
+        // must be able to read the display.
+        snprintf(s_ap_pass, sizeof(s_ap_pass), "%08lu", (unsigned long)(esp_random() % 100000000u));
+        strlcpy((char *)ap.ap.password, s_ap_pass, sizeof(ap.ap.password));
+        ap.ap.authmode = WIFI_AUTH_WPA2_PSK;
+#endif
         ESP_ERROR_CHECK(esp_wifi_set_config(WIFI_IF_AP, &ap));
     }
 
     ESP_ERROR_CHECK(esp_wifi_start());
     if (s_setup_mode) {
-        ESP_LOGI(TAG, "setup access point \"%s\" at http://" NET_WIFI_SETUP_IP "/", s_ap_ssid);
+        ESP_LOGW(TAG, "setup access point \"%s\", password %s, page at http://" NET_WIFI_SETUP_IP "/",
+                 s_ap_ssid, s_ap_pass[0] ? s_ap_pass : "(none: open)");
     }
     if (s_have_sta) {
         ESP_LOGI(TAG, "connecting to \"%s\"", net.ssid);
@@ -133,6 +145,8 @@ esp_err_t net_wifi_start(bool force_setup)
 bool net_wifi_in_setup_mode(void) { return s_setup_mode; }
 
 const char *net_wifi_ap_ssid(void) { return s_ap_ssid; }
+
+const char *net_wifi_ap_password(void) { return s_ap_pass; }
 
 bool net_wifi_is_connected(void) { return s_connected; }
 

@@ -76,6 +76,54 @@ static inline float pulse_freq_update(pulse_freq_t *f, const pulse_win_t *w,
     return f->hz;
 }
 
+// ---- Over-current signal ----------------------------------------------------
+// Above about 36 A (1 mOhm shunt) the BL0937B stops its normal pulses and puts
+// out a steady 7.8 kHz square wave. Normal pulses stay below about 1.8 kHz
+// (20 A, or 277 V), so several edges in a row less than 200 us apart (above
+// 5 kHz) can only be that signal. Which pin carries it is not confirmed from
+// the datasheet; the detector is run on both CF and CF1.
+#define BL0937_OC_PERIOD_US  200  // edges closer than this are faster than 5 kHz
+#define BL0937_OC_EDGES      8    // this many in a row: about 1 ms at 7.8 kHz
+#define BL0937_OC_IDLE_US    2000 // no edge for this long: the signal has stopped
+
+typedef struct {
+    int64_t t_last;  // time of the last edge
+    uint8_t run;     // fast edges in a row
+    bool    active;  // the over-current signal is present
+} oc_detect_t;
+
+static inline void oc_detect_reset(oc_detect_t *d)
+{
+    d->t_last = 0;
+    d->run = 0;
+    d->active = false;
+}
+
+// Feed every rising edge. True while the signal is present: such an edge is
+// not a pulse of energy and must not be counted.
+static inline __attribute__((always_inline)) bool oc_detect_edge(oc_detect_t *d, int64_t t_us)
+{
+    int64_t dt = t_us - d->t_last;
+    d->t_last = t_us;
+    if (dt > 0 && dt < BL0937_OC_PERIOD_US) {
+        if (d->run < 255) d->run++;
+        if (d->run >= BL0937_OC_EDGES) d->active = true;
+    } else {
+        d->run = 0;
+        d->active = false;
+    }
+    return d->active;
+}
+
+// Call from the task: with no edges at all the detector would stay active.
+static inline void oc_detect_idle(oc_detect_t *d, int64_t now_us)
+{
+    if (d->active && now_us - d->t_last > BL0937_OC_IDLE_US) {
+        d->run = 0;
+        d->active = false;
+    }
+}
+
 static inline float bl0937_watts(float cf_hz)  { return (float)(cf_hz / BL0937_HZ_PER_W); }
 static inline float bl0937_volts(float cf1_hz) { return (float)(cf1_hz / BL0937_HZ_PER_V); }
 static inline float bl0937_amps(float cf1_hz)  { return (float)(cf1_hz / BL0937_HZ_PER_A); }

@@ -38,6 +38,12 @@ typedef struct {
 typedef struct {
     meter_rec_t rec;
     float       freq_hz;
+    // Health columns, at the end of each row so a log explains a restart or a
+    // network dropout by itself. NAN / 0 = not available: the field is left empty.
+    float       temp_rtc_c;   // board temperature from the clock chip
+    float       temp_chip_c;  // ESP32-S3 internal sensor
+    uint32_t    uptime_s;
+    int8_t      rssi_dbm;     // 0 = not connected
 } sd_row_t;
 
 typedef struct {
@@ -79,6 +85,12 @@ esp_err_t sd_log_list_files(sd_file_cb cb, void *ctx);
 // Validate a bare "*.csv" file name and build its path. False if not acceptable.
 bool      sd_log_resolve(const char *name, char *path_out, size_t out_len);
 esp_err_t sd_log_delete(const char *name);
+
+// The settings file, /logs/settings.json. Write replaces it; read returns the
+// text NUL-terminated (ESP_ERR_NOT_FOUND if there is none, ESP_ERR_INVALID_SIZE
+// if it does not fit).
+esp_err_t sd_log_write_settings(const char *text);
+esp_err_t sd_log_read_settings(char *buf, size_t len);
 esp_err_t sd_log_space(uint64_t *total_bytes, uint64_t *free_bytes);
 
 #ifdef __cplusplus

@@ -23,13 +23,17 @@ flowchart LR
     B --> C["Inputs<br/>buttons; zero cross and<br/>meter pulses on core 1"]
     C --> D["I2C bus<br/>EEPROM, RTC,<br/>display init + wake"]
     D --> E["Storage<br/>SD card, history ring,<br/>storage writer task"]
-    E --> F["Services<br/>meter, relay,<br/>pulse task, scheduler"]
+    E --> F["Services<br/>meter; relay: saved trip restored,<br/>power-up rule waits for the<br/>restart delay; pulse task, scheduler"]
     F --> G["UI tasks<br/>ui_start"]
     G --> H{"B + C held<br/>for 1 s?"}
     H -->|"yes: setup access point"| I["Network<br/>Wi-Fi, clock, web,<br/>mDNS, MQTT"]
     H -->|"no: saved network"| I
     I --> J["Confirm a new<br/>firmware image"]
+    J --> K["Board checks<br/>in the log after 20 s"]
 ```
+
+The relay is not switched during start-up: if the power-up rule says "on", the relay supervisor does it once the
+restart delay is over (`docs/power-flow.md`, chart 6), and the display counts down meanwhile.
 
 Start-up itself runs on core 0. The interrupt service for the zero-cross and meter inputs is installed from a
 short task on core 1, so those interrupts run there; the button task and the display task are pinned to core 0.
@@ -97,29 +101,42 @@ flowchart LR
 
     subgraph LIT["Lit"]
         direction LR
-        P1["Power<br/>W, V, A, PF, Hz"] -->|"B"| P2["Energy<br/>today, cost, total"]
+        P1["Power<br/>W, V, A, PF, Hz<br/>top row: on / off, a trip<br/>with its cause, an alarm"] -->|"B"| P2["Energy<br/>today, cost, total"]
         P2 -->|"B"| P3["Graph<br/>mean power bars"]
-        P3 -->|"B"| P4["Network<br/>IP, Wi-Fi, SD, mains"]
+        P3 -->|"B"| P4["Network<br/>IP, Wi-Fi, SD, mains with<br/>the zero-cross pulse width"]
         P4 -->|"B"| P1
         P3 -->|"C: 1 h, 24 h, 7 d"| P3
     end
 
-    MENU["Settings menu<br/>after a power cut, countdown timer,<br/>overload limit, display, Wi-Fi setup<br/>A +   C -   B next item"]
+    MENU["Settings menu<br/>after a power cut, restart delay,<br/>minimum off time, countdown timer,<br/>overload limit, display, Wi-Fi setup<br/>A +   C -   B next item"]
+    CODE["Access code<br/>6 digits for the web page,<br/>shown for a minute,<br/>good for 5 minutes"]
     RST["Restart into Wi-Fi setup<br/>access point, 192.168.4.1"]
 
     OFF -->|"any button<br/>(A also switches the relay)"| LIT
     LIT -->|"C on a page other than Graph,<br/>or timeout (default 2 min)"| OFF
     LIT -->|"hold B 1.5 s"| MENU
+    P4 -->|"hold B 1.5 s<br/>(not in setup mode)"| CODE
     MENU -->|"hold B 1.5 s, or 15 s idle:<br/>save and leave"| LIT
     MENU -->|"if Wi-Fi setup = Restart"| RST
 ```
 
-Outside the menu, button A always switches the relay; after an overload trip the first press only clears the trip.
+Outside the menu, button A always switches the relay; after a trip the first press only clears the trip, and
+during the minimum off time a press shows the seconds left ("Wait 12s") without switching on.
 Leaving the menu also starts the countdown timer if one was picked, which switches the relay on.
+
+The top row of the Power page shows the state: ON, OFF, a trip with its cause (`OVERLOAD 17.2A`, `OVER-CURRENT`,
+`METER FAULT`) or an alarm (`CONTACT STUCK`, `NO LOAD`). Its bottom row shows, in this order of precedence: the
+wait after a power cut (`On in 12s`), the minimum off time (`Off time 25s`), "Held: restarts" after repeated
+unplanned restarts, the countdown, and who switched last; with the relay on it takes turns every 2 s with
+`load drawing` / `no load seen` (`no mains` on USB power).
+
+Holding B on the Network page makes a new access code (README, "Security") and shows it in large digits for a
+minute in place of that page. In setup mode the Network page shows the setup network's name and its password.
 
 The display is also lit, whatever the timeout says, by:
 
-- a new overload trip (once, then the normal timeout applies),
+- a new trip or alarm (once, switching to the Power page; then the normal timeout applies),
+- the access code, for the minute it is shown,
 - a message on the bottom row for 3 s ("Saved", "Trip cleared", "SD card closed", "Restarting..."),
 - the Wi-Fi setup instructions for the first 10 minutes after start-up,
 - the *Display: Always on* policy.
@@ -138,10 +155,10 @@ flowchart TD
     B -->|"yes"| E["Note whether the display was lit,<br/>wake it, note the time"]
     E --> F{"menu open?"}
     F -->|"yes"| G["A tap: +<br/>C tap: -<br/>B tap: next item<br/>B hold: save and leave"]
-    F -->|"no"| H["A tap: switch the relay, or clear a trip<br/>C hold: write the waiting log rows<br/>and close the SD card"]
+    F -->|"no"| H["A tap: switch the relay, or clear a trip,<br/>or show the seconds of off time left<br/>C hold: write the waiting log rows<br/>and close the SD card"]
     H --> I{"display was lit?"}
     I -->|"no"| J["Wake only"]
-    I -->|"yes"| K["B tap: next page<br/>B hold: open the menu<br/>C tap: next graph range, or display off"]
+    I -->|"yes"| K["B tap: next page<br/>B hold: open the menu; on the Network<br/>page: show the access code<br/>C tap: next graph range, or display off"]
     G --> Z
     J --> Z
     K --> Z
@@ -151,8 +168,9 @@ flowchart TD
 "Display was lit" is decided from the power policy (`oled_enabled()`), not from what the panel is showing, so it
 is "no" while the panel is lit only by a message or by the setup instructions.
 
-RGB colour, refreshed twice a second: red blinking = overload trip, blue = relay on, yellow = no Wi-Fi, clock or
-SD card, green = idle and healthy. The green LED blinks at 1 Hz.
+RGB colour, refreshed twice a second, first match wins: red blinking = a trip is latched; red steady = contact
+stuck or no load; blue = relay on; yellow = no Wi-Fi, clock or SD card, the card nearly full, or mains voltage
+without a zero-cross lock; green = idle and healthy. The green LED blinks at 1 Hz.
 
 ## 5. Display task loop (`oled_task`, every 250 ms)
 
@@ -180,23 +198,5 @@ down); pages are laid out inside 124 x 63 px so the shift does not cut content o
 
 ## 6. Planned changes (not in the code yet)
 
-The charts above show the code as it is. The README lists fourteen items for the next firmware pass, of which 1 and 2 are done
-("Open items for the next firmware pass"); this is what they change here. Redraw the chart in the same change
-that brings the code.
-
-| Chart | What changes | README item |
-|---|---|---|
-| 1 | A saved overload latch is restored before the power-up rule runs, so a tripped outlet starts tripped | 3 |
-| 3, 5 | The display shows the cause of a trip, for example "Overload 17.2 A" or "Over-current", where it now shows OVERLOAD | 3 |
-| 3 | The menu item "Overload limit" keeps its range (off, 5 to 20 A); the default stays 16 A | 3 |
-| 4 (LED colours) | Yellow also means the SD card is nearly full | 4 |
-| 1 | If the settings in flash fail their check at start-up, they are restored from `/logs/settings.json` on the card | 4 |
-| 3, 5 | "Meter fault" is shown and cleared like an overload trip | 5 |
-| 1 | The power-up rule waits for the restart delay; the display counts down ("On in 12 s") | 7 |
-| 3, 4 | Button A during the minimum off time does not switch on; the display shows the seconds left. Two new settings: restart delay, minimum off time | 7 |
-| 4 (LED colours), 5 | "Contact stuck" lights the display and turns the RGB LED red; yellow also means mains present but no zero-cross lock | 8, 13 |
-| 1, 5 | In setup mode the display shows the access point's password with its name | 12 |
-| 3, 4 | Holding B on the Network page shows a 6-digit code, good for 5 minutes, for firmware upload and network settings | 12 |
-| 3, 5 | The Network page shows the zero-cross pulse width and the count of refused pulses with the mains frequency | 13 |
-| 3, 5 | The Power page shows "load drawing" or "no load seen" while the relay is on | 14 |
-| 4 (LED colours), 5 | The "No load" alarm lights the display and turns the RGB LED red | 14 |
+The charts above show the code as it is. Of the fourteen items in the README ("Open items for the next firmware
+pass") all but item 11 (coil hold) are in the code, and item 11 changes nothing here.

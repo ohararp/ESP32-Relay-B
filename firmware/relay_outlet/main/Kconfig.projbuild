@@ -63,4 +63,22 @@ menu "Relay Outlet Configuration"
             or a YD-ESP32-S3 breakout. NEVER enable this in a build for the
             ESP32-Relay-B board: the pins would fight the optocouplers.
 
+    config OUTLET_SETUP_AP_OPEN
+        bool "Bench only: setup access point without a password"
+        default n
+        help
+            Normally the setup access point is WPA2 with a password made at
+            random on every start and shown on the display. For bench work
+            without a display it can be left open. Never in a release build:
+            the setup page can switch the relay.
+
+    config OUTLET_TEST_HOOKS
+        bool "System tests: add the test hooks"
+        default n
+        help
+            Adds POST /api/test to the web server, which can stall the pulse
+            task or the meter task on purpose (system tests ST-5a to ST-5c:
+            the watchdog and the "meter fault" trip). Leave off in a release
+            build.
+
 endmenu

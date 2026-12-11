@@ -16,6 +16,7 @@
 #include "freertos/semphr.h"
 #include "freertos/task.h"
 #include "esp_log.h"
+#include "esp_task_wdt.h"
 #include <string.h>
 #include <time.h>
 
@@ -43,6 +44,11 @@ static uint32_t s_saved_on_s;
 static uint32_t s_since_save_s;
 static volatile bool s_force_save;
 static volatile bool s_reset_request;
+static volatile bool s_stall;
+static TaskHandle_t s_task;
+static uint64_t s_last_pulses; // pulse total already turned into energy (meter task only)
+static bool s_have_pulses;
+static stuck_t s_stuck;
 
 static uint32_t local_ymd(time_t t)
 {
@@ -68,14 +74,41 @@ static void save_checkpoint(void)
 }
 
 // Runs in the task that switched the relay. The switch is handed to the
-// storage writer, which never makes the caller wait; an overload trip is
-// written to the card at once, the rest with the next periodic write.
+// storage writer, which never makes the caller wait; a trip and the loss of
+// the mains are written to the card at once, the rest with the next periodic write.
 static void on_relay_change(const relay_event_t *ev, void *ctx)
 {
-    if (!ev->on) s_force_save = true; // a load was just switched off: record its energy
-    if (!ev->epoch) return;           // no clock: nothing is logged
-    storage_post_event(ev->epoch, ev->on, relay_src_str((relay_src_t)ev->src),
-                       ev->src == RELAY_SRC_OVERLOAD);
+    bool urgent = ev->src == RELAY_SRC_OVERLOAD || ev->src == RELAY_SRC_OVERCURRENT ||
+                  ev->src == RELAY_SRC_FAULT || ev->src == RELAY_SRC_MAINS_LOST;
+    if (ev->src == RELAY_SRC_MAINS_LOST) {
+        // The supply may be about to go: wake the meter task to save the energy
+        // total now, before the card and everything else.
+        if (s_task) xTaskNotifyGive(s_task);
+    } else if (!ev->on) {
+        s_force_save = true; // a load was just switched off: record its energy
+    }
+    if (!ev->epoch) return;  // no clock: nothing is logged
+    storage_post_event(ev->epoch, ev->on, relay_src_str((relay_src_t)ev->src), urgent);
+}
+
+// The chip's over-current signal (pulse task): trip at once, no delay.
+static void on_overcurrent(void)
+{
+    bl0937_reading_t r;
+    bl0937_get(&r);
+    relay_ctrl_trip(TRIP_OVERCURRENT, r.current_a);
+}
+
+// Energy: every CF pulse is a fixed amount of energy. Meter task only.
+static void add_energy(const bl0937_reading_t *r)
+{
+    if (!s_have_pulses) {
+        s_last_pulses = r->cf_pulses;
+        s_have_pulses = true;
+    }
+    uint64_t dp = r->cf_pulses - s_last_pulses;
+    s_last_pulses = r->cf_pulses;
+    s_energy_mwh += (double)dp * BL0937_MWH_PER_PULSE * r->p_gain;
 }
 
 static void preload_rec(void *ctx, const meter_rec_t *rec)
@@ -132,22 +165,44 @@ esp_err_t meter_init(void)
     }
     s_saved_energy_mwh = s_energy_mwh;
     s_saved_on_s = s_on_s_today;
+    s_stuck.active = settings_get_stuck(); // an alarm raised before the restart is still there
     relay_ctrl_on_change(on_relay_change, NULL);
+    bl0937_set_hooks(relay_ctrl_meter_alive, on_overcurrent);
     return ESP_OK;
 }
 
 static void meter_task(void *arg)
 {
     overload_t overload = {0};
+    noload_t noload = {0};
     log_state_t log = {0};
     bool preloaded = false;
-    uint64_t last_pulses = 0;
-    bool first = true;
+    bool stuck_was = s_stuck.active, noload_was = false;
+    uint32_t zc_missing_s = 0;
+    float pf = 0.0f;
     uint32_t tick = 0;
     TickType_t wake = xTaskGetTickCount();
 
+    esp_task_wdt_add(NULL); // a stalled meter task restarts the chip
+
     for (;;) {
-        vTaskDelayUntil(&wake, pdMS_TO_TICKS(1000));
+        // Sleep to the next second. The loss of the mains wakes the task early
+        // to save the energy total while the supply still holds.
+        for (;;) {
+            TickType_t left = (TickType_t)(wake + pdMS_TO_TICKS(1000) - xTaskGetTickCount());
+            if (left == 0 || left > pdMS_TO_TICKS(1000)) break;
+            if (ulTaskNotifyTake(pdTRUE, left)) {
+                bl0937_reading_t now_r;
+                bl0937_get(&now_r);
+                add_energy(&now_r);
+                save_checkpoint();
+                storage_flush(0); // then the log rows, if the supply lasts
+            }
+        }
+        wake += pdMS_TO_TICKS(1000);
+        if ((TickType_t)(xTaskGetTickCount() - wake) > pdMS_TO_TICKS(5000)) wake = xTaskGetTickCount();
+        while (s_stall) vTaskDelay(pdMS_TO_TICKS(1000)); // test hook: the watchdog must bite
+        esp_task_wdt_reset();
         tick++;
 
         bl0937_reading_t r;
@@ -156,6 +211,7 @@ static void meter_task(void *arg)
         settings_get_outlet(&o);
         bool relay_on = relay_ctrl_is_on();
         bool time_valid = sntp_time_valid();
+        bool mains = zcd_mains_present();
         time_t now = time(NULL);
 
         if (time_valid && !preloaded) {
@@ -171,14 +227,7 @@ static void meter_task(void *arg)
             ESP_LOGW(TAG, "energy counter reset");
         }
 
-        // Energy: every CF pulse is a fixed amount of energy.
-        if (first) {
-            last_pulses = r.cf_pulses;
-            first = false;
-        }
-        uint64_t dp = r.cf_pulses - last_pulses;
-        last_pulses = r.cf_pulses;
-        s_energy_mwh += (double)dp * BL0937_MWH_PER_PULSE * r.p_gain;
+        add_energy(&r);
         if (relay_on) s_on_s_today++;
 
         // Day change (local time). Before the first NTP sync the stored day stays in force.
@@ -196,13 +245,38 @@ static void meter_task(void *arg)
             }
         }
 
-        // Overload cutoff
-        if (relay_on && overload_step(&overload, r.current_a, o.overload_a, o.overload_s, 1.0f)) {
-            ESP_LOGW(TAG, "overload: %.1f A above the %.1f A limit for %u s", r.current_a,
+        // Overload cutoff. The current is not measured while CF1 carries the
+        // voltage; power / voltage is a floor for it in between.
+        float volt_age_s = r.voltage_age_ms == UINT32_MAX ? 1e9f : r.voltage_age_ms / 1000.0f;
+        float amps = overload_current(r.current_a, r.power_w, r.voltage_v, volt_age_s);
+        if (relay_on && overload_step(&overload, amps, o.overload_a, o.overload_s, 1.0f)) {
+            ESP_LOGW(TAG, "overload: %.1f A above the %.1f A limit for %u s", amps,
                      o.overload_a, o.overload_s);
-            relay_ctrl_trip();
+            relay_ctrl_trip(TRIP_OVERLOAD, amps);
         }
         if (!relay_on) overload.over_s = 0;
+
+        // Alarms. Neither opens or closes the relay.
+        bool stuck = stuck_step(&s_stuck, !relay_on, r.power_w);
+        if (stuck != stuck_was) {
+            stuck_was = stuck;
+            settings_set_stuck(stuck);
+            ESP_LOGW(TAG, "contact stuck alarm %s (%.1f W with the relay off)",
+                     stuck ? "raised" : "cleared", r.power_w);
+            if (stuck && time_valid) storage_post_event((uint32_t)now, relay_on, "contact-stuck", true);
+        }
+        bool no_load = noload_step(&noload, relay_on, mains, r.power_w, o.expect_w, o.expect_s);
+        if (no_load != noload_was) {
+            noload_was = no_load;
+            ESP_LOGW(TAG, "no load alarm %s (%.1f W, at least %u W expected)",
+                     no_load ? "raised" : "cleared", r.power_w, o.expect_w);
+            if (no_load && time_valid) storage_post_event((uint32_t)now, relay_on, "no-load", false);
+        }
+
+        // The meter sees mains voltage but the zero-cross detector has not locked
+        // (pulses too wide for the tracker?): switching is then not timed.
+        bool volts_there = r.voltage_v > 90.0f && volt_age_s <= METER_VOLT_MAX_AGE_S;
+        zc_missing_s = (volts_there && !mains) ? zc_missing_s + 1 : 0;
 
         // Checkpoint to EEPROM
         s_since_save_s++;
@@ -215,19 +289,31 @@ static void meter_task(void *arg)
             save_checkpoint();
         }
 
+        // Power factor: only from a current and a voltage of the same cycle;
+        // while the voltage has its turn the last value stands.
+        if (r.current_fresh && volt_age_s <= METER_VOLT_MAX_AGE_S) {
+            pf = power_factor(r.power_w, r.voltage_v, r.current_a);
+        } else if (r.power_w <= 0.0f) {
+            pf = 0.0f;
+        }
+
         meter_reading_t m = {
             .time_valid = time_valid,
             .epoch = time_valid ? (uint32_t)now : 0,
             .power_w = r.power_w,
             .voltage_v = r.voltage_v,
             .current_a = r.current_a,
-            .pf = power_factor(r.power_w, r.voltage_v, r.current_a),
+            .pf = pf,
             .freq_hz = zcd_freq_hz(),
             .energy_kwh = s_energy_mwh / 1e6,
             .energy_today_kwh = (s_energy_mwh - s_day_start_mwh) / 1e6,
             .on_s_today = s_on_s_today,
             .relay_on = relay_on,
-            .mains = zcd_mains_present(),
+            .mains = mains,
+            .load_seen = load_seen(relay_on, r.power_w),
+            .alarm_stuck = stuck,
+            .alarm_no_load = no_load,
+            .warn_zero_cross = zc_missing_s >= 10,
         };
         m.cost_today = m.energy_today_kwh * o.price_per_kwh;
         xSemaphoreTake(s_lock, portMAX_DELAY);
@@ -257,7 +343,7 @@ void meter_start(void)
 {
     // Power core. It calculates and decides; the SD card is written by the
     // storage task on the system core.
-    xTaskCreatePinnedToCore(meter_task, "meter", 5120, NULL, 5, NULL, CORE_POWER);
+    xTaskCreatePinnedToCore(meter_task, "meter", 5120, NULL, 5, &s_task, CORE_POWER);
 }
 
 void meter_get(meter_reading_t *out)
@@ -270,4 +356,11 @@ void meter_get(meter_reading_t *out)
 void meter_reset_energy(void)
 {
     s_reset_request = true;
+}
+
+void meter_test_stall(void)
+{
+#if CONFIG_OUTLET_TEST_HOOKS
+    s_stall = true;
+#endif
 }

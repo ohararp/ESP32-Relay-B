@@ -16,7 +16,7 @@ static const char *TAG = "settings";
 
 // Bump a version when its struct changes: the stored blob is then replaced by defaults.
 #define VER_NET    1
-#define VER_OUTLET 2 // 2: log_period_min added
+#define VER_OUTLET 3 // 2: log_period_min; 3: restart delay, minimum off time, expect a load
 #define VER_CAL    1
 #define VER_SCHED  1
 
@@ -34,6 +34,7 @@ static settings_cal_t s_cal;
 static settings_sched_t s_sched;
 static struct { settings_cb_t cb; void *ctx; } s_listeners[MAX_LISTENERS];
 static int s_n_listeners;
+static uint8_t s_missing; // bit per settings_group_t: no valid record at start-up
 
 // ---------------------------------------------------------------------------
 // Defaults and clamping
@@ -95,6 +96,10 @@ static void outlet_defaults(settings_outlet_t *o)
     o->overload_s = 10;
     o->price_per_kwh = 0.15f;
     o->log_period_min = SETTINGS_LOG_PERIOD_DEFAULT;
+    o->restart_delay_s = SETTINGS_RESTART_DELAY_DEFAULT;
+    o->min_off_s = 0;
+    o->expect_w = 0;
+    o->expect_s = SETTINGS_EXPECT_S_DEFAULT;
 }
 
 // Version 1 of the outlet settings: everything before log_period_min.
@@ -108,6 +113,13 @@ typedef struct {
     float    price_per_kwh;
 } settings_outlet_v1_t;
 
+// Version 2: version 1 plus the log period.
+typedef struct {
+    settings_outlet_v1_t v1;
+    uint16_t log_period_min;
+    uint16_t reserved;
+} settings_outlet_v2_t;
+
 static float clampf(float v, float lo, float hi, float fallback)
 {
     if (!isfinite(v)) return fallback;
@@ -120,12 +132,18 @@ static void outlet_clamp(settings_outlet_t *o)
     o->zc_enable = o->zc_enable ? 1 : 0;
     if (o->zc_lead_on_us > 30000) o->zc_lead_on_us = 30000;
     if (o->zc_lead_off_us > 30000) o->zc_lead_off_us = 30000;
-    o->overload_a = clampf(o->overload_a, 0.0f, 30.0f, 16.0f);
+    o->overload_a = clampf(o->overload_a, 0.0f, SETTINGS_OVERLOAD_MAX_A, 16.0f);
     if (o->overload_s < 1) o->overload_s = 1;
     if (o->overload_s > 600) o->overload_s = 600;
     o->price_per_kwh = clampf(o->price_per_kwh, 0.0f, 100.0f, 0.0f);
     if (o->log_period_min < 1) o->log_period_min = 1;
     if (o->log_period_min > 60) o->log_period_min = 60;
+    if (o->restart_delay_s > 600) o->restart_delay_s = 600;
+    if (o->min_off_s > 600) o->min_off_s = 600;
+    if (o->expect_w != 0 && o->expect_w < 5) o->expect_w = 5;
+    if (o->expect_w > 2000) o->expect_w = 2000;
+    if (o->expect_s < 5) o->expect_s = 5;
+    if (o->expect_s > 600) o->expect_s = 600;
     o->reserved = 0;
 }
 
@@ -212,27 +230,37 @@ esp_err_t settings_init(void)
     } else {
         ESP_LOGI(TAG, "network settings: defaults");
         net_defaults(&s_net);
+        s_missing |= 1u << SETTINGS_NET;
     }
     settings_outlet_v1_t v1;
+    settings_outlet_v2_t v2;
     if (blob_load("outlet", VER_OUTLET, &s_outlet, sizeof(s_outlet))) {
         outlet_clamp(&s_outlet);
-    } else if (blob_load("outlet", 1, &v1, sizeof(v1))) {
+    } else if (blob_load("outlet", 2, &v2, sizeof(v2))) {
         // Saved by an older firmware: keep what was set, defaults for what is new.
+        outlet_defaults(&s_outlet);
+        memcpy(&s_outlet, &v2.v1, sizeof(v2.v1));
+        s_outlet.log_period_min = v2.log_period_min;
+        outlet_clamp(&s_outlet);
+    } else if (blob_load("outlet", 1, &v1, sizeof(v1))) {
         outlet_defaults(&s_outlet);
         memcpy(&s_outlet, &v1, sizeof(v1));
         outlet_clamp(&s_outlet);
     } else {
         outlet_defaults(&s_outlet);
+        s_missing |= 1u << SETTINGS_OUTLET;
     }
     if (blob_load("cal", VER_CAL, &s_cal, sizeof(s_cal))) {
         cal_clamp(&s_cal);
     } else {
         cal_defaults(&s_cal);
+        s_missing |= 1u << SETTINGS_CAL;
     }
     if (blob_load("sched", VER_SCHED, &s_sched, sizeof(s_sched))) {
         sched_clamp(&s_sched);
     } else {
         sched_defaults(&s_sched);
+        s_missing |= 1u << SETTINGS_SCHED;
     }
     ESP_LOGI(TAG, "hostname %s, Wi-Fi %s", s_net.hostname, s_net.ssid[0] ? s_net.ssid : "(not set up)");
     return ESP_OK;
@@ -269,12 +297,39 @@ SETTER(outlet, settings_outlet_t, s_outlet, "outlet", VER_OUTLET, SETTINGS_OUTLE
 SETTER(cal, settings_cal_t, s_cal, "cal", VER_CAL, SETTINGS_CAL)
 SETTER(sched, settings_sched_t, s_sched, "sched", VER_SCHED, SETTINGS_SCHED)
 
+uint8_t settings_missing_groups(void) { return s_missing; }
+void settings_restored(void) { s_missing = 0; }
+
 void settings_on_change(settings_cb_t cb, void *ctx)
 {
     if (!cb || s_n_listeners >= MAX_LISTENERS) return;
     s_listeners[s_n_listeners].cb = cb;
     s_listeners[s_n_listeners].ctx = ctx;
     s_n_listeners++;
+}
+
+// Small values next to the blobs, written on their own.
+static uint32_t get_u32(const char *key, uint32_t fallback)
+{
+    uint32_t v = fallback;
+    nvs_handle_t h;
+    if (nvs_open(NVS_NS, NVS_READONLY, &h) != ESP_OK) return fallback;
+    nvs_get_u32(h, key, &v);
+    nvs_close(h);
+    return v;
+}
+
+// Writes only when the value changes (flash wear).
+static void set_u32(const char *key, uint32_t v)
+{
+    nvs_handle_t h;
+    if (nvs_open(NVS_NS, NVS_READWRITE, &h) != ESP_OK) return;
+    uint32_t old = ~v;
+    if (nvs_get_u32(h, key, &old) != ESP_OK || old != v) {
+        nvs_set_u32(h, key, v);
+        nvs_commit(h);
+    }
+    nvs_close(h);
 }
 
 bool settings_get_relay_last(void)
@@ -287,18 +342,42 @@ bool settings_get_relay_last(void)
     return v != 0;
 }
 
-void settings_set_relay_last(bool on)
+uint32_t settings_get_relay_last_epoch(void) { return get_u32("relay_t", 0); }
+
+void settings_set_relay_last(bool on, uint32_t epoch)
 {
     nvs_handle_t h;
     if (nvs_open(NVS_NS, NVS_READWRITE, &h) != ESP_OK) return;
     uint8_t old = 0xFF;
     nvs_get_u8(h, "relay", &old);
-    if (old != (on ? 1 : 0)) {
-        nvs_set_u8(h, "relay", on ? 1 : 0);
-        nvs_commit(h);
-    }
+    if (old != (on ? 1 : 0)) nvs_set_u8(h, "relay", on ? 1 : 0);
+    nvs_set_u32(h, "relay_t", epoch);
+    nvs_commit(h);
     nvs_close(h);
 }
+
+void settings_get_trip(uint8_t *cause, float *amps)
+{
+    uint32_t c = get_u32("trip_c", 0);
+    uint32_t bits = get_u32("trip_a", 0);
+    float a;
+    memcpy(&a, &bits, sizeof(a));
+    if (c > 255) c = 0;
+    if (!isfinite(a) || a < 0.0f || a > 1000.0f) a = 0.0f;
+    if (cause) *cause = (uint8_t)c;
+    if (amps) *amps = a;
+}
+
+void settings_set_trip(uint8_t cause, float amps)
+{
+    uint32_t bits;
+    memcpy(&bits, &amps, sizeof(bits));
+    set_u32("trip_a", cause ? bits : 0);
+    set_u32("trip_c", cause); // the cause last: it is what makes the latch
+}
+
+bool settings_get_stuck(void) { return get_u32("stuck", 0) != 0; }
+void settings_set_stuck(bool stuck) { set_u32("stuck", stuck ? 1 : 0); }
 
 void settings_set_setup_request(void)
 {

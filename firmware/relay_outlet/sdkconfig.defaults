@@ -57,3 +57,12 @@ CONFIG_LWIP_SNTP_MAX_SERVERS=2
 CONFIG_LWIP_MAX_SOCKETS=16
 
 CONFIG_LOG_MAXIMUM_LEVEL_INFO=y
+
+# A stalled pulse or meter task restarts the chip (both tasks report to the task watchdog; 5 s).
+CONFIG_ESP_TASK_WDT_EN=y
+CONFIG_ESP_TASK_WDT_INIT=y
+CONFIG_ESP_TASK_WDT_PANIC=y
+CONFIG_ESP_TASK_WDT_TIMEOUT_S=5
+# Only those two tasks are watched: a busy moment on the system core must not restart the outlet.
+CONFIG_ESP_TASK_WDT_CHECK_IDLE_TASK_CPU0=n
+CONFIG_ESP_TASK_WDT_CHECK_IDLE_TASK_CPU1=n

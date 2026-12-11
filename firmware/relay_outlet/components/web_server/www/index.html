@@ -139,8 +139,13 @@ body { padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-are
     <h2>Outlet</h2>
     <button id="toggle">...</button>
     <div class="muted" id="relayNote"></div>
-    <div class="alert hidden" id="tripBox"><b>Overload:</b> the outlet was switched off because the current
-      stayed above the limit. <button id="clearTrip">Clear</button></div>
+    <div class="alert hidden" id="tripBox"><span id="tripText"></span> <button id="clearTrip">Clear</button></div>
+    <div class="alert hidden" id="stuckBox"><b>Contact stuck:</b> the outlet is switched off but the load still
+      draws power. Unplug the load; the relay may need replacing.</div>
+    <div class="alert hidden" id="noLoadBox"><b>No load:</b> the outlet is on but draws less than the expected
+      power. The relay did not close, or the load has failed, is switched off or is unplugged.</div>
+    <div class="alert hidden" id="zcBox"><b>Zero-cross detector:</b> mains voltage is present but the detector
+      has not locked, so switching is not timed. See <i>Device</i>.</div>
     <div class="row" style="margin-top:12px">
       <span class="muted">Timer: on for</span>
       <select id="timerMin">
@@ -211,9 +216,13 @@ body { padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-are
       <label>After a power cut
         <select id="s_power_on"><option value="2">As before</option><option value="1">Switch on</option><option value="0">Stay off</option></select></label>
       <label>Price per kWh <input id="s_price" type="number" step="0.001" min="0"></label>
-      <label>Overload limit, A (0 = off) <input id="s_overload_a" type="number" step="0.5" min="0" max="30"></label>
+      <label>Overload limit, A (0 = off, up to 20) <input id="s_overload_a" type="number" step="0.5" min="0" max="20"></label>
       <label>Overload delay, s <input id="s_overload_s" type="number" min="1" max="600"></label>
       <label>Write the log to the SD card every, min <input id="s_log_period_min" type="number" min="1" max="60"></label>
+      <label>Wait after a power cut before switching on, s <input id="s_restart_delay_s" type="number" min="0" max="600"></label>
+      <label>Minimum off time, s (0 = none) <input id="s_min_off_s" type="number" min="0" max="600"></label>
+      <label>Expect a load of at least, W (0 = off) <input id="s_expect_w" type="number" min="0" max="2000"></label>
+      <label>... alarm after, s <input id="s_expect_s" type="number" min="5" max="600"></label>
       <label>Display
         <select id="s_oled"><option value="auto">Off when idle</option><option value="always">Always on</option></select></label>
       <label>Time zone (POSIX)
@@ -241,7 +250,9 @@ body { padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-are
         <label>Relay closing time, &micro;s <input id="s_zc_lead_on_us" type="number" min="0" max="30000"></label>
         <label>Relay opening time, &micro;s <input id="s_zc_lead_off_us" type="number" min="0" max="30000"></label>
       </div>
-      <p class="muted">Changing the name, time server or MQTT settings restarts the outlet (the relay opens for about two seconds).</p>
+      <p class="muted">Changing the name, time server or MQTT settings restarts the outlet (the relay opens for about two seconds)
+        and needs the access code (see <i>Device</i>). "Expect a load" is for a load that always draws power when it is
+        on, such as a fan; not for one that switches itself, such as a heater on a thermostat.</p>
     </details>
     <div class="row" style="margin-top:12px"><button class="primary" id="setSave">Save settings</button></div>
   </section>
@@ -265,6 +276,25 @@ body { padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-are
   <section class="card">
     <h2>Device</h2>
     <table><tbody id="device"></tbody></table>
+    <details id="checksBox"><summary><b>Board checks</b> <span class="muted" id="checksSum"></span></summary>
+      <table><tbody id="checks"></tbody></table>
+      <div class="row" style="margin-top:8px">
+        <button id="checksRun">Check again</button>
+        <button id="checksLock">Lock in these values</button>
+        <button id="checksUnlock">Forget the record</button>
+      </div>
+      <p class="muted">What only the board can show: parts found, the meter and zero-cross pulses, which core runs
+        what. Run them on mains with the relay off, then with a lamp on. Once everything passes, lock in the
+        measured values as this board's record; later runs are compared with it.</p>
+    </details>
+    <label id="codeRow">Access code <input id="accessCode" inputmode="numeric" maxlength="6" autocomplete="off" style="width:7em"
+      placeholder="6 digits"> <span class="muted">for a firmware upload, a settings restore and network settings: hold B on
+      the display's Network page</span></label>
+    <div class="row" style="margin-top:10px">
+      <a href="/api/settings/file" download="settings.json"><button type="button">Download settings</button></a>
+      <label class="muted">Restore settings <input type="file" id="setFile" accept=".json"></label>
+      <button id="setRestore">Restore</button>
+    </div>
     <label>Firmware update (.bin) <input type="file" id="fwFile" accept=".bin"></label>
     <div class="row" style="margin-top:10px">
       <button id="fwUpload">Upload firmware</button><span class="muted" id="fwStatus"></span>

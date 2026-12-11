@@ -6,6 +6,8 @@ idf_component_register(
         esp_driver_gpio
         i2c_bus
         cores
+        access
+        bringup
         rgb
         zcd
         relay_ctrl

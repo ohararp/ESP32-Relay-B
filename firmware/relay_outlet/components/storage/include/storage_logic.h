@@ -31,6 +31,19 @@ typedef struct {
     uint32_t writes;                       // flushes that wrote something
 } storage_state_t;
 
+// The card is "nearly full" below 50 MB free, or below 5 % on a card so small
+// that 5 % is less than that. Logging then stops before a write can fail
+// half way, and resumes by itself when space is freed.
+#define STORAGE_LOW_BYTES (50ull * 1024 * 1024)
+
+static inline bool storage_card_low(uint64_t total_bytes, uint64_t free_bytes)
+{
+    if (total_bytes == 0) return false; // size not known: let the write decide
+    uint64_t limit = total_bytes / 20;
+    if (limit > STORAGE_LOW_BYTES) limit = STORAGE_LOW_BYTES;
+    return free_bytes < limit;
+}
+
 static inline uint32_t storage_period_s(uint32_t minutes)
 {
     uint32_t s = minutes * 60u;

@@ -118,6 +118,16 @@ int main(void)
     CHECK(!storage_take_daily(&d));
     CHECK(d.dropped_events == 1);
 
+    // --- Card nearly full: under 50 MB free, or under 5 % on a small card
+    const uint64_t MB = 1024 * 1024, GB = 1024 * MB;
+    CHECK(!storage_card_low(32 * GB, 31 * GB));
+    CHECK(!storage_card_low(32 * GB, 50 * MB));
+    CHECK(storage_card_low(32 * GB, 50 * MB - 1));
+    CHECK(storage_card_low(32 * GB, 0));
+    CHECK(!storage_card_low(512 * MB, 26 * MB));      // 5 % of 512 MB is 25.6 MB
+    CHECK(storage_card_low(512 * MB, 25 * MB));
+    CHECK(!storage_card_low(0, 0));                    // size not known: the write decides
+
     TEST_DONE("storage_logic");
     return 0;
 }

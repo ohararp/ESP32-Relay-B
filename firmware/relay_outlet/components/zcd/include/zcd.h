@@ -25,6 +25,22 @@ int64_t zcd_next_crossing(int64_t after_us);
 // Crossings seen since start.
 uint32_t zcd_count(void);
 
+// Time since the last accepted crossing, in microseconds; INT64_MAX if there
+// has been none. Unlike zcd_mains_present() this does not drop out for one
+// missed pulse: use it to decide that the mains has really gone.
+int64_t zcd_crossing_age_us(void);
+
+// Diagnostics of the detector pulse: the tracker refuses pulses outside 0.3 to
+// 6 ms, and a board whose pulses are all refused never locks.
+typedef struct {
+    bool     locked;
+    uint32_t count;            // accepted crossings since start
+    uint32_t width_us;         // last accepted pulse
+    uint32_t refused;          // pulses refused for their width since start
+    uint32_t refused_width_us; // last refused pulse
+} zcd_stats_t;
+void zcd_get_stats(zcd_stats_t *out);
+
 #ifdef __cplusplus
 }
 #endif
