@@ -370,6 +370,156 @@ these together with the storage task of item 1, since they change the same code.
 Also say under "SD card" above that a card sold as exFAT (most cards over 32 GB) has to be reformatted as FAT32.
 Not taken: a password on the log download (the page has no login anywhere; decide that for the whole page).
 
+**Items 5 to 13 (asked for on 2026-12-10, from the project review of that day).** None of this is in the code.
+The requirement in each item is what was asked for; the numbers and the method are proposals until tried. Each
+item has a system test in the next section, and an item is not done until its test has passed on the board.
+
+**5. Supervision of the pulse and meter tasks.** Nothing watches these two tasks today. If the meter task stops,
+the overload cutoff stops with it and nothing shows it.
+
+- Put both tasks under the task watchdog (`esp_task_wdt_add()`), fed once per loop. A stalled task then restarts
+  the chip, and the existing hold after three unplanned restarts keeps the relay off if it keeps happening.
+- Stale readings: the pulse task stamps each reading with its time. If the newest reading is older than 3 s while
+  the relay is on, open the relay and latch a fault with its own cause ("Meter fault"), shown and cleared like an
+  overload trip (item 3). This check must not live in the meter task alone, or it stops with it: run it from the
+  relay timer or the scheduler task as well.
+- The SD card must be out of the meter task first (item 1), so a slow card cannot look like a stalled task.
+
+**6. Schedule catch-up.** The scheduler acts only in the minute an entry names. An entry that passes while the
+outlet has no power or no clock is lost: after a power cut across an "off" entry, with the "As before" rule of
+item 2, the load stays on until the next day.
+
+- When the clock becomes valid after start-up, find the most recent entry before now (looking back up to 7 days)
+  and apply its action, once. Pure logic next to `sched_eval()` in `sched_logic.h`, host-tested.
+- It does not override a switch made by hand since start-up, a running countdown, or a trip.
+- A catch-up that switches the relay on waits for the restart delay of item 7.
+- The same search runs after the clock is set from a browser and after a daylight-saving change is skipped over.
+
+**7. Restart delay and minimum off time.** The relay closes about 200 ms after start-up, and a second switch is
+allowed after 1 s. A motor (the attic fan) or a compressor should not be restarted that quickly, and several
+outlets should not all close in the same instant when power returns.
+
+- *Restart delay* (new setting, default 5 s, 0 to 600 s): after a power cut or an unplanned restart the power-up
+  rule waits this long, plus a random 0 to 2 s, with the zero-cross tracker locked the whole time; a mains
+  interruption during the wait starts it again. Not applied after a restart from the web page or a firmware
+  upload, where the relay was open for only two seconds.
+- *Minimum off time* (new setting, default 0 = only the existing 1 s limit, up to 600 s): after the relay opens
+  it cannot be closed again until the time has passed, whoever asks. Button A, the web page and MQTT answer with
+  the seconds left; the schedule and the countdown wait and then switch. Opening is never delayed.
+- The display, the web page and the MQTT state show "On in 12 s" while either time is running.
+
+**8. Welded contact alarm.** If the relay is told to open and the load still draws power, the contact has stuck.
+
+- Relay off and active power above 5 W for 5 s in a row (well clear of the 4.5 mA the snubber leaks, which is
+  about 0.5 VA and almost no active power): raise "Contact stuck".
+- It is an alarm, not a trip: there is nothing left to open. Red on the RGB LED, the display lights and says so,
+  the web page and MQTT carry it (a Home Assistant problem sensor), and a line goes into `events.csv`.
+- The firmware does not pulse the coil to try to free the contact. The alarm clears by itself when the power
+  falls to zero and is kept in flash with the trip latch of item 3 so a restart does not hide it.
+
+**9. Save on mains loss.** The zero-cross tracker knows within 50 ms that the mains has gone. The 5 V supply
+holds the processor up for longer than that (to be measured), and an EEPROM write takes about 5 ms.
+
+- When the tracker loses the mains, write the energy checkpoint and the relay state at once, ahead of anything
+  else on the I2C bus, and flush the SD write queue of item 1 if the supply lasts. The stated loss on a power cut
+  goes from "at most a minute" to "the last second".
+- Mains gone but the processor still running (USB connected, or a short interruption): open the relay drive, so
+  the contact does not close on returning power at an unknown point of the cycle, and treat the return as a
+  start-up: power-up rule, restart delay of item 7, zero-cross closing.
+- The same event is logged ("mains lost", "mains back") in `events.csv`.
+
+**10. Overload blind spot.** CF1 is shared, so the current is measured for 3 s out of every 6 s (item 3 notes it).
+
+- Between current measurements use active power divided by the last voltage as a floor for the current: CF is
+  never switched away, and the real current cannot be below it. The first stage of the cutoff runs on the larger
+  of the measured current and this floor.
+- Measure the voltage less often: 1 s in every 30 s in place of 1 s in every 3, since it barely moves. The
+  current is then measured about 90 % of the time. A voltage reading older than 60 s is not used for the floor.
+- The power factor is calculated only from a current and a voltage of the same cycle of the multiplexer.
+
+**11. Coil hold (optional, last).** The coil takes about 0.9 W all the time the relay is on, in a closed box
+next to the power supply.
+
+- Drive the gate of Q1 from the LEDC timer: full on for 200 ms to pull in, then about 50 % at 20 kHz or more to
+  hold. D1 already lets the coil current circulate. Off stays a plain low level.
+- To be found on the bench before any of it is kept: the duty at which the relay just holds at the lowest supply
+  (USB only, hot coil), with a margin of two on top; that the release time has not changed the zero-cross
+  opening (retune *opening time*); no audible noise; no effect on Wi-Fi.
+- A setting switches it off (plain drive, as now), and that is the default until the bench work is done.
+
+**12. Access.** There is no login and the setup access point is open (see "Security").
+
+- The setup access point becomes WPA2 with an 8-digit password made at random on each start and shown on the
+  display with the network name. A board without a display falls back to a password printed on the serial
+  console; the open access point remains only as a build option for the bench.
+- A firmware upload, a settings restore and a change of the Wi-Fi or MQTT settings ask for a 6-digit code that
+  the display shows after button B is held from the Network page, good for 5 minutes. Switching the relay and
+  reading the page stay as they are, so whoever uploads firmware has been at the device.
+- A full login for the page is still undecided (item 4 leaves it open as well).
+
+**13. Zero-cross pulse width.** The tracker accepts pulses of 0.3 to 4 ms. With a weak optocoupler (LTV-814 at
+the low end of its gain) the pulse can be wider than 4 ms, every pulse is then refused, the tracker never locks
+and the relay switches without timing, with nothing to show why.
+
+- Accept up to 6 ms (`ZC_PULSE_MAX_US`); the crossing is still the middle of the pulse.
+- Keep the last pulse width and the count of refused pulses, and show them with the mains frequency on the
+  Network page, under *Device* on the web page and in the MQTT state.
+- A warning (yellow RGB, a line on the web page) when the mains is clearly there (voltage reads above 90 V) but
+  the tracker has not locked for 10 s.
+
+Afterwards, for each of items 5 to 13: host tests of the new pure logic (also of `relay_ctrl`, whose trip, 1 s
+limit, power-up rules and restart hold have none today: move its decisions into a header as the other components
+do), "Behaviour details" and "Security" above, the flow charts in `docs/` and the system flow page.
+
+## System tests for items 5 to 13 (not written yet)
+
+A system test runs the finished firmware and checks what it does from outside, through the web page's requests,
+MQTT, the serial log, the relay pin and the files on the card. The host tests check a decision; these check
+that the decision reaches the relay. Two rigs:
+
+- **Bench rig**: the `sdkconfig.sim` build on a bare ESP32-S3 module or the YD-ESP32-S3 breakout, never on the
+  board. The signal simulator is extended (proposal) with a test control, present only in this build, that sets
+  the simulated volts, amps and watts, stops or restores the zero-cross signal, sets its pulse width, stops the
+  meter pulses, and stalls the pulse or the meter task. A script `tools/system_test.py` drives it over HTTP,
+  reads the relay pin back through the same control, and reports pass or fail per test. It is run before every
+  firmware release; no mains is involved.
+- **Board rig**: the real board in its case on mains with a lamp or heater load, steps done by hand and ticked
+  off here, once per board revision and after any change to the item. Tests marked *board* cannot be done on
+  the bench rig.
+
+| Test | Item | Rig | Steps | Passes when |
+|---|---|---|---|---|
+| ST-5a | 5 | bench | Relay on. Stall the meter task. | The chip restarts within the watchdog time, the restart reason is "task watchdog", the relay comes back per the power-up rule. |
+| ST-5b | 5 | bench | Relay on. Stall the meter task three times in a row. | After the third restart the relay stays off and the page says why. |
+| ST-5c | 5 | bench | Relay on. Stop the pulse task so readings go stale. | The relay opens within 4 s, cause "Meter fault", latched; it cannot be switched on until cleared. |
+| ST-6a | 6 | bench | Schedule: on 08:00, off 22:00 daily. Start with the relay "as before" = on, clock set to 23:00. | The relay goes off once the clock is valid; `events.csv` has one line, source schedule. |
+| ST-6b | 6 | bench | Same schedule, clock 23:00, then press A to switch on, restart from the web page. | The relay returns to on: no second catch-up after a restart that was asked for by hand within the same schedule period. |
+| ST-6c | 6 | bench | Same schedule, latch an overload trip, start at 09:00. | The relay stays off; the trip is not cleared. |
+| ST-7a | 7 | bench | Power-up rule "on", restart delay 10 s. Reset the chip by its reset pin. | The relay pin stays low for 10 to 12 s after start-up, then closes on a zero crossing; the page counts down. |
+| ST-7b | 7 | bench | Same, and stop the zero-cross signal for 1 s at second 5. | The wait starts again from the return of the signal. |
+| ST-7c | 7 | bench | Minimum off time 30 s. Switch off, then ask for on from the web page, MQTT and the control's button A. | Each is refused with the seconds left; a schedule entry due in that time switches on when it ends; off is never delayed. |
+| ST-7d | 7 | board | Pull the plug for 2 s with a lamp on, rule "As before", restart delay 5 s. | The lamp comes back 5 to 7 s after power returns, once. |
+| ST-8a | 8 | bench | Relay off, simulate 50 W for 6 s. | "Contact stuck" on the page, in MQTT and in `events.csv`; red RGB; the relay pin stays low. |
+| ST-8b | 8 | bench | Relay off, simulate 3 W for 60 s; then 50 W for 3 s only. | No alarm in either case. |
+| ST-8c | 8 | bench | Raise the alarm, restart, then drop the power to 0. | The alarm survives the restart and clears by itself afterwards. |
+| ST-9a | 9 | bench | Run at 1000 W for 30 s after a checkpoint, stop the zero-cross signal, cut the supply 100 ms later. | After start-up the energy total is within 1 s of energy (0.3 Wh) of the value read just before. |
+| ST-9b | 9 | bench | Relay on, stop the zero-cross signal for 5 s with the supply kept up, restore it. | The relay pin goes low within 100 ms of the loss; after the return it follows the power-up rule and the restart delay; two lines in `events.csv`. |
+| ST-9c | 9 | board | With a steady load, pull the plug ten times at random moments (no USB). | Every time the total after start-up is within 0.3 Wh of a reference energy meter's step; no corrupt checkpoint. Also record the supply hold-up time on a scope once. |
+| ST-10a | 10 | bench | Limit 16 A for 10 s. Step the simulated load from 5 A to 18 A (120 V, 2160 W) just after a current measurement ends. | The trip comes 10 to 12 s after the step, not 13 to 16 s. |
+| ST-10b | 10 | bench | Hold 15 A for 10 minutes. | No trip; the current on the page never shows a step when the multiplexer changes. |
+| ST-10c | 10 | bench | Change the simulated voltage from 120 V to 110 V. | The page follows within 31 s; the power factor stays within 0.02 of 1.00 throughout. |
+| ST-11a | 11 | board | USB power only, coil hold on. Switch on and off 100 times, then leave on for 1 hour and tap the case. | The relay pulls in every time and never drops out; no sound from the coil. |
+| ST-11b | 11 | board | Mains and a lamp, scope on the load and on the coil. | Opening is still at the zero crossing after retuning; the coil current in hold is the chosen fraction; Wi-Fi signal and page response unchanged with the hold on. |
+| ST-11c | 11 | board | One hour at 10 A with the hold off, then on, lid closed. | The logged board temperatures (item 3) are lower with the hold on; note both in this file. |
+| ST-12a | 12 | bench | Start in setup mode. | The access point is WPA2, the password is on the display and on the console, it differs after a restart, and a wrong password cannot join. |
+| ST-12b | 12 | bench | Upload firmware, restore settings and change the MQTT broker without a code, with a wrong code, with an expired code. | All refused with a clear message; nothing changed. With the right code each works once. |
+| ST-12c | 12 | bench | Switch the relay and read every page without a code. | All work as before. |
+| ST-13a | 13 | bench | Zero-cross pulse width 1.5 ms, 3.9 ms, 5.5 ms. | Locked at 60.00 Hz each time; the page shows the width; switching is logged as "zero-cross". |
+| ST-13b | 13 | bench | Pulse width 7 ms with 120 V simulated. | Not locked, the refused count rises, the warning appears after 10 s, the relay still switches (untimed). |
+| ST-13c | 13 | board | First mains power-up of each board. | Write the measured pulse width of that board here; it must be under 5 ms, leaving 1 ms of margin. |
+
+Items 1 to 4 keep the checks named at the end of each item; they get rows in this table when they are worked on.
+
 ## Bring-up checklist (not done yet)
 
 1. USB only, no mains: boots, display pages (auto-off, wake on any button, the picture stepping one pixel a minute), buttons, relay clicks from button A, I2C scan shows 0x50 and 0x3C,

@@ -151,7 +151,7 @@ Starting a countdown (menu or web page) switches the relay on at once and off wh
 
 ## 5. Planned changes (not in the code yet)
 
-The charts above show the code as it is. The README lists four open items for the next firmware pass
+The charts above show the code as it is. The README lists thirteen open items for the next firmware pass
 ("Open items for the next firmware pass"); this is what they change here. Redraw the chart in the same change
 that brings the code.
 
@@ -167,3 +167,11 @@ that brings the code.
 | 1 | The trip latch is saved in the ESP32 flash (NVS) with its cause and the current at the trip, and restored at start-up before the power-up rule; MQTT can clear it as well as button A and the web page | 3 |
 | 3, storage table | The day log gains four columns at the end of each row: board temperature from the clock chip and from the ESP32-S3, uptime, Wi-Fi signal strength. `events.csv` records the cause of a trip | 3, 4 |
 | 3, storage table | Settings, schedule and calibration are also written to `/logs/settings.json` when saved. Logging stops cleanly when the card is nearly full and resumes when space is freed | 4 |
+| 2, 3 | The pulse task and the meter task are under the task watchdog. A reading older than 3 s with the relay on opens the relay and latches "Meter fault"; the check also runs outside the meter task | 5 |
+| 4 | When the clock becomes valid the scheduler applies the most recent entry that was missed, once, unless the relay was switched by hand, a countdown runs or a trip is latched | 6 |
+| 1, 4 | After a power cut or an unplanned restart the power-up rule waits for the restart delay (default 5 s plus up to 2 s at random). A minimum off time, when set, refuses or postpones closing; opening is never delayed | 7 |
+| 3 | Relay off and more than 5 W for 5 s raises the "Contact stuck" alarm, kept in flash with the trip latch | 8 |
+| 1, 3, storage table | When the zero-cross tracker loses the mains the energy checkpoint is written at once and the write queue is flushed. If the processor keeps running, the relay drive is opened and the return of the mains is handled as a start-up | 9 |
+| 2, 3 | Voltage is measured 1 s in every 30 s, current the rest of the time. Between current measurements the overload check uses active power divided by the last voltage as a floor | 10 |
+| 1 | Optional: after 200 ms the coil drive drops to a hold duty at 20 kHz or more | 11 |
+| 1 | The zero-cross tracker accepts pulses up to 6 ms and keeps the last width and the count of refused pulses | 13 |

@@ -177,7 +177,7 @@ down); pages are laid out inside 124 x 63 px so the shift does not cut content o
 
 ## 6. Planned changes (not in the code yet)
 
-The charts above show the code as it is. The README lists four open items for the next firmware pass
+The charts above show the code as it is. The README lists thirteen open items for the next firmware pass
 ("Open items for the next firmware pass"); this is what they change here. Redraw the chart in the same change
 that brings the code.
 
@@ -191,3 +191,10 @@ that brings the code.
 | 3 | The menu item "Overload limit" keeps its range (off, 5 to 20 A); the default stays 16 A | 3 |
 | 4 (LED colours) | Yellow also means the SD card is nearly full | 4 |
 | 1 | If the settings in flash fail their check at start-up, they are restored from `/logs/settings.json` on the card | 4 |
+| 3, 5 | "Meter fault" is shown and cleared like an overload trip | 5 |
+| 1 | The power-up rule waits for the restart delay; the display counts down ("On in 12 s") | 7 |
+| 3, 4 | Button A during the minimum off time does not switch on; the display shows the seconds left. Two new settings: restart delay, minimum off time | 7 |
+| 4 (LED colours), 5 | "Contact stuck" lights the display and turns the RGB LED red; yellow also means mains present but no zero-cross lock | 8, 13 |
+| 1, 5 | In setup mode the display shows the access point's password with its name | 12 |
+| 3, 4 | Holding B on the Network page shows a 6-digit code, good for 5 minutes, for firmware upload and network settings | 12 |
+| 3, 5 | The Network page shows the zero-cross pulse width and the count of refused pulses with the mains frequency | 13 |
