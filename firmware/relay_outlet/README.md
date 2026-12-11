@@ -318,6 +318,36 @@ Deliberately not done: opening the setup access point by itself when the network
 switch the relay; it still needs B + C at power-up or the menu item), and restarting after a long time offline
 (every restart opens the relay for about two seconds).
 
+**3. Overload and over-current (decided on 2026-12-10).** The outlet is meant for a 20 A branch circuit. Today the
+cutoff is one stage (RMS current above the limit for the delay) and the latch is a flag in RAM. Changes to make:
+
+- **Limit**: the default stays 16 A for 10 s. The limit is settable up to 20 A and no higher, on the device menu
+  (already off, 5 to 20 A) and on the web page (now accepts 30 A: cap it at 20 A, in `settings.c` as well).
+- **Second stage from the chip's over-current flag.** Above about 36 A (fixed by the chip and the 1 mΩ shunt, not
+  settable) the BL0937B replaces its pulses with a steady 7.8 kHz square wave. Normal CF stays below about 1.5 kHz
+  at 20 A and 120 V, so a pulse spacing that means more than about 5 kHz can only be the flag. Detect it in the
+  pulse interrupt from a few edges in a row and trip at once, without the delay. Check first in the BL0937B
+  datasheet on which pin the flag appears (CF as remembered, not verified) and what it does when the current
+  falls again. Pulses seen while the flag is up are not energy and must not be counted. The first stage has a
+  blind spot this stage does not: CF1 is shared, so the current is measured for 3 s out of every 6 s.
+- **Latch kept through a restart.** Save the latch in the EEPROM with its cause (overload or over-current) and the
+  current at the trip, and restore it at start-up before the power-up rule runs, so a power cut, a firmware
+  upload, a restart or a crash cannot clear a trip or switch a tripped outlet back on.
+- **Show the cause**: for example "Overload 17.2 A" or "Over-current" on the display, the web page, the MQTT
+  state and in `events.csv`.
+- **Clearing** stays a deliberate act with no automatic retry, and clearing never switches the relay on. It is
+  allowed at the device (button A) and remotely: the web page has it, MQTT does not, so add a "Clear overload"
+  button entity for Home Assistant.
+- **Board temperature**: read the DS3231 sensor (`ds3231_temperature()` exists, nothing calls it) and the ESP32-S3
+  internal sensor, and for now only log them: two new columns in the daily SD log, one per sensor. No warning and
+  no trip on temperature. Both sit on the low-voltage side, far from the relay and the terminals: they show a case
+  that is hot overall, not one hot contact. The logged values at 16 A and 20 A are what a later decision on a
+  warning or a trip would be based on.
+
+Afterwards extend the host tests (flag detection from pulse spacing, latch save and restore, limit cap), update
+"Behaviour details" above, `docs/power-flow.md`, `docs/hmi-flow.md` and the system flow page, and add to the
+bring-up list: the flag on a real over-current, and a trip that survives a power cut.
+
 ## Bring-up checklist (not done yet)
 
 1. USB only, no mains: boots, display pages (auto-off, wake on any button, the picture stepping one pixel a minute), buttons, relay clicks from button A, I2C scan shows 0x50 and 0x3C,
